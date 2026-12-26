@@ -145,6 +145,7 @@ el('compose').onclick=()=>{
   phrase.focus()
 }
 el('asr').onclick=async()=>{
+  if(!localAI)return say("AI 辨識需要啟動本機版。")
   const original=file
   if(file.buffer.duration>600)return say('辨識上限為 10 分鐘')
   el('asr').disabled=true

@@ -1,7 +1,10 @@
+const localAI=["http://127.0.0.1:8000","http://localhost:8000"].includes(location.origin)
+let currentPath=null
 const el = id=>document.getElementById(id)
 const files=el('files'), phrase=el('phrase'), mix=el('mix'), radio=el('radio')
 let clips=[], url
 function reset(){
+  currentPath=null
   el('result').hidden=true
   el('player').pause()
   if(url) URL.revokeObjectURL(url)
@@ -116,6 +119,7 @@ function showPath(paths,index){
   if(path.reduce((t,c)=>t+c.end-c.start,0)>600){
     plan.textContent+='\n輸出超過 10 分鐘，請縮短句子或補上歌詞結束時間。';return
   }
+  currentPath=path
   url=URL.createObjectURL(new Blob([render(path,!direct() && radio.checked,mode.value,strength.value/100)],{type:'audio/wav'}))
   el('save').download='voice-fm-bee-'+mode.value+'.wav'
   el('player').src=el('save').href=url

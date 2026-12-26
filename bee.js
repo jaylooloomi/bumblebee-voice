@@ -74,7 +74,7 @@ function alternatives(sentence, clips, cadence=0){
   })
 }
 function search(...args){return alternatives(...args)[0]}
-function render(path,radio,mode="clean",mix=1,rate=44100){
+function render(path,radio,mode="clean",mix=1,rate=44100,normalize=true){
   const gap = radio ? Math.round(rate*.09) : 0
   const parts = path.map(c=>c.file.buffer.getChannelData(0).subarray(Math.round(c.start*rate),Math.round(c.end*rate)))
   const tail = mix ? Math.ceil(rate*({hall:.36,tape:.005,chorus:.024,phone:.01,walkie:.01}[path.at(-1).channel||mode]||0)) : 0
@@ -97,7 +97,7 @@ function render(path,radio,mode="clean",mix=1,rate=44100){
       effect=processor(channel,mix,rate,noise)
     }
     if(k) for(let j=0;j<gap;j++) write(((noise()-.5)*.23+(current==="tv"?.14*Math.sin(2*Math.PI*940*j/rate):0))*Math.sin(Math.PI*j/gap))
-    let peak=.225
+    let peak=normalize ? .225 : .9
     for(const x of p) peak=Math.max(peak,Math.abs(x))
     for(let j=0;j<p.length;j++)
       write(p[j]*.9/peak*Math.min(1,j/441,(p.length-1-j)/441))

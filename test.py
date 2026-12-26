@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     page.on("pageerror",lambda error:errors.append(str(error)))
     server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
     Thread(target=server.serve_forever,daemon=True).start()
-    page.goto(f'http://127.0.0.1:{server.server_port}/')
+    page.goto(f'http://127.0.0.1:{server.server_port}/studio.html')
     page.set_input_files('#files',list(root.iterdir()))
     page.fill('#phrase','世界，你好！')
     page.click('#mix',timeout=3000)
@@ -119,5 +119,49 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     assert page.locator('#choices button').count()>=2
     page.click('#choices button:nth-of-type(2)')
     assert page.is_visible('#result')
+    page.click('#insertMix')
+    assert page.locator('.rail button').count()>0
+    page.select_option('#lane','1')
+    page.click('#insert')
+    page.fill('#offset','1')
+    page.fill('#inPoint','0')
+    page.fill('#outPoint','0.4')
+    page.click('#applyTrim')
+    page.click('#bounce')
+    with page.expect_download() as export:
+        page.click('#exportMix')
+    with wave.open(str(export.value.path())) as w:
+        assert abs(w.getnframes()-61740)<=1
+    page.locator('.track input[type=checkbox]').nth(1).check()
+    assert page.is_hidden('#master')
+    page.click('#bounce')
+    assert page.evaluate('timeline.length')>=2
+    page.click('#drop')
+    page.click('#back')
+    assert page.evaluate('timeline.at(-1).offset')==1
+    page.click("#talk summary")
+    page.fill('#rules','hello=你好世界')
+    page.fill('#question','Hello!')
+    page.click('#ask')
+    page.wait_for_function('()=>responseAudio && !responseAudio.paused')
+    page.click('#interrupt')
+    assert page.evaluate('responseAudio===null')
+    # Exercise an isolated static host without sending local data.
+    page.fill("#draft","私密測試")
+    page.click("#suggest")
+    assert "本機" in page.inner_text("#suggestion")
+    page.evaluate("generate=async () => '你好世界'")
+    page.fill('#draft','世界你好')
+    page.click('#suggest')
+    page.click('#accept')
+    assert page.input_value('#phrase')=='你好世界'
+    page.fill('#question','test')
+    page.click('#ask')
+    page.wait_for_function('()=>responseAudio && !responseAudio.paused')
+    page.click('#interrupt')
+    page.goto(f'http://127.0.0.1:{server.server_port}/')
+    assert page.locator('h1').is_visible()
+    page.click('.cta')
+    page.wait_for_function('()=>timeline.length>=2')
     assert not errors,errors
     browser.close()

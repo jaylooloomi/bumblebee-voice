@@ -1,68 +1,35 @@
 <!doctype html>
-<html lang="zh-Hant">
-<meta charset="utf-8">
+<html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice FM Bee</title>
+<title>Voice FM Bee — 讓每一句話，都有自己的頻道</title>
 <link rel="icon" href="data:,">
 <style>
-*{box-sizing:border-box}body{background:#151615;color:#f5f3ea;font:16px/1.6 system-ui;margin:6vh auto;padding:0 5%;max-width:960px}
-header,section{border-bottom:1px solid #43443f;padding:24px 0}
-header{display:flex;justify-content:space-between;align-items:center;font:bold 16px monospace}
-b,a,small{color:#ffcf42}h1{font-size:clamp(32px,6vw,54px);margin:20px 0 0}
-p,output{color:#c5c5bb}input,button{font:inherit}#phrase:not([hidden]){display:block;width:100%;font-size:24px;background:#252623;color:white;padding:18px;border:1px solid #555;border-radius:10px;margin:12px 0}
-button,::file-selector-button{background:#ffcf42;color:#171812;font-weight:bold;padding:10px 18px;border:none;border-radius:7px;cursor:pointer;margin:6px 10px 6px 0}
-button:disabled{opacity:.45}audio{width:100%;margin:18px 0}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px}
-section{min-width:0}input{max-width:100%}
-select{font:inherit;background:#252623;color:white;border:1px solid #666;padding:10px;border-radius:7px;margin-right:16px}
-input[type=range]{accent-color:#ffcf42;vertical-align:middle}
-#hint{margin:10px 0;font-size:15px}#source{margin:12px 0}
+*{box-sizing:border-box}body{margin:0;background:#100f0d;color:#fff9ef;font:16px/1.7 system-ui,sans-serif}
+header,footer,nav,aside{display:flex;align-items:center;justify-content:space-between;gap:24px}
+header,footer,article,aside,main{padding-inline:7vw}
+header{height:80px;border-bottom:1px solid #ffffff24}
+strong{font:900 21px Arial;letter-spacing:-1px}strong i,b,small{color:#ffbd31}a{color:inherit;text-decoration:none}
+nav,footer{font-size:14px;color:#dfd9cd}a:hover{color:#ffc43c}
+main{background:linear-gradient(90deg,#090705bb,transparent 70%),url(bee.png) center 44% /cover;min-height:clamp(590px,48vw,830px);display:flex;align-items:center}
+small{font:600 13px monospace;letter-spacing:2px}
+h1{font-size:clamp(52px,5.3vw,94px);line-height:1.16;letter-spacing:-.05em;margin:24px 0}
+p{color:#c9c4bc;max-width:27em;margin:16px 0 32px}
+.cta{background:#ffc139;color:black!important;padding:13px 24px;display:inline-block;border-radius:7px;font-weight:bold}
+.cta:hover{background:#ffe094}aside{border-block:1px solid #ffffff26;padding-block:20px;color:#bdb5a2;font:14px monospace}
+aside div{background:repeating-linear-gradient(90deg,#766f6055 0 1px,transparent 1px 10px);height:22px;flex:1;position:relative}
+aside div:after{content:"";position:absolute;background:#ffc139;left:42%;width:3px;inset-block:-6px}
+article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:64px}h2{margin:12px 0;font-size:24px}footer{border-top:1px solid #ffffff21;padding-block:30px}
+@media(max-width:760px){nav a:first-child{display:none}main{background:linear-gradient(0deg,#090705 48%,transparent 76%),url(bee.png) 86% 0/auto 350px no-repeat;align-items:end;padding-block:290px 42px;min-height:0}h1{font-size:10.5vw}article{grid-template-columns:1fr;padding-block:32px}header{height:68px}strong{font-size:18px}nav{gap:8px}footer{flex-wrap:wrap}}
 </style>
-<link rel="stylesheet" href="studio.css">
-<header><b>▰ ▰ ▰　VOICE FM BEE</b>LOCAL / 01</header>
-<h1>用歌詞說一句話</h1>
-<section><small>01　音樂庫</small>
-<div><select id="source" aria-label="工作模式"><option value="lyrics">歌詞拼句</option><option value="direct">單檔剪輯與 AI 辨識</option></select></div>
-<p id="instructions">一起選取有權使用的音檔與同名同步歌詞，例如 Bee.mp3 和 Bee.lrc。檔案只在本機處理。追加匯入，音訊與標記自動存於此瀏覽器。</p>
-<input id="files" type="file" multiple accept="audio/*,.lrc" aria-label="選取音檔與歌詞">
-<details><summary>備份與還原素材庫</summary><p>備份含全部錄音、標記和目前拼句設定。還原會追加素材，保留同一檔案的現有標記。請妥善保管。</p><button id="backup">下載備份</button><label>還原 <input type="file" id="loadBackup" accept=".bee"></label></details>
-<div><select id="assets" aria-label="已存素材"></select><button id="remove">移除素材</button></div><output id="stored"></output><output id="library"></output></section>
-<section id="desk">
-<small>STUDIO　/　錄音與剪輯</small>
-<div><button id="rec">● 追加錄音</button><button id="monitor">耳機監聽</button> 請先戴耳機，避免回授</div>
-<output id="status" role="status"></output>
-<div id="editor" hidden>
-<div id="scroll"><canvas id="wave" height="170"></canvas></div>
-<label>縮放 <input id="zoom" type="range" min="1" max="16" value="1"></label>
-<label>起點 <input type="number" id="begin" min="0" step=".001"></label>
-<label>終點 <input type="number" id="end" min="0" step=".001"></label> 秒
-<div><button id="listen">▶ 選區試聽</button><label><input id="loop" type="checkbox">循環</label>
-<button id="cut">匯出選區 WAV</button><button id="undo">復原</button><button id="all">全選</button></div>
-<p>拖曳波形選取範圍，或輸入秒數。單檔模式只匯出選區。辨識會分析整段錄音。</p>
-<select id="lang" aria-label="語音語言"></select>
-<button id="asr">AI 逐詞辨識</button>
-<div id="tokens"></div>
-<input id="label" placeholder="輸入或修正選區文字" aria-label="選區文字"><button id="keep">加入拼句庫</button>
-<button id="compose">用片段拼句</button>
-</div></section>
-<section><small>02　聲音模式</small>
-<div><select id="mode" aria-label="聲音模式"></select>
-<label>效果強度 <input id="strength" type="range" value="80"> <span id="amount">80%</span></label></div>
-<p id="hint"></p>
-<label><input type="checkbox" id="radio" checked> 切台音效</label>
-<select id="cadence" aria-label="切台頻率"><option value="0">自然銜接</option><option value="1">每個片段切台</option><option value="2">每兩段切台</option><option value="3">每三段切台</option></select>
-<select id="route" aria-label="頻道排列"><option value="">固定音色</option><option value="fm,tv">FM → 電視</option><option value="tv,walkie,fm">電視 → 對講機 → FM</option></select>
-</section>
-<section><label for="phrase"><small>03　搜尋與剪輯</small></label>
-<input id="phrase" maxlength="250" placeholder="輸入想說的話…" autocomplete="off">
-<button id="mix" disabled>搜尋並合成</button>
-
-<div id="choices"></div>
-<output id="plan"></output>
-<div id="result" hidden><audio id="player" controls></audio><a id="save" download="voice-fm-bee.wav">下載 WAV ↓</a></div></section>
-<p>一般 LRC 以整行剪輯。想拆到單字，請使用帶有逐字時間的增強型 LRC。</p>
-<script src="modes.js"></script>
-<script src="bee.js"></script>
-<script src="app.js"></script>
-<script src="studio.js"></script>
-<script src="library.js"></script>
-</html>
+<header><strong><i>///</i> VOICE FM BEE</strong><nav><a href="#features">功能介紹</a><a href="studio.html">進入工作室 ↗</a></nav></header>
+<main><div><small>●　ON AIR　 /　VOICE FM BEE</small>
+<h1>用聲音碎片，<br><b>拼出你的話。</b></h1>
+<p>把自己的錄音變成一座私人電台。輸入一句話，從不同片段找出合適的詞，讓 FM 主播、電視播報和對講機接力說完。</p>
+<a class="cta" href="studio.html">開始創作　→</a></div></main>
+<aside><b>FM 88</b><div></div>98.5<div></div>108 MHz</aside>
+<article id="features">
+<a href="studio.html#rewrite"><small>01 / REWRITE</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考你的素材提出改寫，先檢查用詞和缺口，再決定要不要採用。</p><b>試試語意改寫 ↗</b></a>
+<a href="studio.html#tracks"><small>02 / MIX</small><h2>四條音軌，一段對白。</h2><p>讓兩個聲音輪流接話，在空隙加上轉場，最後鋪一層環境音。每一軌都能獨立調整。</p><b>開啟混音台 ↗</b></a>
+<a href="studio.html#talk"><small>03 / LIVE</small><h2>讓素材庫開口回答。</h2><p>對著麥克風提問，讓電台從你的片段拼出回覆。隨時打斷，換你說話。</p><b>進入對話 ↗</b></a>
+</article>
+<footer><a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">網頁可剪輯，AI 功能請安裝本機版 ↗</a><a href="https://github.com/jaylooloomi/voice-fm-bee">GitHub ↗</a></footer></html>

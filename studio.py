@@ -6,7 +6,7 @@ import json, os, threading, wave
 
 model = None
 lock = threading.Lock()
-assets = {'index.html','app.js','bee.js','modes.js','studio.js','studio.css','monitor.js','library.js'}
+assets = {'index.html','app.js','bee.js','modes.js','studio.js','studio.css','monitor.js','library.js','studio.html','bee.png','live.js','tracks.js'}
 
 class Studio(SimpleHTTPRequestHandler):
     def do_HEAD(self):
@@ -28,10 +28,27 @@ class Studio(SimpleHTTPRequestHandler):
         global model
         host = self.headers.get('Host')
         if (host not in ('localhost:8000','127.0.0.1:8000') or
-            self.headers.get('Origin') != 'http://'+host or self.path != '/words'
-            or self.headers.get('Content-Type') != 'audio/wav'):
+            self.headers.get('Origin') != 'http://'+host or self.path not in ('/words','/suggest')
+            or self.headers.get('Content-Type') != ('audio/wav' if self.path=='/words' else 'application/json')):
             return self.send_error(403)
         size = self.headers.get('Content-Length','')
+        if self.path=='/suggest':
+            if not size.isdigit() or not 0<int(size)<=32000:
+                return self.send_error(413)
+            try:
+                from language import suggest
+                payload=json.loads(self.rfile.read(int(size)))
+                result=suggest(**payload)
+            except (ValueError,TypeError):
+                return self.send_error(400)
+            except Exception as exc:
+                print(type(exc).__name__,str(exc))
+                return self.send_error(503)
+            self.send_response(200)
+            self.send_header('Content-Type','application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps({'text':result}).encode())
+            return
         if not size.isdigit() or not 44 < int(size) <= 53000000:
             return self.send_error(413)
         try:

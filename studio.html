@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice FM Bee</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{background:#151615;color:#f5f3ea;font:16px/1.6 system-ui;margin:6vh auto;padding:0 5%;max-width:960px}
+header,section{border-bottom:1px solid #43443f;padding:24px 0}
+header{display:flex;justify-content:space-between;align-items:center;font:bold 16px monospace}
+b,a,small{color:#ffcf42}h1{font-size:clamp(32px,6vw,54px);margin:20px 0 0}
+p,output{color:#c5c5bb}input,button{font:inherit}#phrase:not([hidden]){display:block;width:100%;font-size:24px;background:#252623;color:white;padding:18px;border:1px solid #555;border-radius:10px;margin:12px 0}
+button,::file-selector-button{background:#ffcf42;color:#171812;font-weight:bold;padding:10px 18px;border:none;border-radius:7px;cursor:pointer;margin:6px 10px 6px 0}
+button:disabled{opacity:.45}audio{width:100%;margin:18px 0}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px}
+section{min-width:0}input{max-width:100%}
+select{font:inherit;background:#252623;color:white;border:1px solid #666;padding:10px;border-radius:7px;margin-right:16px}
+input[type=range]{accent-color:#ffcf42;vertical-align:middle}
+#hint{margin:10px 0;font-size:15px}#source{margin:12px 0}
+</style>
+<link rel="stylesheet" href="studio.css">
+<header><a href="./">▰ ▰ ▰　VOICE FM BEE</a><nav><a href="#rewrite">改寫</a>　<a href="#tracks">混音</a>　<a href="#talk">對話</a></nav></header>
+<h1>聲音工作室</h1>
+<p id="offlineNote" hidden>網頁版支援錄音、標記、剪輯和常用問答。AI 辨識、改寫與語音提問需要<a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">啟動本機版</a>。</p>
+<section><small>01　音樂庫</small>
+<div><select id="source" aria-label="工作模式"><option value="lyrics">歌詞拼句</option><option value="direct">單檔剪輯與 AI 辨識</option></select></div>
+<p id="instructions">一起選取有權使用的音檔與同名同步歌詞，例如 Bee.mp3 和 Bee.lrc。檔案只在本機處理。追加匯入，音訊與標記自動存於此瀏覽器。</p>
+<input id="files" type="file" multiple accept="audio/*,.lrc" aria-label="選取音檔與歌詞">
+<details><summary>備份與還原素材庫</summary><p>備份含全部錄音、標記和目前拼句設定。還原會追加素材，保留同一檔案的現有標記。請妥善保管。</p><button id="backup">下載備份</button><label>還原 <input type="file" id="loadBackup" accept=".bee"></label></details>
+<div><select id="assets" aria-label="已存素材"></select><button id="remove">移除素材</button></div><output id="stored"></output><output id="library"></output></section>
+<section id="desk">
+<small>STUDIO　/　錄音與剪輯</small>
+<div><button id="rec">● 追加錄音</button><button id="monitor">耳機監聽</button> 請先戴耳機，避免回授</div>
+<output id="status" role="status"></output>
+<div id="editor" hidden>
+<div id="scroll"><canvas id="wave" height="170"></canvas></div>
+<label>縮放 <input id="zoom" type="range" min="1" max="16" value="1"></label>
+<label>起點 <input type="number" id="begin" min="0" step=".001"></label>
+<label>終點 <input type="number" id="end" min="0" step=".001"></label> 秒
+<div><button id="listen">▶ 選區試聽</button><label><input id="loop" type="checkbox">循環</label>
+<button id="cut">匯出選區 WAV</button><button id="undo">復原</button><button id="all">全選</button></div>
+<p>拖曳波形選取範圍，或輸入秒數。單檔模式只匯出選區。辨識會分析整段錄音。</p>
+<select id="lang" aria-label="語音語言"></select>
+<button id="asr">AI 逐詞辨識</button>
+<div id="tokens"></div>
+<input id="label" placeholder="輸入或修正選區文字" aria-label="選區文字"><button id="keep">加入拼句庫</button>
+<button id="compose">用片段拼句</button>
+</div></section>
+<section><small>02　聲音模式</small>
+<div><select id="mode" aria-label="聲音模式"></select>
+<label>效果強度 <input id="strength" type="range" value="80"> <span id="amount">80%</span></label></div>
+<p id="hint"></p>
+<label><input type="checkbox" id="radio" checked> 切台音效</label>
+<select id="cadence" aria-label="切台頻率"><option value="0">自然銜接</option><option value="1">每個片段切台</option><option value="2">每兩段切台</option><option value="3">每三段切台</option></select>
+<select id="route" aria-label="頻道排列"><option value="">固定音色</option><option value="fm,tv">FM → 電視</option><option value="tv,walkie,fm">電視 → 對講機 → FM</option></select>
+</section>
+<section><label for="phrase"><small>03　搜尋與剪輯</small></label>
+<input id="phrase" maxlength="250" placeholder="輸入想說的話…" autocomplete="off">
+<button id="mix" disabled>搜尋並合成</button>
+
+<div id="choices"></div>
+<output id="plan"></output>
+<div id="result" hidden><audio id="player" controls></audio><a id="save" download="voice-fm-bee.wav">下載 WAV ↓</a></div></section>
+<p>一般 LRC 以整行剪輯。想拆到單字，請使用帶有逐字時間的增強型 LRC。</p>
+<section id="rewrite"><small>04　AI 語意改寫</small>
+<p>沿用上方台詞或在這裡輸入。首次使用會下載約 1.1 GB 的本機模型。請核對數字、否定詞和語意再採用。</p>
+<input id="draft" maxlength="250" placeholder="換個說法…" aria-label="原句">
+<button id="suggest">產生改寫</button><output id="suggestion"></output><button id="accept" hidden>採用並搜尋</button></section>
+<section id="tracks"><small>05　四軌混音台</small>
+<p>選取波形或完成拼句，再加入音軌。拖動色塊調整時間，點選後可修剪。時間單位為秒。</p>
+<select id="lane" aria-label="目標音軌"></select><button id="insert">＋ 波形選區</button><button id="insertMix">＋ 拼句結果</button>
+<div id="lanes"></div><div id="trim" hidden>
+<label>位置 <input id="offset" type="number" step=".01" min="0"></label>
+<label>起點 <input id="inPoint" type="number" step=".01" min="0"></label>
+<label>終點 <input id="outPoint" type="number" step=".01" min="0"></label>
+<button id="applyTrim">更新</button><button id="drop">移除</button></div>
+<button id="back">復原編輯</button><button id="bounce">混音試聽</button>
+<output id="trackStatus"></output><div id="master" hidden><audio id="bus" controls></audio><a id="exportMix" download="bee-mix.wav">下載混音 WAV</a></div></section>
+<section id="talk"><small>06　大黃蜂對話</small>
+<p>先把可用回覆加入素材庫。輸入問題或按一次錄音，再按一次送出。回覆只用你的片段發聲。可設定常用問答，命中時直接播放。</p>
+<input id="question" maxlength="250" placeholder="問我一句話…" aria-label="提問"><button id="ask">送出</button>
+<button id="speak">● 開始說話</button><button id="interrupt">■ 打斷</button>
+<output id="dialogue" role="status"></output>
+<details><summary>常用問答設定</summary><label>每行一組，使用半形等號分隔
+<textarea id="rules" rows="4" placeholder="你好=歡迎回來"></textarea></label></details></section>
+<script src="modes.js"></script>
+<script src="bee.js"></script>
+<script src="app.js"></script>
+<script src="studio.js"></script>
+<script src="library.js"></script>
+<script src="tracks.js"></script>
+<script src="live.js"></script>
+</html>
