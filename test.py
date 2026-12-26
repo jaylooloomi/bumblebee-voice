@@ -31,4 +31,20 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     page.click('#mix')
     assert page.is_hidden('#result') and '嗎' in page.inner_text('#plan')
     assert page.evaluate("search('abc',[{key:'ab'},{key:'a'},{key:'bc'}]).map(x=>x.key)") == ['a','bc']
+    page.select_option('#source','direct')
+    page.set_input_files('#files',root/'a.wav')
+    outputs=set()
+    for mode in page.evaluate('Object.keys(modes)'):
+        page.select_option('#mode',mode)
+        page.click('#mix',timeout=3000)
+        with page.expect_download(timeout=3000) as event:
+            page.click('#save')
+        data=event.value.path().read_bytes()
+        assert len(data)>=88244 and data[:4]==b'RIFF'
+        outputs.add(data[44:88244])
+    assert len(outputs)==9
+    assert page.evaluate("""() => {
+        const f=processor('robot',0,44100)
+        return f(.5)===.5
+    }""")
     browser.close()

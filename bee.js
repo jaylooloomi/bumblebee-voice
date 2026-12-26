@@ -52,10 +52,12 @@ function search(sentence, clips) {
   return merged
 }
 
-function render(path,radio,rate=44100){
+function render(path,radio,mode="clean",mix=1,rate=44100){
   const gap = radio ? Math.round(rate*.09) : 0
   const parts = path.map(c=>c.file.buffer.getChannelData(0).subarray(Math.round(c.start*rate),Math.round(c.end*rate)))
-  const n = parts.reduce((sum,p)=>sum+p.length,0)+gap*(parts.length-1)
+  const tail = mix ? Math.ceil(rate*({hall:.36,tape:.005,chorus:.024,phone:.01,walkie:.01}[mode]||0)) : 0
+  const effect = processor(mode,mix,rate)
+  const n = tail + parts.reduce((sum,p)=>sum+p.length,0)+gap*(parts.length-1)
   const v = new DataView(new ArrayBuffer(44+n*2))
   const tag = (at,s)=>[...s].forEach((ch,i)=>v.setUint8(at+i,ch.charCodeAt()))
   const int = (at,x)=>v.setUint32(at,x,true)
@@ -63,7 +65,7 @@ function render(path,radio,rate=44100){
   int(20,65537); int(24,rate); int(28,rate*2); int(32,16*65536+2)
   tag(36,'data'); int(40,n*2)
   let pos=44
-  function write(x){v.setInt16(pos,Math.round(x*32767),true);pos+=2}
+  function write(x){v.setInt16(pos,Math.round(Math.max(-1,Math.min(1,effect(x)))*32767),true);pos+=2}
   parts.forEach((p,k)=>{
     if(k) for(let j=0;j<gap;j++) write((Math.random()-.5)*.23*Math.sin(Math.PI*j/gap))
     let peak=.225
@@ -71,5 +73,6 @@ function render(path,radio,rate=44100){
     for(let j=0;j<p.length;j++)
       write(p[j]*.9/peak*Math.min(1,j/441,(p.length-1-j)/441))
   })
+  for(let i=0;i<tail;i++) write(0)
   return v.buffer
 }
