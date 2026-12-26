@@ -8,3 +8,6 @@
 #tokens button{padding:4px 9px}
 #desk p,#desk label{font-size:14px;color:#bbc6bc}
 #status{color:#ffcf42}
+select{max-width:100%;margin:5px 0}
+#stored{font-size:14px;color:#65e2c2}
+#choices button:disabled{opacity:1;background:#65e2c2}

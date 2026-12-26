@@ -13,7 +13,7 @@ const modes = {
   tremolo: ['脈衝訊號', '每秒八次音量起伏，適合科幻廣播。']
 }
 
-function processor(mode, mix, rate) {
+function processor(mode, mix, rate, random=Math.random) {
   const circle = Math.PI*2/rate
   const history = new Float32Array(rate)
   const low = 1-Math.exp(-circle*(mode==='walkie'?2400:3400))
@@ -31,7 +31,7 @@ function processor(mode, mix, rate) {
     switch(mode){
       case 'fm':
         smooth+=low*(x-smooth)
-        y=.78*Math.tanh(2*smooth)*(.96+.04*Math.cos(2*t))+.008*(Math.random()-.5)
+        y=.78*Math.tanh(2*smooth)*(.96+.04*Math.cos(2*t))+.008*(random()-.5)
         break
       case 'tv':
         bass+=high*(x-bass)

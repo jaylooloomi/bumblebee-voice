@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
             w.writeframes(b''.join(struct.pack('<h',int(14000*math.sin(i*2*math.pi*hz/44100))) for i in range(44100)))
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=["--no-sandbox","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"])
     page=browser.new_page()
+    errors=[]
+    page.on("pageerror",lambda error:errors.append(str(error)))
     server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
     Thread(target=server.serve_forever,daemon=True).start()
     page.goto(f'http://127.0.0.1:{server.server_port}/')
@@ -72,4 +74,50 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     page.select_option('#cadence','1')
     page.click('#mix')
     assert page.is_visible('#result')
+    page.wait_for_function("()=>document.querySelector('#stored').textContent.startsWith('已儲存')")
+    assert page.locator('#assets option').count()==3
+    page.fill('#phrase','你好世界')
+    page.select_option('#route','tv,walkie,fm')
+    page.click('#mix')
+    assert all(x in page.inner_text('#plan') for x in ['映像管電視','對講機','FM 收音機'])
+    def audio_bytes():
+        with page.expect_download() as event:
+            page.click('#save')
+        return event.value.path().read_bytes()
+    original=audio_bytes()
+    page.click("summary")
+    with page.expect_download() as event:
+        page.click('#backup')
+    backup=root/'project.bee'
+    event.value.save_as(backup)
+    page.reload()
+    page.wait_for_function("()=>document.querySelector('#phrase').value==='你好世界'")
+    page.click('#mix')
+    assert original==audio_bytes()
+    assert page.evaluate("""() => search('the',[{label:'he',key:'he'}]).every(c=>c.missing)""")
+    assert page.evaluate("""() => alternatives('go home',[
+        {label:'go',key:'go'},{label:'home',key:'home'},{label:'go home',key:'gohome'}
+    ]).length""")==2
+    page.on('dialog',lambda dialog:dialog.accept())
+    for _ in range(3):
+        page.click('#remove')
+    assert page.is_disabled('#mix')
+    page.set_input_files('#loadBackup',backup)
+    page.wait_for_function('()=>catalog.size===3')
+    page.click('#mix')
+    assert original==audio_bytes()
+    page.set_input_files('#loadBackup',root/'a.wav')
+    page.wait_for_function("()=>document.querySelector('#status').textContent.includes('格式錯誤')")
+    assert page.locator('#assets option').count()==3
+    page.select_option('#choices select:first-of-type','robot')
+    assert '機械蜂' in page.inner_text('#plan')
+    assert audio_bytes()!=original
+    page.fill('#label','你好')
+    page.click('#keep')
+    page.fill('#phrase','你 好')
+    page.click('#mix')
+    assert page.locator('#choices button').count()>=2
+    page.click('#choices button:nth-of-type(2)')
+    assert page.is_visible('#result')
+    assert not errors,errors
     browser.close()

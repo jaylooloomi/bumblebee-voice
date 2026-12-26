@@ -6,7 +6,7 @@ import json, os, threading, wave
 
 model = None
 lock = threading.Lock()
-assets = {'index.html','app.js','bee.js','modes.js','studio.js','studio.css','monitor.js'}
+assets = {'index.html','app.js','bee.js','modes.js','studio.js','studio.css','monitor.js','library.js'}
 
 class Studio(SimpleHTTPRequestHandler):
     def do_HEAD(self):
@@ -46,7 +46,7 @@ class Studio(SimpleHTTPRequestHandler):
                     model = WhisperModel(os.getenv('BEE_MODEL','tiny'),device='cpu',compute_type='int8')
                 segments, info = model.transcribe(audio,language=self.headers.get('Language') or None,
                     word_timestamps=True,condition_on_previous_text=False)
-                words = [dict(label=w.word,start=w.start,end=w.end) for s in segments for w in s.words]
+                words = [dict(label=w.word,start=w.start,end=w.end,confidence=w.probability) for s in segments for w in s.words]
             data = json.dumps(dict(language=info.language,words=words)).encode()
         except Exception as exc:
             print(type(exc).__name__,str(exc))

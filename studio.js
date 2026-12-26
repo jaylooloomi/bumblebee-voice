@@ -116,23 +116,26 @@ function token(c){
   el('tokens').append(btn)
 }
 function updateBank(){
-  clips=bank
-  mix.disabled=!clips.length
-  el('library').textContent=file.name+' · '+bank.length+' 段'
-  reset()
+  file.items=bank
+  persist(file)
+  refresh()
 }
 el('keep').onclick=()=>{
   const c=selection()
   c.key=clean(c.label)
   if(!clean(el('label').value))return say('請輸入片段文字')
+  c.kind='manual'
+  bank=bank.filter(old=>old.key!==c.key||old.start!==c.start||old.end!==c.end)
   bank.unshift(c)
-  token(c)
+  el('tokens').replaceChildren()
+  bank.forEach(token)
   updateBank()
-  say('已加入 '+c.label+'，相同文字優先採用新片段。')
+  say('已加入 '+c.label+'，可在搜尋結果中比較候選。')
 }
 el('compose').onclick=()=>{
-  if(!bank.length)return say('先辨識或手動加入片段')
+  if(!clips.length && !bank.length)return say('先辨識或手動加入片段')
   source.value='lyrics'
+  mode.onchange()
   files.multiple=true
   files.accept='audio/*,.lrc'
   phrase.hidden=phrase.labels[0].hidden=radio.parentElement.hidden=false
@@ -155,8 +158,10 @@ el('asr').onclick=async()=>{
     const items=words.map(w=>({...w,file,key:clean(w.label),end:Math.min(w.end,file.buffer.duration)}))
       .filter(c=>c.key && c.end>c.start)
     if(!items.length)return say('未辨識到語音，請指定語言或手動標記')
-    bank.push(...items)
-    items.forEach(token)
+    bank=bank.filter(c=>c.kind!=='asr')
+    bank.push(...items.map(c=>({...c,kind:'asr'})))
+    el('tokens').replaceChildren()
+    bank.forEach(token)
     phrase.value=items.map(c=>c.label).join('').trim().slice(0,250)
     el('compose').click()
     say(language+' · '+items.length+' 個詞。點詞選取波形，修正後可重新加入。')
@@ -210,7 +215,7 @@ rec.onclick=async()=>{
       recorder=null
       release()
       rec.classList.remove('active')
-      rec.textContent='● 錄音（取代目前素材）'
+      rec.textContent='● 追加錄音'
       source.value='direct'
       source.onchange()
       const transfer=new DataTransfer()
@@ -222,7 +227,7 @@ rec.onclick=async()=>{
     recorder.start()
     source.disabled=files.disabled=true
     rec.classList.add('active')
-    rec.textContent='■ 停止並取代素材'
+    rec.textContent='■ 停止並加入素材庫'
   }catch{recorder=null;release();say('無法錄音，請檢查麥克風權限。')}
   finally{rec.disabled=false}
 }
