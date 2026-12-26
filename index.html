@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice FM Bee</title>
+<style>
+*{box-sizing:border-box}body{background:#151615;color:#f5f3ea;font:16px/1.6 system-ui;margin:6vh auto;padding:0 5%;max-width:960px}
+header,section{border-bottom:1px solid #43443f;padding:24px 0}
+header{display:flex;justify-content:space-between;align-items:center;font:bold 16px monospace}
+b,a,small{color:#ffcf42}h1{font-size:clamp(32px,6vw,54px);margin:20px 0 0}
+p,output{color:#c5c5bb}input,button{font:inherit}#phrase{display:block;width:100%;font-size:24px;background:#252623;color:white;padding:18px;border:1px solid #555;border-radius:10px;margin:12px 0}
+button,::file-selector-button{background:#ffcf42;color:#171812;font-weight:bold;padding:10px 18px;border:none;border-radius:7px;cursor:pointer;margin:6px 10px 6px 0}
+button:disabled{opacity:.45}audio{width:100%;margin:18px 0}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px}
+</style>
+<header><b>▰ ▰ ▰　VOICE FM BEE</b>LOCAL / 01</header>
+<h1>用歌詞說一句話</h1>
+<section><small>01　音樂庫</small>
+<p>一起選取有權使用的音檔與同名同步歌詞，例如 Bee.mp3 和 Bee.lrc。檔案只在本機處理。重新選取會替換曲庫。</p>
+<input id="files" type="file" multiple accept="audio/*,.lrc" aria-label="選取音檔與歌詞">
+<output id="library"></output></section>
+<section><label for="phrase"><small>02　搜尋與剪輯</small></label>
+<input id="phrase" maxlength="250" placeholder="輸入想說的話…" autocomplete="off">
+<button id="mix" disabled>搜尋並合成</button>
+<label><input type="checkbox" id="radio" checked> 收音機切台音效</label>
+<output id="plan"></output>
+<div id="result" hidden><audio id="player" controls></audio><a id="save" download="voice-fm-bee.wav">下載 WAV ↓</a></div></section>
+<p>一般 LRC 以整行剪輯。想拆到單字，請使用帶有逐字時間的增強型 LRC。</p>
+<script src="bee.js"></script>
+<script src="app.js"></script>
+</html>
