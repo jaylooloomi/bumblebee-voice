@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
         with wave.open(str(root/f'{name}.wav'),'wb') as w:
             w.setparams((1,2,44100,0,'NONE',''))
             w.writeframes(b''.join(struct.pack('<h',int(14000*math.sin(i*2*math.pi*hz/44100))) for i in range(44100)))
-    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=["--no-sandbox","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"])
     page=browser.new_page()
     server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
     Thread(target=server.serve_forever,daemon=True).start()
@@ -42,9 +42,34 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
         data=event.value.path().read_bytes()
         assert len(data)>=88244 and data[:4]==b'RIFF'
         outputs.add(data[44:88244])
-    assert len(outputs)==9
+    assert len(outputs)==11
     assert page.evaluate("""() => {
         const f=processor('robot',0,44100)
         return f(.5)===.5
     }""")
+    page.set_default_timeout(5000)
+    page.click('#monitor')
+    page.wait_for_selector('#monitor.active')
+    page.click('#rec')
+    page.wait_for_selector('#rec.active')
+    page.wait_for_timeout(1000)
+    page.click('#rec')
+    page.wait_for_function('()=>file?.name==="mic.webm"')
+    page.click('#monitor')
+    page.click('#all')
+    page.fill('#end','0.250')
+    page.press('#end','Tab')
+    with page.expect_download() as cut:
+        page.click('#cut')
+    with wave.open(str(cut.value.path())) as w:
+        assert w.getnframes()==11025
+    page.click('#undo')
+    assert float(page.input_value('#end'))>.25
+    page.fill('#label','مرحبا')
+    page.click('#keep')
+    page.click('#compose')
+    page.fill('#phrase','مرحبا مرحبا')
+    page.select_option('#cadence','1')
+    page.click('#mix')
+    assert page.is_visible('#result')
     browser.close()

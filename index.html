@@ -16,18 +16,38 @@ select{font:inherit;background:#252623;color:white;border:1px solid #666;padding
 input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 #hint{margin:10px 0;font-size:15px}#source{margin:12px 0}
 </style>
+<link rel="stylesheet" href="studio.css">
 <header><b>▰ ▰ ▰　VOICE FM BEE</b>LOCAL / 01</header>
 <h1>用歌詞說一句話</h1>
 <section><small>01　音樂庫</small>
-<div><select id="source" aria-label="工作模式"><option value="lyrics">歌詞拼句</option><option value="direct">單檔變聲</option></select></div>
+<div><select id="source" aria-label="工作模式"><option value="lyrics">歌詞拼句</option><option value="direct">單檔剪輯與 AI 辨識</option></select></div>
 <p id="instructions">一起選取有權使用的音檔與同名同步歌詞，例如 Bee.mp3 和 Bee.lrc。檔案只在本機處理。重新選取或切換工作模式會替換曲庫。</p>
 <input id="files" type="file" multiple accept="audio/*,.lrc" aria-label="選取音檔與歌詞">
 <output id="library"></output></section>
+<section id="desk">
+<small>STUDIO　/　錄音與剪輯</small>
+<div><button id="rec">● 錄音（取代目前素材）</button><button id="monitor">耳機監聽</button> 請先戴耳機，避免回授</div>
+<output id="status" role="status"></output>
+<div id="editor" hidden>
+<div id="scroll"><canvas id="wave" height="170"></canvas></div>
+<label>縮放 <input id="zoom" type="range" min="1" max="16" value="1"></label>
+<label>起點 <input type="number" id="begin" min="0" step=".001"></label>
+<label>終點 <input type="number" id="end" min="0" step=".001"></label> 秒
+<div><button id="listen">▶ 選區試聽</button><label><input id="loop" type="checkbox">循環</label>
+<button id="cut">匯出選區 WAV</button><button id="undo">復原</button><button id="all">全選</button></div>
+<p>拖曳波形選取範圍，或輸入秒數。單檔模式只匯出選區。辨識會分析整段錄音。</p>
+<select id="lang" aria-label="語音語言"></select>
+<button id="asr">AI 逐詞辨識</button>
+<div id="tokens"></div>
+<input id="label" placeholder="輸入或修正選區文字" aria-label="選區文字"><button id="keep">加入拼句庫</button>
+<button id="compose">用片段拼句</button>
+</div></section>
 <section><small>02　聲音模式</small>
 <div><select id="mode" aria-label="聲音模式"></select>
 <label>效果強度 <input id="strength" type="range" value="80"> <span id="amount">80%</span></label></div>
 <p id="hint"></p>
-<label><input type="checkbox" id="radio" checked> 收音機切台音效（片段之間）</label>
+<label><input type="checkbox" id="radio" checked> 切台音效</label>
+<select id="cadence" aria-label="切台頻率"><option value="0">自然銜接</option><option value="1">每個片段切台</option><option value="2">每兩段切台</option><option value="3">每三段切台</option></select>
 </section>
 <section><label for="phrase"><small>03　搜尋與剪輯</small></label>
 <input id="phrase" maxlength="250" placeholder="輸入想說的話…" autocomplete="off">
@@ -39,4 +59,5 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <script src="modes.js"></script>
 <script src="bee.js"></script>
 <script src="app.js"></script>
+<script src="studio.js"></script>
 </html>

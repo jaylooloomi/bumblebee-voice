@@ -1,0 +1,10 @@
+#scroll{overflow:auto;margin:18px 0;background:#0b1011}
+#wave{display:block;touch-action:none;cursor:crosshair}
+#desk button:not(#rec):not(#asr){background:#303634;color:#f9f9ed;border:1px solid #53615d}
+#desk button.active{background:#fe7258!important;color:black!important}
+#desk input:not([type=range],[type=checkbox]){color:white;background:#222;border:1px solid #57605b;padding:7px;border-radius:6px}
+#desk input[type=number]{width:105px}
+#tokens{max-height:170px;overflow:auto}
+#tokens button{padding:4px 9px}
+#desk p,#desk label{font-size:14px;color:#bbc6bc}
+#status{color:#ffcf42}

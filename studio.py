@@ -1,0 +1,60 @@
+"""Loopback-only studio with optional on-device transcription."""
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from io import BytesIO
+import json, os, threading, wave
+
+model = None
+lock = threading.Lock()
+assets = {'index.html','app.js','bee.js','modes.js','studio.js','studio.css','monitor.js'}
+
+class Studio(SimpleHTTPRequestHandler):
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        name = self.path.lstrip('/') or 'index.html'
+        if name not in assets:
+            return self.send_error(404)
+        data = Path(__file__).with_name(name).read_bytes()
+        self.send_response(200)
+        self.send_header('Content-Type', self.guess_type(name))
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        if self.command != 'HEAD':
+            self.wfile.write(data)
+
+    def do_POST(self):
+        global model
+        host = self.headers.get('Host')
+        if (host not in ('localhost:8000','127.0.0.1:8000') or
+            self.headers.get('Origin') != 'http://'+host or self.path != '/words'
+            or self.headers.get('Content-Type') != 'audio/wav'):
+            return self.send_error(403)
+        size = self.headers.get('Content-Length','')
+        if not size.isdigit() or not 44 < int(size) <= 53000000:
+            return self.send_error(413)
+        try:
+            audio = BytesIO(self.rfile.read(int(size)))
+            with wave.open(audio) as w:
+                if w.getparams()[:3] != (1,2,44100):
+                    return self.send_error(400)
+            audio.seek(0)
+            with lock:
+                from faster_whisper import WhisperModel
+                if model is None:
+                    model = WhisperModel(os.getenv('BEE_MODEL','tiny'),device='cpu',compute_type='int8')
+                segments, info = model.transcribe(audio,language=self.headers.get('Language') or None,
+                    word_timestamps=True,condition_on_previous_text=False)
+                words = [dict(label=w.word,start=w.start,end=w.end) for s in segments for w in s.words]
+            data = json.dumps(dict(language=info.language,words=words)).encode()
+        except Exception as exc:
+            print(type(exc).__name__,str(exc))
+            return self.send_error(503)
+        self.send_response(200)
+        self.send_header('Content-Type','application/json')
+        self.end_headers()
+        self.wfile.write(data)
+
+if __name__ == '__main__':
+    ThreadingHTTPServer(('127.0.0.1',8000),Studio).serve_forever()

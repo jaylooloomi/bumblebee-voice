@@ -1,5 +1,7 @@
 // Each render owns its filter history. Delay taps read the unprocessed signal.
 const modes = {
+  fm: ['FM 收音機','柔和壓縮、輕微漂移和底噪。'],
+  tv: ['映像管電視','小喇叭中頻、電源嗡聲和短反射。'],
   clean: ['原音', '保留素材音色，適合核對剪接點。'],
   phone: ['老電話', '縮小頻寬，凸顯中頻對白。'],
   walkie: ['對講機', '窄頻加上飽和失真，適合任務通訊。'],
@@ -27,6 +29,15 @@ function processor(mode, mix, rate) {
     const t=i*circle
     let y=x
     switch(mode){
+      case 'fm':
+        smooth+=low*(x-smooth)
+        y=.78*Math.tanh(2*smooth)*(.96+.04*Math.cos(2*t))+.008*(Math.random()-.5)
+        break
+      case 'tv':
+        bass+=high*(x-bass)
+        smooth+=low*(x-bass-smooth)
+        y=.8*Math.tanh(2*smooth)+.14*delay(.013)+.008*Math.sin(60*t)
+        break
       case 'phone':
       case 'walkie':
         bass+=high*(x-bass)
@@ -50,3 +61,4 @@ function processor(mode, mix, rate) {
     return x+mix*(y-x)
   }
 }
+globalThis.makeEffect=processor

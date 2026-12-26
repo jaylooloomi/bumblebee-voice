@@ -1,4 +1,4 @@
-const clean = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+const clean = s => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,"")
 const stamp = /\[(\d+):([0-5]\d(?:\.\d+)?)\]/g
 const seconds = m => +m[1]*60 + +m[2]
 
@@ -27,7 +27,7 @@ function parse(text, file, duration) {
 }
 
 // Minimize missing characters first, then the number of cuts.
-function search(sentence, clips) {
+function search(sentence, clips, cadence=0) {
   const s = clean(sentence), best = []
   best[s.length] = {loss:0,path:[]}
   for(let i=s.length-1;i>=0;i--){
@@ -41,13 +41,15 @@ function search(sentence, clips) {
     }
   }
   const merged=[]
+  let count=0
   for(const c of best[0].path){
     const last=merged.at(-1)
-    if(c.file && last?.file===c.file && last.end===c.start){
+    if((!cadence || count%cadence) && c.file && last?.file===c.file && last.end===c.start){
       last.end=c.end
       last.label+=c.label
       last.key+=c.key
     }else merged.push({...c})
+    count++
   }
   return merged
 }
@@ -67,7 +69,7 @@ function render(path,radio,mode="clean",mix=1,rate=44100){
   let pos=44
   function write(x){v.setInt16(pos,Math.round(Math.max(-1,Math.min(1,effect(x)))*32767),true);pos+=2}
   parts.forEach((p,k)=>{
-    if(k) for(let j=0;j<gap;j++) write((Math.random()-.5)*.23*Math.sin(Math.PI*j/gap))
+    if(k) for(let j=0;j<gap;j++) write(((Math.random()-.5)*.23+(mode==="tv"?.14*Math.sin(2*Math.PI*940*j/rate):0))*Math.sin(Math.PI*j/gap))
     let peak=.225
     for(const x of p) peak=Math.max(peak,Math.abs(x))
     for(let j=0;j<p.length;j++)

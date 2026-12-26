@@ -12,6 +12,7 @@ const mode=el('mode'), strength=el('strength'), source=el('source')
 const direct=()=>source.value==='direct'
 const instructions=el('instructions').textContent
 for(const [id,[name]] of Object.entries(modes)) mode.add(new Option(name,id))
+mode.value="clean"
 mode.onchange=strength.oninput=()=>{
   reset()
   strength.disabled=mode.value==='clean'
@@ -20,6 +21,7 @@ mode.onchange=strength.oninput=()=>{
 }
 mode.onchange()
 source.onchange=()=>{
+  clearStudio()
   reset()
   clips=[]
   files.value=''
@@ -32,6 +34,7 @@ source.onchange=()=>{
   mix.textContent=direct()?'套用效果':'搜尋並合成'
 }
 files.onchange=async()=>{
+  clearStudio()
   source.disabled=true
   reset()
   clips=[]
@@ -62,11 +65,12 @@ files.onchange=async()=>{
   }finally{
     source.disabled=files.disabled=false
     mix.disabled=!clips.length
+    if(direct() && clips.length) openStudio(clips[0].file)
   }
 }
 mix.onclick=()=>{
   reset()
-  const path=direct()?clips:search(phrase.value,clips)
+  const path=direct()?[selection()]:search(phrase.value,clips,+el("cadence").value)
   const plan=el('plan')
   const missing=path.map(c=>c.missing||'').join('')
   if(!path.length){plan.textContent='請輸入文字';return}
