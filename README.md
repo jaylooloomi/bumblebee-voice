@@ -2,7 +2,7 @@
 
 讓映像管電視、對講機與 FM 收音機接力說完一句話。把錄音切成片段、標上文字，就能重新拼句、切換音色、混音並匯出 WAV。
 
-**[首頁試聽六種人聲](https://jaylooloomi.github.io/voice-fm-bee/)** · [開啟工作室](https://jaylooloomi.github.io/voice-fm-bee/studio.html) · [下載示範 WAV](https://jaylooloomi.github.io/voice-fm-bee/demo.wav) · [本機安裝](#開始使用)
+**[首頁試聽30 種人聲](https://jaylooloomi.github.io/voice-fm-bee/)** · [開啟工作室](https://jaylooloomi.github.io/voice-fm-bee/studio.html) · [下載示範 WAV](https://jaylooloomi.github.io/voice-fm-bee/demo.wav) · [本機安裝](#開始使用)
 
 ![Voice FM Bee 機械蜂與收音機](bee.png)
 
@@ -18,7 +18,17 @@
 
 ## 免錄音試用
 
-首頁可以逐一試聽六位合成配音員的完整台詞，也能比較三種版本。
+首頁可試聽 30 種合成角色。切換分類或按「下一位」比較聲線，點「用這段配音試剪」會在工作室預選該角色。按「載入單人配音」即可加入素材庫。驚恐路人使用短句「I wish to stay」。這些是錄好的英文素材，可剪輯並疊加 15 種音效，無法用角色朗讀任意新文字。
+
+| 分類 | 角色 |
+| --- | --- |
+| 原始六台 | 新聞女主播、巡邏警員、FM 男 DJ、AM 播報員、太空女領航員、球場主播 |
+| 廣播電視 | 購物台主持人、天氣預報員、深夜女主播、紀錄片旁白、預告片旁白、復古廣告 |
+| 無線通訊 | 戰機飛行員、軍方指揮官、消防救難員、機場塔台、計程車司機、潛艇通訊員 |
+| 戲劇角色 | 西部牛仔、黑幫老大、英倫淑女、驚恐路人、熱血英雄、怪博士 |
+| 娛樂生活 | 卡通角色、搖滾歌手、饒舌歌手、超市廣播、地鐵廣播、車載 AI |
+
+另有三種示範可直接比較。
 
 - [城市切台](demo.wav)　電視新聞女主播說「I wish」，巡警透過對講機接「to stay」，最後由 FM 男 DJ 說完「with the boy」。
 - [跨時空切台](encore.wav)　復古 AM 播報員、太空女領航員、球場主播依序接話。
@@ -128,4 +138,4 @@ Linux 環境安裝 Chromium（/usr/bin/chromium）與 Python playwright 後執�
 
 主測試亦驗證備份還原、四軌剪輯、回覆中斷、首頁導航及模擬模型回應。使用真實模型時，另外啟動 studio.py 後執行 `python3 test_live.py /path/to/speech.wav "Exact English transcript"`。請用自備的 1 至 25 秒清晰英文 PCM WAV，測試會透過 Chromium 模擬麥克風並比對逐字稿。
 
-在本機服務啟動後執行 `python3 test_experience.py`，測試首頁頻道試聽、示範匯入、模擬麥克風補錄、混音游標及歷史重播。若調整音效，在專案目錄以 `node build-demo.cjs` 從六個 voice-*.wav 乾聲檔與 stations.js 切點 重建首頁試聽檔。
+在本機服務啟動後執行 `python3 test_experience.py`，測試首頁頻道試聽、示範匯入、模擬麥克風補錄、混音游標及歷史重播。若調整音效，在專案目錄以 `node build-demo.cjs` 從六個 voice-*.wav 乾聲檔與 stations.js 切點重建原始六台與三種示範。新增的 24 段 WAV 是獨立成品。

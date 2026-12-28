@@ -20,11 +20,19 @@ with sync_playwright() as p:
         page.wait_for_function(f"()=>stations[{i}].classList.contains('on')")
     page.click('#steel')
     page.wait_for_function("()=>demo.currentSrc.endsWith('steel.wav')&&demo.currentTime>.05")
-    for i,kind in enumerate(['tv','walkie','fm','am','orbit','stadium']):
+    roles=page.evaluate('stationsData.map(s=>s[0])')
+    assert len(roles)==len(set(roles))==30
+    for i,kind in enumerate(roles):
+        if i%6==0:
+            page.select_option('#group',str(i//6))
         page.locator('.stations button').nth(i).click()
         page.wait_for_function(f"()=>demo.currentSrc.endsWith('{kind}.wav')&&!demo.paused&&demo.currentTime>.05")
     page.click('#play')
     assert page.evaluate('demo.paused && innerWidth>=document.documentElement.scrollWidth')
+    assert page.locator('.try').get_attribute('href')=='studio.html?voice=auto#sample'
+    page.click('#play')
+    page.wait_for_function('()=>!demo.paused')
+    page.click('#play')
     page.click('.try')
     page.click('#demoLoad')
     page.wait_for_selector('#result:not([hidden])')
@@ -32,6 +40,7 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.click('#demoLoad')
     page.wait_for_selector('#result:not([hidden])')
+    page.wait_for_selector('#demoLoad:enabled')
     assert page.locator('#assets option').count()==1
     phrase='I wish to stay with the boy today'
     page.fill('#phrase',phrase)
@@ -74,6 +83,11 @@ with sync_playwright() as p:
             const a=await bytes(url),b=await bytes(name)
             return a.length===b.length && a.every((v,i)=>v===b[i])
         }""",preview),preview
+    for role in roles:
+        page.select_option('#preset',role)
+        page.click('#demoLoad')
+        page.wait_for_selector('#demoLoad:enabled')
+        assert page.evaluate("id=>currentPath?.length===1&&currentPath[0].file.name===id+'.wav'",role),role
     page.on('dialog',lambda d:d.accept())
     page.click('#wipe')
     page.reload()

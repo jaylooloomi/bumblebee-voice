@@ -4,12 +4,41 @@ el('quickTrack').onclick=()=>{
   el('insert').click()
   el('tracks').scrollIntoView()
 }
+const demoPicker=el('preset')
+const initialVoice=new URLSearchParams(location.search).get('voice')
+stationsData.forEach(([id,name],i)=>{
+  demoPicker.add(new Option(name,id))
+  if(id===initialVoice)demoPicker.selectedIndex=presets.length+i
+})
+if(initialVoice==='encore')demoPicker.selectedIndex=1
+demoPicker.onchange=()=>{
+  el('demoLoad').textContent=demoPicker.selectedIndex<presets.length?'載入示範並拼句':'載入單人配音'
+}
+demoPicker.onchange()
 libraryReady.then(()=>{el('demoLoad').disabled=false})
 el('demoLoad').onclick=async()=>{
   if(files.disabled)return
   el('demoLoad').disabled=true
   try{
-    const preset=presets[el('preset').selectedIndex]
+    const preset=presets[demoPicker.selectedIndex]
+    if(!preset){
+      const id=demoPicker.value
+      const response=await fetch(id+'.wav')
+      if(!response.ok)throw Error()
+      const audio=new File([await response.blob()],id+'.wav',{type:'audio/wav'})
+      const line=id==='panic'?'I wish to stay':'I wish to stay with the boy'
+      const lyrics=new File(['[00:00.00]'+line],id+'.lrc')
+      source.value='lyrics'
+      source.onchange()
+      if(!await importAudio([audio,lyrics]))throw Error()
+      phrase.value=line+'.'
+      el('route').value=''
+      mode.value='clean'
+      mode.onchange()
+      mixFrom(file.items)
+      el('demoInfo').textContent='已加入完整配音，可剪輯或加入音軌。'
+      return
+    }
     const response=await fetch(preset.sample)
     if(!response.ok)throw Error()
     const audio=new File([await response.blob()],preset.sample,{type:'audio/wav'})
