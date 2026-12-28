@@ -17,10 +17,10 @@ select{font:inherit;background:#252623;color:white;border:1px solid #666;padding
 input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 #hint{margin:10px 0;font-size:15px}#source{margin:12px 0}
 </style>
-<link rel="stylesheet" href="studio.css?v=9">
+<link rel="stylesheet" href="studio.css?v=14">
 <header><a href="./fusion/"><i>///</i> VOICE FM BEE</a><nav aria-label="工作室工具">
 <a href="#tracks">混音台</a><a href="#speech">配音</a><a href="#sample">素材</a><a href="#desk">錄音剪輯</a><a href="#effects">音效拼句</a><a href="#rewrite">改寫</a><a href="#talk">對話</a>
-</nav></header>
+</nav><select id="uiLang" aria-label="UI language"><option value="zh-TW">繁中</option><option value="en">EN</option><option value="ja">日本語</option><option value="ko">한국어</option></select></header>
 <main id="workspace">
 <aside id="tools" hidden aria-label="工作室工具面板">
 <div class="toolTitle"><b id="toolName"></b><a href="#tracks" aria-label="關閉工具面板">返回混音台　×</a></div>
@@ -36,7 +36,7 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <output id="voiceStatus" role="status">首次載入中文約 75 MB、英文約 110 MB，台詞在瀏覽器處理。</output>
 <p>台灣華語採用 <a href="https://huggingface.co/evan1liu/bopomo-taiwanese-vits-onnx">evan1liu 的 Bopomo</a>，三個基礎聲線搭配角色效果。<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">模型限非商用 · CC BY-NC-SA 4.0</a></p>
 <div id="voiceResult" hidden><audio id="voicePlayer" controls></audio><button data-deck="0">＋ 送到 A 盤</button><button data-deck="1">＋ 送到 B 盤</button><button id="keepVoice">加入素材庫並試剪</button><a id="voiceSave" download="bee.wav">下載 WAV</a></div></section>
-<section id="sample"><select id="preset" aria-label="示範組合"><option>城市切台</option><option>跨時空切台</option><option>中文城市切台</option><option>中文跨時空切台</option></select> <button id="demoLoad" disabled>載入示範並拼句</button> 中英切台 · 30 位角色 · 免麥克風
+<section id="sample"><select id="preset" aria-label="示範組合"><option>城市切台</option><option>跨時空切台</option><option>中文城市切台</option><option>中文跨時空切台</option></select> <button id="demoLoad" disabled>載入示範並拼句</button><span class="description">中英切台 · 30 位角色 · 免麥克風</span>
 <output id="demoInfo" role="status">試用會切換目前台詞與頻道，保留你的素材庫。</output></section>
 <section id="libraryTools"><small>音樂庫</small>
 <div><select id="source" aria-label="工作模式"><option value="lyrics">歌詞拼句</option><option value="direct">單檔剪輯與 AI 辨識</option></select></div>
@@ -46,7 +46,7 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <div><select id="assets" aria-label="已存素材"></select><button id="remove">移除素材</button></div><output id="stored"></output><output id="library"></output></section>
 <section id="desk">
 <small>STUDIO　/　錄音與剪輯</small>
-<div><button id="rec">● 追加錄音</button><button id="monitor">耳機監聽</button> 請先戴耳機，避免回授</div>
+<div><button id="rec">● 追加錄音</button><button id="monitor">耳機監聽</button><span>請先戴耳機，避免回授</span></div>
 <output id="status" role="status"></output>
 <div id="editor" hidden>
 <div id="scroll"><canvas id="wave" height="170"></canvas></div>
@@ -64,7 +64,7 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 </div></section>
 <section id="effects"><small>聲音模式</small>
 <div><select id="mode" aria-label="聲音模式"></select>
-<label>效果強度 <input id="strength" type="range" value="80"> <span id="amount">80%</span></label></div>
+<label id="effectStrength">效果強度 <input id="strength" type="range" value="80"> <span id="amount">80%</span></label></div>
 <p id="hint"></p>
 <label><input type="checkbox" id="radio" checked> 切台音效</label>
 <select id="cadence" aria-label="切台頻率"><option value="0">自然銜接</option><option value="1">每個片段切台</option><option value="2">每兩段切台</option><option value="3">每三段切台</option></select>
@@ -113,6 +113,7 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <dialog id="punch"><h3 id="promptWord"></h3><p id="punchState" role="status"></p>
 <button id="finishGap" disabled>停止並加入拼句</button><button id="cancelGap">取消</button></dialog>
 <script src="stations.js?v=7"></script>
+<script src="roles.js?v=14"></script>
 <script src="modes.js"></script>
 <script src="bee.js?v=7"></script>
 <script src="app.js?v=7"></script>
@@ -167,4 +168,5 @@ el('accept').addEventListener('click',()=>openTool('effects'))
 el('quickTrack').addEventListener('click',()=>openTool('tracks'))
 el('compose').addEventListener('click',()=>{if(clips.length||bank.length)openTool('effects')})
 </script>
+<script src="studio-i18n.js?v=14"></script>
 </html>

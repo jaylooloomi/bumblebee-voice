@@ -52,11 +52,13 @@
   const $=id=>document.getElementById(id)
   const line=$('line'),lang=$('lang'),go=$('go'),audio=document.querySelector('audio')
   const status=document.querySelector('output'),dialog=document.querySelector('dialog')
-  const names=new Map(stationsData.map(([id,name])=>[id,name]))
+  const tr=landingText
+  const names=new Map(stationsData.map(([id])=>[id,roleName(id)]))
   function portrait(id){
     const img=new Image()
     img.className='portrait'
     img.alt=''
+    img.dataset.role=id
     img.src='icons/'+id+'.png'
     return img
   }
@@ -79,7 +81,7 @@
   }
   function count(){
     const n=boxes.filter(b=>b.checked).length
-    $('counter').textContent=n?'已選 '+n+' 位，僅使用勾選的角色':'預設依語言從前 10 名抽選，勾選可指定角色。'
+    $('counter').textContent=n?tr('count',n):tr('empty')
   }
   $('list').onchange=count
   $('dismiss').onclick=()=>dialog.close()
@@ -87,7 +89,10 @@
   dialog.querySelector('form').onsubmit=()=>{
     selected=boxes.filter(b=>b.checked).map(b=>b.value)
     if(selected.length===10&&selected.every(id=>picks[lang.value].includes(id)))selected=[]
-    $('roles').querySelector('span').textContent=selected.length===1?names.get(selected[0]):selected.length?'自選 '+selected.length+' 人':'前 10 名'
+    updateRoles()
+  }
+  function updateRoles(){
+    $('roles').querySelector('span').textContent=selected.length===1?names.get(selected[0]):selected.length?tr('chosen',selected.length):$('shortlist').textContent
   }
   const ranks=voiceRanks
   const picks={en:ranks.en.slice(0,10),tw:ranks.tw.slice(0,10)}
@@ -95,8 +100,17 @@
     boxes.forEach(b=>b.checked=picks[lang.value].includes(b.value))
     count()
   }
-  const prompt='按播放立即試聽跨時空切台，改寫台詞或重抽可隨機配音'
-  status.textContent=prompt
+  // Retain renderers so switching UI language keeps the current playback or download state.
+  let renderStatus,renderPhase
+  function showStatus(render){
+    renderStatus=render
+    status.textContent=render()
+  }
+  function showPhase(render){
+    renderPhase=render
+    $('phase').textContent=render()
+  }
+  showStatus(()=>tr('prompt'))
   function assign(text,tw){
     const pool=selected.length?[...selected]:picks[tw?'tw':'en']
     let chunks=text.split(/(?<=[。！？、，；!?;])\s*|(?<=[.,])\s+/u).map(s=>s.trim()).filter(clean)
@@ -112,7 +126,7 @@
         else if(chunks.length)chunks[chunks.length-1]+=piece
       }
     }
-    if(!chunks.length||chunks.length>12)throw new RangeError('請輸入 1 至 12 段台詞。')
+    if(!chunks.length||chunks.length>12)throw new RangeError('length')
     let bag=[]
     return chunks.map(line=>{
       if(!bag.length)bag=pool.slice()
@@ -131,13 +145,13 @@
   function receiving(p){
     if(!job||job.signal.aborted||p.status!=='progress'||!(p.total>1e6))return
     const percent=Math.min(100,Math.floor(100*p.loaded/p.total))
-    if(Number.isFinite(percent))$('phase').textContent=percent===100?'初始化中':'下載 '+percent+'%'
+    if(Number.isFinite(percent))showPhase(()=>percent===100?tr('init'):tr('loading')+percent+'%')
   }
   function state(busy){
-    $('phase').textContent='掃描頻道'
+    showPhase(()=>tr('scan'))
     $('castQueue').replaceChildren()
     document.body.classList.toggle('busy',busy)
-    go.setAttribute('aria-label',busy?'取消合成':'隨機配音並播放')
+    go.setAttribute('aria-label',busy?tr('stop'):tr('play'))
     for(const el of [line,lang,$('roles')])el.disabled=busy
   }
   let reroll=false,previewing=false
@@ -147,11 +161,12 @@
     boundaries=current.map((_,i)=>preset.cuts[i]+[0,.205,.49][i])
     for(const part of current){
       const chip=document.createElement('span')
+      chip.dataset.role=part.id
       chip.textContent=names.get(part.id)
       $('castQueue').append(chip)
     }
-    $('phase').textContent='跨時空切台'
-    status.textContent='調頻中 · 預錄試聽'
+    showPhase(()=>tr('跨時空切台'))
+    showStatus(()=>tr('tuning'))
     if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src)
     audio.src=$('save').href='../'+preset.preview
     signal.addEventListener('abort',()=>audio.pause(),{once:true})
@@ -161,22 +176,23 @@
       await new Promise(resolve=>setTimeout(resolve,520))
     }catch(err){
       if(err.name!=='NotAllowedError')throw err
-      status.textContent='跨時空切台 · 請按下方播放鍵'
+      showStatus(()=>tr('跨時空切台')+' · '+tr('press'))
     }
     signal.throwIfAborted()
     $('result').hidden=false
   }
   document.querySelector('main form').onsubmit=async e=>{
     e.preventDefault()
-    if(job){job.abort();status.textContent='正在取消…';return}
+    if(job){clearReceiver();job.abort();showStatus(()=>tr('stopping'));return}
     const tw=lang.value==='tw'
     const text=line.value.trim()||(tw?'全員注意，鎖定目標，出發！':'I wish to stay with the boy.')
     if(tw?/[a-z]/i.test(text):/[^\x20-\x7e’‘“”–—…]/.test(text)){
-      status.textContent=tw?'請輸入繁體中文，或切換至 English。':'請輸入英文，或切換至台灣華語。'
+      showStatus(()=>tw?tr('useTw'):tr('useEn'))
       return
     }
     job=new AbortController()
     const {signal}=job
+    clearReceiver()
     state(true)
     stopSample()
     audio.pause()
@@ -187,14 +203,15 @@
       const parts=assign(text,tw)
       parts.forEach(({id})=>{
         const chip=document.createElement('span')
+        chip.dataset.role=id
         chip.textContent=names.get(id)
         $('castQueue').append(chip)
       })
       if(tw&&!taiwan){
-        status.textContent='首次載入台灣華語模型，約 75 MB…'
+        showStatus(()=>tr('loadTw'))
         taiwan=await loadTaiwan(signal,receiving)
       }else if(!tw&&!engine){
-        status.textContent='首次載入英文模型，約 110 MB…'
+        showStatus(()=>tr('loadEn'))
         const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
         signal.throwIfAborted()
         engine=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:receiving})
@@ -202,11 +219,13 @@
       const path=[]
       for(const part of parts){
         signal.throwIfAborted()
+        renderPhase=null
         $('phase').textContent='REC  '+(path.length+1)+' / '+parts.length
         const chips=$('castQueue')
         Array.from(chips.children).forEach((chip,i)=>chip.classList.toggle('on',i===path.length))
         chips.scrollLeft=chips.children[path.length].offsetLeft
-        status.textContent='配音中 '+(path.length+1)+' / '+parts.length+'　'+names.get(part.id)
+        const index=path.length+1,total=parts.length,id=part.id
+        showStatus(()=>tr('speaking')+index+' / '+total+'　'+names.get(id))
         path.push(await synth(tw?taiwan:engine,part,false))
       }
       signal.throwIfAborted()
@@ -219,18 +238,25 @@
       boundaries=[]
       let at=0
       for(const p of path){boundaries.push(at);at+=p.end-p.start+tuneGap(boundaries.length-1)}
-      status.textContent=parts.map(p=>names.get(p.id)).join(' → ')
-      try{await audio.play()}catch{status.textContent+='　請按下方播放鍵'}
+      showStatus(()=>parts.map(p=>names.get(p.id)).join(' → '))
+      try{await audio.play()}catch{showStatus(()=>parts.map(p=>names.get(p.id)).join(' → ')+'　'+tr('press'))}
     }catch(err){
-      status.textContent=signal.aborted?prompt:err instanceof RangeError?err.message:'合成失敗，請檢查連線後再試。'
+      const reason=err instanceof RangeError?err.message:''
+      showStatus(()=>{
+        if(signal.aborted)return tr('prompt')
+        if(reason==='length')return tr('length')
+        if(tw&&reason)return document.documentElement.lang==='zh-TW'?reason:tr('useTw')
+        return tr('failed')
+      })
     }finally{job=null;state(false)}
   }
   let current=[],boundaries=[]
   const example=new Audio()
-  let target,cast=[],cuts=[]
+  let target,cast=[],cuts=[],sampleParts=[]
   const icon='<svg viewBox="0 0 24 24"><use href="#play"/></svg>'
   const pause='<svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="4"/></svg>'
   function stopSample(){
+    if(sourcePlayer===example)clearReceiver()
     example.pause()
     if(target){
       target.setAttribute('aria-pressed','false')
@@ -239,40 +265,38 @@
     target=null
     document.querySelectorAll('.active,.lit').forEach(n=>n.classList.remove('active','lit'))
   }
-  function sample(button,src,people,times){
+  function sample(button,src,people,times,ids,lines){
     if(job&&previewing)job.abort()
     const stop=target===button
     stopSample()
     if(stop)return
     audio.pause()
+    clearReceiver()
     target=button
     target.setAttribute('aria-pressed','true')
     ;(target.closest('article')||target).classList.add('active')
     if(target.classList.contains('sample'))target.querySelector('svg').outerHTML=pause
     cast=people
     cuts=times
+    sampleParts=ids.map((id,i)=>({id,line:lines[i]}))
     example.src='../'+src
     example.play().catch(e=>{
-      if(e.name!=='AbortError'){stopSample();status.textContent='無法播放，請再試一次。'}
+      if(e.name!=='AbortError'){stopSample();showStatus(()=>tr('playback'))}
     })
   }
   example.onended=stopSample
-  for(const [file,name,description,times] of [
-    ['tuning','手轉調頻 · 新版','接點雜訊、旋鈕掃頻與弱訊號，交替快慢',[0,.885,2.16]],
-    ['snap','A　短促切台','人聲分開，短雜訊填補空隙',[0,.735,1.78]],
-    ['sweep','B　旋鈕掃頻','重疊 24 ms，頻率滑過接點',[0,.656,1.622]],
-    ['drift','C　弱訊號','重疊 52 ms，斷訊後重新接收',[0,.628,1.566]]
+  for(const [file,times] of [
+    ['tuning',[0,.885,2.16]],
+    ['snap',[0,.735,1.78]],
+    ['sweep',[0,.656,1.622]],
+    ['drift',[0,.628,1.566]]
   ]){
     const card=document.createElement('article')
-    card.innerHTML='<button class="sample">'+icon+name+'</button><p>'+description+'</p><small>新聞女主播 → 巡邏警員 → FM 男 DJ</small>'
+    card.innerHTML='<button class="sample">'+icon+'</button><p></p><small></small>'
+    card.dataset.effect=file==='tuning'?'dial':file
     const button=card.querySelector('button')
-    button.onclick=()=>sample(button,'fusion/'+file+'.wav',[],times)
+    button.onclick=()=>sample(button,'fusion/'+file+'.wav',[],times,presets[0].cast.map(c=>c[0]),words)
     $('takes').append(card)
-  }
-  example.ontimeupdate=()=>{
-    if(!target)return
-    const i=cuts.filter(t=>example.currentTime>=t).length-1
-    cast.forEach((el,k)=>el.classList.toggle('lit',k===i))
   }
   function examples(){
     stopSample()
@@ -280,51 +304,135 @@
     const quote=tw?'全員注意，鎖定目標，出發！':'I wish to stay with the boy.'
     if(!line.value.trim()||['全員注意，鎖定目標，出發！','I wish to stay with the boy.'].includes(line.value))line.value=quote
     line.placeholder=quote
-    $('language').textContent=lang.selectedOptions[0].text
-    $('sampleLang').textContent=tw?'台灣華語':'ENGLISH'
+    $('language').textContent=tr(lang.value)
+    $('sampleLang').textContent=tr(lang.value).toUpperCase()
     $('ranking').replaceChildren()
     ranks[lang.value].forEach((id,index)=>{
       const button=document.createElement('button')
       button.innerHTML=icon+String(index+1).padStart(2,'0')+'　'+names.get(id)+(picks[lang.value].includes(id)?' ★':'')
       button.prepend(portrait(id))
-      button.onclick=()=>sample(button,(tw?'tw-':'')+id+'.wav',[button],[0])
+      button.onclick=()=>sample(button,(tw?'tw-':'')+id+'.wav',[button],[0],[id],[quote])
       $('ranking').append(button)
     })
     $('examples').replaceChildren()
     const bank=tw?twPresets:presets
     for(const p of [bank[1],bank[0],{name:'鋼芯真聲',preview:tw?'tw-steel.wav':'steel.wav',cast:tw?bank[0].cast:[stationsData[2]],cuts:tw?bank[0].cuts:[0]}]){
       const card=document.createElement('article')
-      card.innerHTML='<button class="sample">'+icon+p.name+'</button><p>'+quote+'</p><div></div>'
+      card.innerHTML='<button class="sample">'+icon+tr(p.name)+'</button><p>'+quote+'</p><div></div>'
       const buttons=p.cast.map(([id,name])=>{
         const b=document.createElement('button')
-        b.append(portrait(id),name)
-        b.onclick=()=>sample(b,(tw?'tw-':'')+id+'.wav',[b],[0])
+        b.append(portrait(id),names.get(id))
+        b.onclick=()=>sample(b,(tw?'tw-':'')+id+'.wav',[b],[0],[id],[quote])
         card.querySelector('div').append(b)
         return b
       })
       const main=card.querySelector('.sample')
-      main.onclick=()=>sample(main,p.preview,buttons,p.cuts.slice(0,buttons.length).map((v,i)=>v+(p.name==='鋼芯真聲'?0:[0,.205,.49][i])))
+      main.dataset.preset=p.name
+      main.onclick=()=>sample(main,p.preview,buttons,p.cuts.slice(0,buttons.length).map((v,i)=>v+(p.name==='鋼芯真聲'?0:[0,.205,.49][i])),p.cast.map(c=>c[0]),buttons.length===1?[quote]:tw?twWords:words)
       $('examples').append(card)
     }
   }
-  lang.onchange=examples
-  examples()
-  line.onfocus=()=>{if(line.value===line.placeholder)line.select()}
-  audio.onplay=()=>{stopSample();document.body.classList.add('speaking')}
-  audio.onpause=()=>document.body.classList.remove('speaking')
-  audio.ontimeupdate=()=>{
-    if(audio.paused)return
-    const part=current[boundaries.filter(t=>audio.currentTime>=t).length-1]
-    if(part)status.textContent=(previewing?'跨時空切台 · ':'')+names.get(part.id)+'　·　'+part.line
+  lang.onchange=()=>{
+    audio.pause()
+    clearReceiver()
+    $('result').hidden=true
+    showStatus(()=>tr('prompt'))
+    examples()
   }
-  audio.onended=()=>status.textContent=(previewing?'跨時空切台 · ':'')+current.map(p=>names.get(p.id)).join(' → ')
+  line.onfocus=()=>{if(line.value===line.placeholder)line.select()}
+  // Use the media clock so seeking, playback rate and buffering stay in sync.
+  const receiver=$('receiver')
+  let frame,lastKey='',sourcePlayer
+  function clearReceiver(){
+    cancelAnimationFrame(frame)
+    receiver.hidden=true
+    sourcePlayer=null
+    lastKey=''
+    status.hidden=false
+    document.body.classList.remove('receiving')
+  }
+  function syncReceiver(player){
+    if(player!==sourcePlayer)return
+    cancelAnimationFrame(frame)
+    const demo=player===example
+    const starts=demo?cuts:boundaries
+    const idx=Math.max(0,starts.filter(t=>player.currentTime>=t).length-1)
+    const part=demo?sampleParts[idx]:current[idx]
+    if(!part)return
+    const key=idx+':'+part.id
+    if(key!==lastKey){
+      const face=portrait(part.id)
+      $('rxFace').replaceChildren(face)
+      $('rxName').textContent=names.get(part.id)
+      $('rxLine').textContent=part.line
+      $('rxChannel').textContent='CH '+String(idx+1).padStart(2,'0')+' / '+String(starts.length).padStart(2,'0')
+      if(demo)cast.forEach((el,k)=>el.classList.toggle('lit',k===idx))
+      lastKey=key
+    }
+    const t=player.currentTime
+    const tuning=!player.paused&&((idx>0&&t-starts[idx]<.09)||starts[idx+1]-t<.13)
+    receiver.classList.toggle('tuning',tuning)
+    $('rxState').textContent=player.paused?'PAUSE':tuning?'TUNING':'ON AIR'
+    receiver.classList.toggle('paused',player.paused)
+    if(!player.paused)frame=requestAnimationFrame(()=>syncReceiver(player))
+  }
+  function showReceiver(player){
+    clearReceiver()
+    sourcePlayer=player
+    receiver.hidden=false
+    receiver.classList.toggle('floating',player===example)
+    if(player===audio){
+      status.hidden=true
+      document.body.classList.add('receiving')
+    }
+    syncReceiver(player)
+  }
+  audio.onplay=()=>{stopSample();document.body.classList.add('speaking');showReceiver(audio)}
+  audio.onpause=()=>{document.body.classList.remove('speaking');syncReceiver(audio)}
+  audio.onseeked=()=>syncReceiver(audio)
+  audio.onended=()=>{
+    if(sourcePlayer===audio)clearReceiver()
+    showStatus(()=>(previewing?tr('跨時空切台')+' · ':'')+current.map(p=>names.get(p.id)).join(' → '))
+  }
+  example.onplay=()=>showReceiver(example)
+  function refreshLanguage(){
+    for(const id of names.keys())names.set(id,roleName(id))
+    boxes.forEach(box=>box.parentNode.lastChild.data=names.get(box.value))
+    updateRoles()
+    count()
+    go.setAttribute('aria-label',tr(job?'stop':'play'))
+    $('takes').querySelectorAll('article').forEach(card=>{
+      const key=card.dataset.effect
+      const button=card.querySelector('button')
+      if(button.lastChild.nodeType!==3)button.append('')
+      button.lastChild.data=tr(key)
+      card.querySelector('p').textContent=tr(key+'Info')
+      card.querySelector('small').textContent=presets[0].cast.map(([id])=>names.get(id)).join(' → ')
+    })
+    $('ranking').querySelectorAll('button').forEach((button,i)=>{
+      const id=ranks[lang.value][i]
+      button.lastChild.data=String(i+1).padStart(2,'0')+'　'+names.get(id)+(picks[lang.value].includes(id)?' ★':'')
+    })
+    $('examples').querySelectorAll('button').forEach(button=>{
+      const preset=button.dataset.preset
+      button.lastChild.data=preset?tr(preset):names.get(button.querySelector('img').dataset.role)
+    })
+    $('castQueue').querySelectorAll('[data-role]').forEach(el=>el.textContent=names.get(el.dataset.role))
+    const face=$('rxFace').querySelector('img')
+    if(face)$('rxName').textContent=names.get(face.dataset.role)
+    if(renderStatus)status.textContent=renderStatus()
+    if(renderPhase)$('phase').textContent=renderPhase()
+  }
+  examples()
+  refreshLanguage()
+  document.addEventListener('landinglocale',refreshLanguage)
   $('again').onclick=()=>{reroll=true;try{line.form.requestSubmit()}finally{reroll=false}}
   $('share').onclick=async()=>{
     const file=new File([await (await fetch(audio.src)).blob()],'voice-fm-bee.wav',{type:'audio/wav'})
     try{
       if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]})
-      else{ $('save').click();status.textContent='已下載 WAV，可直接分享檔案。' }
-    }catch(e){if(e.name!=='AbortError')status.textContent='請下載 WAV 後分享。'}
+      else{ $('save').click();showStatus(()=>tr('downloaded') )}
+    }catch(e){if(e.name!=='AbortError')showStatus(()=>tr('share'))}
   }
 })()
 // Irregular station hunting, with a short trace on occasional lock-on.
