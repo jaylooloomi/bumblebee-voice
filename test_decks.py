@@ -8,7 +8,7 @@ with sync_playwright() as p:
     errors=[]
     t.on('pageerror',lambda e:errors.append(str(e)))
     t.set_default_timeout(12000)
-    t.goto(root+'studio.html?v=6#tracks')
+    t.goto(root+'studio.html?v=7#tracks')
     t.click('#tryDJ')
     t.wait_for_function("()=>channels[0].power>.00001")
     t.click('#pauseDecks')

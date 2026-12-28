@@ -67,6 +67,7 @@ with sync_playwright() as p:
     page.click('#bounce')
     page.wait_for_function("()=>channels.some(d=>d.p>4410)")
     assert page.evaluate("parseFloat(el('lanes').style.getPropertyValue('--head'))>0")
+    page.click('nav a[href="#talk"]')
     assert '成品' in page.inner_text('#clock') and '檢視範圍' in page.inner_text('#trackStatus')
     page.click('#talk summary')
     page.fill('#rules','hello=I wish to stay')
@@ -78,6 +79,7 @@ with sync_playwright() as p:
     page.reload()
     page.click('#log button')
     page.wait_for_function('()=>responseAudio&&!responseAudio.paused')
+    page.click('nav a[href="#sample"]')
     for choice,preview in [('中文跨時空切台','tw-encore.wav'),('中文城市切台','tw-demo.wav'),('跨時空切台','encore.wav'),('城市切台','demo.wav')]:
         page.select_option('#preset',label=choice)
         page.click('#demoLoad')
@@ -93,6 +95,7 @@ with sync_playwright() as p:
         page.wait_for_selector('#demoLoad:enabled')
         assert page.evaluate("id=>currentPath?.length===1&&currentPath[0].file.name===id+'.wav'",role),role
     page.on('dialog',lambda d:d.accept())
+    page.click('nav a[href="#talk"]')
     page.click('#wipe')
     page.reload()
     page.wait_for_function('()=>!!historyDB')

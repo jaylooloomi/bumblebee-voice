@@ -19,6 +19,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
     Thread(target=server.serve_forever,daemon=True).start()
     page.goto(f'http://127.0.0.1:{server.server_port}/studio.html')
+    page.click('nav a[href="#sample"]')
     page.set_input_files('#files',list(root.iterdir()))
     page.fill('#phrase','世界，你好！')
     page.click('#mix',timeout=3000)
@@ -140,6 +141,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     page.click('#drop')
     page.click('#back')
     assert page.evaluate('timeline.at(-1).offset')==1
+    page.click('nav a[href="#talk"]')
     page.click("#talk summary")
     page.fill('#rules','hello=你好世界')
     page.fill('#question','Hello!')
@@ -148,6 +150,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     page.click('#interrupt')
     assert page.evaluate('responseAudio===null')
     # Exercise an isolated static host without sending local data.
+    page.click('nav a[href="#rewrite"]')
     page.fill("#draft","私密測試")
     page.click("#suggest")
     assert "本機" in page.inner_text("#suggestion")
@@ -156,6 +159,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     page.click('#suggest')
     page.click('#accept')
     assert page.input_value('#phrase')=='你好世界'
+    page.click('nav a[href="#talk"]')
     page.fill('#question','test')
     page.click('#ask')
     page.wait_for_function('()=>responseAudio && !responseAudio.paused')

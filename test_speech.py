@@ -24,6 +24,7 @@ with sync_playwright() as p:
     page.click('#generateVoice')
     assert '英文' in page.inner_text('#voiceStatus')
     for i in range(36 if tw else 30):
+        page.click('nav a[href="#speech"]')
         page.select_option('#speaker',index=i%30)
         page.select_option('#style',index=max(0,i-29) if tw else (i if i<6 else 0))
         text='Go. Now!' if 0<i<6 else 'Hello.'
