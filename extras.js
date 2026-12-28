@@ -4,15 +4,17 @@ el('quickTrack').onclick=()=>{
   el('insert').click()
   el('tracks').scrollIntoView()
 }
+const demoPresets=[...presets,...twPresets]
 const demoPicker=el('preset')
 const initialVoice=new URLSearchParams(location.search).get('voice')
 stationsData.forEach(([id,name],i)=>{
   demoPicker.add(new Option(name,id))
-  if(id===initialVoice)demoPicker.selectedIndex=presets.length+i
+  if(id===initialVoice)demoPicker.selectedIndex=demoPresets.length+i
 })
-if(initialVoice==='encore')demoPicker.selectedIndex=1
+const requestedDemo=['city','encore','tw-city','tw-encore'].indexOf(initialVoice)
+if(requestedDemo>=0)demoPicker.selectedIndex=requestedDemo
 demoPicker.onchange=()=>{
-  el('demoLoad').textContent=demoPicker.selectedIndex<presets.length?'載入示範並拼句':'載入單人配音'
+  el('demoLoad').textContent=demoPicker.selectedIndex<demoPresets.length?'載入示範並拼句':'載入單人配音'
 }
 demoPicker.onchange()
 libraryReady.then(()=>{el('demoLoad').disabled=false})
@@ -20,7 +22,7 @@ el('demoLoad').onclick=async()=>{
   if(files.disabled)return
   el('demoLoad').disabled=true
   try{
-    const preset=presets[demoPicker.selectedIndex]
+    const preset=demoPresets[demoPicker.selectedIndex]
     if(!preset){
       const id=demoPicker.value
       const response=await fetch(id+'.wav')
@@ -42,12 +44,12 @@ el('demoLoad').onclick=async()=>{
     const response=await fetch(preset.sample)
     if(!response.ok)throw Error()
     const audio=new File([await response.blob()],preset.sample,{type:'audio/wav'})
-    const lrc=preset.cuts.map((t,i)=>'[00:'+t.toFixed(2).padStart(5,'0')+']'+(words[i]||'')).join('\n')
+    const lrc=preset.cuts.map((t,i)=>'[00:'+t.toFixed(2).padStart(5,'0')+']'+((preset.words||words)[i]||'')).join('\n')
     const lyrics=new File([lrc],preset.sample.replace('.wav','.lrc'))
     source.value='lyrics'
     source.onchange()
     if(!await importAudio([audio,lyrics]))throw Error()
-    phrase.value='I wish to stay with the boy.'
+    phrase.value=preset.words?'全員注意，鎖定目標，出發！':'I wish to stay with the boy.'
     el('route').value=preset.cast.map(c=>c[0]).join(',')
     strength.value=100
     mode.onchange()

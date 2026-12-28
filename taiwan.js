@@ -2,8 +2,8 @@
 // sid, length scale, playback ratio, effect, wet amount, presence EQ (dB).
 const twProfiles={
  tv:[0,1.22,1,'tv',.64,2],walkie:[1,1.03,.95,'walkie',.95,4],
- fm:[1,1.27,.89,'fm',1,-3],am:[1,1.31,1.09,'am',.91,3],
- orbit:[2,1.34,1.04,'orbit',.94,2],stadium:[1,1.13,1.04,'stadium',.85,5],
+ fm:[1,1.27,.89,'fm',1,-3],am:[1,1.35,.91,'am',.91,3],
+ orbit:[0,1.08,1.09,'orbit',.94,2],stadium:[1,1.47,1.05,'stadium',.85,5],
  shop:[0,1.12,1.04,'fm',.88,5],weather:[2,1.21,1.09,'clean',0,3],
  night:[2,1.48,.93,'fm',.9,-6],nature:[0,1.56,.96,'clean',0,-2],
  trailer:[1,1.53,.81,'hall',.63,-1],ad:[1,1.13,1.14,'tv',.82,2],
