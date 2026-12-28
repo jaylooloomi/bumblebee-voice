@@ -28,29 +28,50 @@
   const speaker=el('speaker'), status=el('voiceStatus'), player=el('voicePlayer')
   for(const [id,name] of names)speaker.add(new Option(name,id))
   if(names.has(initialVoice))speaker.value=initialVoice
-  let engine,job,result
-  function plan(text,first,style){
-    let lines=text.split(/(?<=[!?.,;:])\s+|\n+/).map(s=>s.trim()).filter(s=>clean(s))
+  let engine,taiwan,job,result
+  function plan(text,first,style,tw){
+    let lines=text.split(tw?/(?<=[，。！？、；：,.!?;:])|\n+/:/(?<=[!?.,;:])\s+|\n+/).map(s=>s.trim()).filter(s=>clean(s))
+    if(tw)lines=lines.flatMap(line=>line.match(/.{1,36}/gu)).filter(s=>clean(s))
     if(style!=='solo'&&lines.length===1){
-      const tokens=lines[0].split(/\s+/)
+      const tokens=tw?Array.from(new Intl.Segmenter('zh-TW',{granularity:'word'}).segment(lines[0]),s=>s.segment):lines[0].split(/\s+/)
       const size=Math.ceil(tokens.length/3)
       lines=[]
-      while(tokens.length)lines.push(tokens.splice(0,size).join(' '))
+      while(tokens.length){
+        const part=tokens.splice(0,size).join(tw?'':' ')
+        if(clean(part))lines.push(part)
+        else if(lines.length)lines[lines.length-1]+=part
+      }
     }
     const cast=[first,...(routes[style]||[]).filter(id=>id!==first)]
     return lines.map((line,i)=>({line,id:cast[i%cast.length]}))
   }
   async function synth(model,{line,id},steel){
-    const [voice,speed,pitch,channel,wet]=voices[id]
-    const raw=await model.generate(line,{voice,speed})
+    const tw=model===taiwan
+    const [voice,speed,pitch,channel,wet,gain]=tw?twProfiles[id]:voices[id]
+    const raw=await model.generate(line,{voice,speed,id})
     const rate=44100
-    const frames=Math.ceil(raw.audio.length*rate/raw.sampling_rate/pitch)
+    const frames=Math.ceil(raw.audio.length*rate/raw.sampling_rate/pitch*(tw?1.05:1))
     const ctx=new OfflineAudioContext(1,frames,rate)
     const node=ctx.createBufferSource()
     node.buffer=ctx.createBuffer(1,raw.audio.length,raw.sampling_rate)
     node.buffer.copyToChannel(raw.audio,0)
     node.playbackRate.value=pitch
-    node.connect(ctx.destination)
+    if(gain){
+      const eq=ctx.createBiquadFilter()
+      eq.type='highshelf'
+      eq.frequency.value=1800
+      eq.gain.value=gain
+      node.connect(eq).connect(ctx.destination)
+    }else node.connect(ctx.destination)
+    if(tw){
+      // Small pitch contours distinguish delivery without flattening lexical tones.
+      const contour={
+        rock:[-55,45,-35,80,-80],rap:[30,-55,45,-70,55,-45,20],panic:[0,80,-50,85,125],
+        shop:[-40,30,85,20,90],lab:[-80,110,-90,75],sir:[50,10,-15,-70],
+        west:[-50,30,-100],boss:[20,-30,-80],chief:[65,10,-110],hero:[-65,65,90,-25]
+      }[id]
+      if(contour)node.detune.setValueCurveAtTime(Float32Array.from(contour),0,frames/rate)
+    }
     node.start()
     const buffer=await ctx.startRendering()
     return {file:{buffer},start:0,end:buffer.duration,channel:steel?'steel':channel,wet:steel?1:wet}
@@ -61,11 +82,18 @@
   }
   el('generateVoice').onclick=async()=>{
     const text=el('scriptText').value.trim(), style=el('style').value, first=speaker.value
-    if(text.length>240||!/[a-z]/i.test(text)||/[^\x20-\x7e\s’‘“”–—…]/.test(text)){
+    const lang=el('voiceLang').value
+    const tw=lang==='tw'||(lang==='auto'&&/\p{Script=Han}/u.test(text))
+    if(tw){
+      if(!clean(text)||text.length>240||/[a-z]/i.test(text)){
+        status.textContent='請輸入繁體中文，英文請分開合成。'
+        return
+      }
+    }else if(text.length>240||!/[a-z]/i.test(text)||/[^\x20-\x7e\s’‘“”–—…]/.test(text)){
       status.textContent='請輸入英文台詞，最多 240 字元。'
       return
     }
-    const parts=plan(text,first,style)
+    const parts=plan(text,first,style,tw)
     if(parts.length>12){status.textContent='單次最多 12 段，請減少標點或分次合成。';return}
     job=new AbortController()
     const {signal}=job
@@ -74,7 +102,10 @@
     el('generateVoice').disabled=true
     el('abortVoice').disabled=false
     try{
-      if(!engine){
+      if(tw&&!taiwan){
+        status.textContent='載入台灣華語模型與注音詞典…'
+        taiwan=await loadTaiwan(signal)
+      }else if(!tw&&!engine){
         status.textContent='正在載入朗讀引擎…'
         const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
         signal.throwIfAborted()
@@ -89,7 +120,7 @@
       for(const [i,part] of parts.entries()){
         signal.throwIfAborted()
         status.textContent='合成 '+(i+1)+' / '+parts.length+'　'+names.get(part.id)
-        path.push(await synth(engine,part,style==='steel'&&i%2===0))
+        path.push(await synth(tw?taiwan:engine,part,style==='steel'&&i%2===0))
       }
       signal.throwIfAborted()
       const wav=render(path,style!=='solo')
@@ -100,7 +131,7 @@
       el('voiceResult').hidden=false
       status.textContent=parts.map((p,i)=>names.get(p.id)+(style==='steel'&&i%2===0?'〔鋼芯〕':'')+'　'+p.line).join('\n')
     }catch(e){
-      status.textContent=signal.aborted?'已取消。':'合成失敗。請檢查網路與可用記憶體，或縮短台詞後再試。'
+      status.textContent=signal.aborted?'已取消。':e instanceof RangeError?e.message:'合成失敗。請檢查網路與可用記憶體，或縮短台詞後再試。'
       if(!signal.aborted)console.error(e)
     }finally{
       job=null
