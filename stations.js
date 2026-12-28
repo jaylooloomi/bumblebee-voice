@@ -45,3 +45,9 @@ for(const preset of presets){
     preset.cuts.push(Math.round((preset.cuts[i]+marks[i+1]-marks[i])*100)/100)
   })
 }
+const twWords=['全員注意','鎖定目標','出發']
+const twPresets=presets.map((preset,i)=>({
+  ...preset,preview:'tw-'+preset.preview,words:twWords,
+  sample:i?'tw-encore-dry.wav':'tw-sample-dry.wav',
+  cuts:i?[0,1.05,2.05,3.05]:[0,.92,2.03,3.05]
+}))

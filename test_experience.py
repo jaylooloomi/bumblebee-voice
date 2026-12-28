@@ -16,6 +16,8 @@ with sync_playwright() as p:
         page.wait_for_function(f"()=>document.querySelectorAll('.stations button')[{i}].classList.contains('on')")
     page.wait_for_function("()=>document.querySelector('#demo').ended")
     page.click('#encore')
+    page.wait_for_function("()=>demo.currentSrc.endsWith('/tw-encore.wav')&&!demo.paused")
+    assert page.locator('.try').get_attribute('href')=='studio.html?voice=tw-encore#sample'
     for i in range(3,6):
         page.wait_for_function(f"()=>stations[{i}].classList.contains('on')")
     page.click('#steel')
@@ -76,7 +78,7 @@ with sync_playwright() as p:
     page.reload()
     page.click('#log button')
     page.wait_for_function('()=>responseAudio&&!responseAudio.paused')
-    for choice,preview in [('跨時空切台','encore.wav'),('城市切台','demo.wav')]:
+    for choice,preview in [('中文跨時空切台','tw-encore.wav'),('中文城市切台','tw-demo.wav'),('跨時空切台','encore.wav'),('城市切台','demo.wav')]:
         page.select_option('#preset',label=choice)
         page.click('#demoLoad')
         page.wait_for_selector('#demoLoad:enabled')

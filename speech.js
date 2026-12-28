@@ -18,6 +18,7 @@
     metro:['af_aoede',.92,.96,'stadium',.75], auto:['af_river',1,1,'robot',.35]
   }
   const routes={
+    encore:['am','orbit','stadium'],
     classic:['tv','walkie','fm','am','stadium','orbit'],
     action:['chief','pilot','rescue','walkie','sub'],
     soft:['night','nature','fm','sir','weather'],
@@ -28,6 +29,20 @@
   const speaker=el('speaker'), status=el('voiceStatus'), player=el('voicePlayer')
   for(const [id,name] of names)speaker.add(new Option(name,id))
   if(names.has(initialVoice))speaker.value=initialVoice
+  if(initialVoice==='city'||initialVoice==='tw-city'){
+    el('style').value='classic'
+    el('scriptText').value=initialVoice==='city'?'I wish, to stay, with the boy.':'全員注意，鎖定目標，出發！'
+  }
+  const performanceStyle=el('style')
+  if(initialVoice==='tw-encore'||initialVoice==='encore'){
+    performanceStyle.value='encore'
+    el('scriptText').value=initialVoice==='tw-encore'?'全員注意，鎖定目標，出發！':'I wish, to stay, with the boy.'
+  }
+  performanceStyle.onchange=()=>{
+    speaker.disabled=performanceStyle.value==='encore'
+    if(speaker.disabled)speaker.value='am'
+  }
+  performanceStyle.onchange()
   let engine,taiwan,job,result
   function plan(text,first,style,tw){
     let lines=text.split(tw?/(?<=[，。！？、；：,.!?;:])|\n+/:/(?<=[!?.,;:])\s+|\n+/).map(s=>s.trim()).filter(s=>clean(s))
@@ -42,7 +57,7 @@
         else if(lines.length)lines[lines.length-1]+=part
       }
     }
-    const cast=[first,...(routes[style]||[]).filter(id=>id!==first)]
+    const cast=style==='encore'?routes.encore:[first,...(routes[style]||[]).filter(id=>id!==first)]
     return lines.map((line,i)=>({line,id:cast[i%cast.length]}))
   }
   async function synth(model,{line,id},steel){
@@ -66,6 +81,7 @@
     if(tw){
       // Small pitch contours distinguish delivery without flattening lexical tones.
       const contour={
+        stadium:[-90,70,155,90,-55],am:[45,15,-60],orbit:[65,0,30],
         rock:[-55,45,-35,80,-80],rap:[30,-55,45,-70,55,-45,20],panic:[0,80,-50,85,125],
         shop:[-40,30,85,20,90],lab:[-80,110,-90,75],sir:[50,10,-15,-70],
         west:[-50,30,-100],boss:[20,-30,-80],chief:[65,10,-110],hero:[-65,65,90,-25]
@@ -74,7 +90,7 @@
     }
     node.start()
     const buffer=await ctx.startRendering()
-    return {file:{buffer},start:0,end:buffer.duration,channel:steel?'steel':channel,wet:steel?1:wet}
+    return {tw,file:{buffer},start:0,end:buffer.duration,channel:steel?'steel':channel,wet:steel?1:wet}
   }
   el('abortVoice').onclick=()=>{
     job?.abort()

@@ -44,11 +44,11 @@ main{padding-block:30px}
 <header><strong><i>///</i> VOICE FM BEE</strong><nav><a href="#features">功能介紹</a><a href="studio.html">進入工作室 ↗</a></nav></header>
 <main><div><small>●　ON AIR　 /　VOICE FM BEE</small>
 <h1>用聲音碎片，<br><b>拼出你的話。</b></h1>
-<p>用台灣華語或英文，讓 30 個角色接力說話。先聽同一句台詞，再試五種切台風格。</p>
-<div class="actions"><button id="play">▶ 英文城市切台</button>
+<p>用台灣華語或英文，讓 30 個角色接力說話。先聽同一句台詞，再試六種切台風格。</p>
+<div class="actions"><button id="play">▶ 城市切台</button>
 <a class="cta" href="studio.html#speech">輸入台詞　→</a></div><a class="try" href="studio.html#sample">用這段配音試剪　↗</a>
 <div class="mixes"><button id="encore">▶ 跨時空切台</button><button id="steel">▶ 鋼芯真聲</button></div>
-<div class="compare"><label><select id="audition" aria-label="單人試聽語言"><option value="tw">台灣華語</option><option value="en">英文原版</option></select> <select id="group" aria-label="角色分類"></select></label>　<button id="next">下一位 →</button></div>
+<div class="compare"><label><select id="audition" aria-label="試聽語言"><option value="tw">台灣華語</option><option value="en">英文原版</option></select> <select id="group" aria-label="角色分類"></select></label>　<button id="next">下一位 →</button></div>
 <div class="stations"></div>
 <div id="caption">I wish to stay with the boy.</div>
 <audio id="demo" preload="none" src="demo.wav"></audio>
@@ -78,9 +78,10 @@ if(['http://localhost:8000','http://127.0.0.1:8000'].includes(location.origin)){
 }
 const audition=document.querySelector('#audition')
 audition.onchange=()=>{
+  const replay=last>=0||!demo.paused
   demo.pause()
   highlight()
-  if(last>=0)listen(last)
+  if(replay)listen(selected)
 }
 const group=document.querySelector('#group')
 groups.forEach((name,i)=>group.add(new Option(name,i)))
@@ -98,19 +99,19 @@ document.querySelector('#next').onclick=()=>listen(last<0?6*Number(group.value):
 showGroup(0)
 function highlight(){
   const current=demo.paused?-1:selected
-  const preset=presets[current-stations.length]
+  const preset=(audition.value==='tw'?twPresets:presets)[current-stations.length]
   let active=current, caption=audition.value==='tw'?'今天我們一起去台北。':'I wish to stay with the boy.'
   if(preset){
     const part=preset.cast.reduce((k,_,i)=>demo.currentTime>=preset.cuts[i]+.09*i?i:k,0)
     active=stationsData.indexOf(preset.cast[part])
-    caption=preset.cast[part][1]+'　·　'+words[part]
+    caption=preset.cast[part][1]+'　·　'+(preset.words||words)[part]
   }else if(stationsData[current])caption=audition.value==='tw'?stationsData[current][1]+' · 今天我們一起去台北。':stationsData[current][2]
-  else if(current===buttons.length-1)caption='男 DJ 原聲加工 · 降調疊聲與金屬殘響'
+  else if(current===buttons.length-1)caption=audition.value==='tw'?'全員注意，鎖定目標，出發！':'男 DJ 原聲加工 · 降調疊聲與金屬殘響'
   buttons.forEach((b,i)=>{
     b.classList.toggle('on',i===active||i===current)
     b.setAttribute('aria-pressed',String(i===current))
   })
-  play.textContent=demo.paused?'▶ 英文城市切台':'■ 停止試聽'
+  play.textContent=demo.paused?'▶ 城市切台':'■ 停止試聽'
   document.querySelector('#caption').textContent=caption
 }
 async function listen(index){
@@ -132,8 +133,14 @@ async function listen(index){
   const chinese=audition.value==='tw'&&index<stations.length
   if(chinese)document.querySelector('.try').href=document.querySelector('.cta').href
   document.querySelector('.try').textContent=chinese?'用這個角色朗讀　↗':'用這段配音試剪　↗'
+  if(index===stations.length||index===stations.length+1){
+    const key=index===stations.length?'city':'encore'
+    const voice=(audition.value==='tw'?'tw-':'')+key
+    document.querySelector('.try').href='studio.html?voice='+voice+'#sample'
+    document.querySelector('.cta').href='studio.html?voice='+voice+'#speech'
+  }
   selected=index
-  demo.src=(chinese?'tw-':'')+sources[index]
+  demo.src=(audition.value==='tw'?'tw-':'')+sources[index]
   try{await demo.play()}catch(e){
     if(e.name==='AbortError')return
     document.querySelector('#caption').textContent='播放失敗，請重新載入或使用下方播放器。'

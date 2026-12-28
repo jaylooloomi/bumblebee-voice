@@ -92,15 +92,39 @@ function render(path,radio,mode="clean",mix=1,rate=44100,normalize=true){
   function write(x){v.setInt16(pos,Math.round(Math.max(-1,Math.min(1,effect(x)))*32767),true);pos+=2}
   parts.forEach((p,k)=>{
     const channel=path[k].channel||mode
-    if(channel!==current){
+    const tw=path[k].tw||/\p{Script=Han}/u.test(path[k].label||'')
+    const arena=tw&&channel==='stadium'
+    if(channel!==current||tw||path[k-1]?.tw){
       current=channel
-      effect=processor(channel,path[k].wet??mix,rate,noise)
+      const wet=path[k].wet??mix
+      effect=processor(channel,wet,rate,noise)
+      if(arena&&wet){
+        // Parallel dry attack and short PA reflections keep consonants up front.
+        const space=effect, body=filterSection(rate,245), edge=filterSection(rate,1650,true)
+        // Offset the backing voice and lower it by about two semitones.
+        const backing=new Float32Array(Math.ceil(rate*.13))
+        let frame=0
+        const tap=phase=>backing[(frame+backing.length-Math.round(rate*(.039+.075*phase)))%backing.length]
+        effect=x=>{
+          backing[frame%backing.length]=x
+          const phase=frame*1.5/rate%1
+          const blend=.5-.5*Math.cos(2*Math.PI*phase)
+          const crowd=tap(phase)*blend+tap((phase+.5)%1)*(1-blend)
+          frame++
+          const drive=Math.tanh(2.1*(x+.48*body(x)+.24*edge(x)))
+          return .48*space(drive)+.34*(x+wet*(drive-x))+.18*wet*Math.tanh(3*crowd)
+        }
+      }
     }
     if(k) for(let j=0;j<gap;j++) write(((noise()-.5)*.23+(current==="tv"?.14*Math.sin(2*Math.PI*940*j/rate):0))*Math.sin(Math.PI*j/gap))
     let peak=normalize ? .225 : .9
     for(const x of p) peak=Math.max(peak,Math.abs(x))
-    for(let j=0;j<p.length;j++)
-      write(p[j]*.9/peak*Math.min(1,j/441,(p.length-1-j)/441))
+    const relay=tw&&radio&&parts.length>1
+    for(let j=0;j<p.length;j++){
+      const t=j/p.length
+      const level=arena?(.72+.42*t):relay?(k===0?.74:k===1?.86:1):1
+      write(p[j]*level*.9/peak*Math.min(1,j/441,(p.length-1-j)/441))
+    }
   })
   for(let i=0;i<tail;i++) write(0)
   return v.buffer

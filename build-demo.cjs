@@ -34,3 +34,12 @@ const voice=readVoice('fm')
 fs.writeFileSync('steel.wav',Buffer.from(ctx.render([
   {file:asFile(voice),start:0,end:voice.length/44100}
 ],false,'steel',1)))
+for(const {sample,cast,cuts,preview} of vm.runInContext('twPresets',ctx)){
+  const input=fs.readFileSync(sample)
+  const pcm=new Int16Array(input.buffer,input.byteOffset+input.indexOf('data')+8,cuts[3]*44100)
+  const file=asFile(pcm)
+  const path=cast.map(([channel],i)=>({channel,file,start:cuts[i],end:cuts[i+1],tw:true}))
+  fs.writeFileSync(preview,Buffer.from(ctx.render(path,true)))
+  if(preview==='tw-demo.wav')
+    fs.writeFileSync('tw-steel.wav',Buffer.from(ctx.render([{file,start:0,end:cuts[3]}],false,'steel')))
+}
