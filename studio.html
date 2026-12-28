@@ -17,7 +17,7 @@ select{font:inherit;background:#252623;color:white;border:1px solid #666;padding
 input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 #hint{margin:10px 0;font-size:15px}#source{margin:12px 0}
 </style>
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=5">
 <header><a href="./">▰ ▰ ▰　VOICE FM BEE</a><nav><a href="#rewrite">改寫</a>　<a href="#tracks">混音</a>　<a href="#talk">對話</a></nav></header>
 <h1>聲音工作室</h1>
 <p id="offlineNote" hidden>網頁版支援錄音、標記、剪輯和常用問答。AI 辨識、改寫與語音提問需要<a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">啟動本機版</a>。</p>
@@ -27,7 +27,7 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <label>角色 <select id="speaker"></select></label>
 <label>演出 <select id="style"><option value="solo">單人朗讀</option><option value="classic">經典切台</option><option value="action">戰鬥模式</option><option value="soft">情感模式</option><option value="comic">搞笑模式</option><option value="steel">鋼芯覺醒</option><option value="encore">跨時空切台</option></select></label>
 <textarea id="scriptText" aria-label="朗讀台詞" maxlength="240" rows="3">大家好，我是大黃蜂。我們一起出發吧！</textarea>
-<p>繁中或英文 · 30 種角色設定，聲線與下方預錄示範有別。跨時空固定由 AM → 太空 → 球場接力，其餘模式由所選角色開場，逗號、句號或換行可換人。</p>
+<p>繁中或英文 · 預設從各語言辨識度前 10 名抽選，也可指定 30 位角色，聲線與下方預錄示範有別。跨時空固定由 AM → 太空 → 球場接力，指定角色時由該角色開場，逗號、句號或換行可換人。</p>
 <button id="generateVoice">合成語音</button><button id="abortVoice" disabled>取消</button>
 <output id="voiceStatus" role="status">首次載入中文約 75 MB、英文約 110 MB，台詞在瀏覽器處理。</output>
 <p>台灣華語採用 <a href="https://huggingface.co/evan1liu/bopomo-taiwanese-vits-onnx">evan1liu 的 Bopomo</a>，三個基礎聲線搭配角色效果。<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">模型限非商用 · CC BY-NC-SA 4.0</a></p>
@@ -80,8 +80,11 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <p>沿用上方台詞或在這裡輸入。首次使用會下載約 1.1 GB 的本機模型。請核對數字、否定詞和語意再採用。</p>
 <input id="draft" maxlength="250" placeholder="換個說法…" aria-label="原句">
 <span class="localOnly">需本機版 · </span><button id="suggest">產生改寫</button><output id="suggestion"></output><button id="accept" hidden>採用並搜尋</button></section>
-<section id="tracks"><small>05　四軌混音台</small>
-<p>選取波形或完成拼句，再加入音軌。拖動色塊調整時間，點選後可修剪。時間單位為秒。</p>
+<section id="tracks"><div class="face"><strong>/// VOICE FM BEE</strong>　四軌混音台 <button id="tryDJ">▶ 載入雙台示範</button></div>
+<div id="console"><div class="deck"></div><div id="panel"><div id="knobs"></div>
+<label class="fade">A <input aria-label="交叉淡化" id="cross" type="range" min="-100" max="100" value="0"> B</label>
+<button id="flat">重設 EQ 與淡化</button></div><div class="deck"></div></div>
+<p>轉盤可拖曳定位，調整後按混音試聽。拖動波形調整時間，點選後可修剪。時間單位為秒。</p>
 <select id="lane" aria-label="目標音軌"></select><button id="insert">＋ 波形選區</button><button id="insertMix">＋ 拼句結果</button>
 <output id="clock"></output><div id="lanes"></div><div id="trim" hidden>
 <label>位置 <input id="offset" type="number" step=".01" min="0"></label>
@@ -98,15 +101,15 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <button id="wipe">清除對話歷史</button><small id="logNote">最近 20 則 · 保存在此瀏覽器</small><div id="log"></div>
 <details><summary>常用問答設定</summary><label>每行一組，使用半形等號分隔
 <textarea id="rules" rows="4" placeholder="你好=歡迎回來"></textarea></label></details></section>
-<script src="stations.js"></script>
+<script src="stations.js?v=5"></script>
 <script src="modes.js"></script>
-<script src="bee.js"></script>
-<script src="app.js"></script>
+<script src="bee.js?v=5"></script>
+<script src="app.js?v=5"></script>
 <script src="studio.js"></script>
 <script src="library.js"></script>
-<script src="tracks.js"></script>
+<script src="tracks.js?v=5"></script>
 <script src="live.js"></script>
 <script src="extras.js"></script>
 <script src="taiwan.js"></script>
-<script src="speech.js"></script>
+<script src="speech.js?v=5"></script>
 </html>

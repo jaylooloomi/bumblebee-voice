@@ -107,3 +107,4 @@ details{margin:24px 0;color:#e5dcca}summary{cursor:pointer;color:#ffd176;padding
 #ranking .active{color:var(--gold)}
 #roles svg:first-child{display:block;width:18px;height:18px}
 @media(max-width:380px){#roles svg:first-child{display:none}}
+#takes article:first-child{grid-column:1/-1;border-color:#e9b137;background:linear-gradient(110deg,#38290f,#191713)}

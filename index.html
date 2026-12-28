@@ -102,7 +102,7 @@ function highlight(){
   const preset=(audition.value==='tw'?twPresets:presets)[current-stations.length]
   let active=current, caption=audition.value==='tw'?'今天我們一起去台北。':'I wish to stay with the boy.'
   if(preset){
-    const part=preset.cast.reduce((k,_,i)=>demo.currentTime>=preset.cuts[i]+.09*i?i:k,0)
+    const part=preset.cast.reduce((k,_,i)=>demo.currentTime>=preset.cuts[i]+[0,.205,.49][i]?i:k,0)
     active=stationsData.indexOf(preset.cast[part])
     caption=preset.cast[part][1]+'　·　'+(preset.words||words)[part]
   }else if(stationsData[current])caption=audition.value==='tw'?stationsData[current][1]+' · 今天我們一起去台北。':stationsData[current][2]

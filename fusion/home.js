@@ -72,20 +72,18 @@
   }
   function count(){
     const n=boxes.filter(b=>b.checked).length
-    $('counter').textContent=n?'已選 '+n+' 位，僅使用勾選的角色':'從全部 30 位隨機抽選，點選角色可縮小範圍。'
+    $('counter').textContent=n?'已選 '+n+' 位，僅使用勾選的角色':'預設依語言從前 10 名抽選，勾選可指定角色。'
   }
   $('list').onchange=count
   $('dismiss').onclick=()=>dialog.close()
-  $('all').onclick=()=>{boxes.forEach(b=>b.checked=false);count()}
+  $('all').onclick=()=>{boxes.forEach(b=>b.checked=true);count()}
   dialog.querySelector('form').onsubmit=()=>{
     selected=boxes.filter(b=>b.checked).map(b=>b.value)
-    $('roles').querySelector('span').textContent=selected.length===1?names.get(selected[0]):selected.length?'自選 '+selected.length+' 人':'隨機 30 人'
+    if(selected.length===10&&selected.every(id=>picks[lang.value].includes(id)))selected=[]
+    $('roles').querySelector('span').textContent=selected.length===1?names.get(selected[0]):selected.length?'自選 '+selected.length+' 人':'前 10 名'
   }
-  const picks={
-    en:['boss','walkie','night','stadium','toon','am','tv','orbit'],
-    tw:['walkie','panic','auto','toon','stadium','am','night','boss']
-  }
-  const ranks={"en": ["boss", "walkie", "trailer", "night", "stadium", "tower", "toon", "am", "ad", "chief", "tv", "nature", "sub", "auto", "rock", "cab", "fm", "rescue", "orbit", "west", "rap", "market", "sir", "hero", "weather", "pilot", "panic", "metro", "lab", "shop"], "tw": ["walkie", "pilot", "panic", "metro", "chief", "auto", "toon", "stadium", "am", "ad", "sub", "market", "rock", "lab", "hero", "night", "west", "rescue", "boss", "shop", "tv", "sir", "rap", "orbit", "trailer", "fm", "cab", "weather", "tower", "nature"]}
+  const ranks=voiceRanks
+  const picks={en:ranks.en.slice(0,10),tw:ranks.tw.slice(0,10)}
   $('shortlist').onclick=()=>{
     boxes.forEach(b=>b.checked=picks[lang.value].includes(b.value))
     count()
@@ -93,7 +91,7 @@
   const prompt='按 Enter 隨機配音，或直接試聽下方原版'
   status.textContent=prompt
   function assign(text,tw){
-    const pool=selected.length?[...selected]:[...names.keys()]
+    const pool=selected.length?[...selected]:picks[tw?'tw':'en']
     let chunks=text.split(/(?<=[。！？、，；!?;])\s*|(?<=[.,])\s+/u).map(s=>s.trim()).filter(clean)
     if(tw)chunks=chunks.flatMap(s=>s.match(/.{1,36}/gu)).filter(clean)
     if(text==='I wish to stay with the boy.'&&pool.length>1)chunks=words.slice()
@@ -163,7 +161,7 @@
       current=parts
       boundaries=[]
       let at=0
-      for(const p of path){boundaries.push(at);at+=p.end+.09}
+      for(const p of path){boundaries.push(at);at+=p.end+tuneGap(boundaries.length-1)}
       status.textContent=parts.map(p=>names.get(p.id)).join(' → ')
       try{await audio.play()}catch{status.textContent+='　請按下方播放鍵'}
     }catch(err){
@@ -202,6 +200,7 @@
   }
   example.onended=stopSample
   for(const [file,name,description,times] of [
+    ['tuning','手轉調頻 · 新版','接點雜訊、旋鈕掃頻與弱訊號，交替快慢',[0,.885,2.16]],
     ['snap','A　短促切台','人聲分開，短雜訊填補空隙',[0,.735,1.78]],
     ['sweep','B　旋鈕掃頻','重疊 24 ms，頻率滑過接點',[0,.656,1.622]],
     ['drift','C　弱訊號','重疊 52 ms，斷訊後重新接收',[0,.628,1.566]]
@@ -245,7 +244,7 @@
         return b
       })
       const main=card.querySelector('.sample')
-      main.onclick=()=>sample(main,p.preview,buttons,p.cuts.slice(0,buttons.length).map((v,i)=>v+(p.name==='鋼芯真聲'?0:.09*i)))
+      main.onclick=()=>sample(main,p.preview,buttons,p.cuts.slice(0,buttons.length).map((v,i)=>v+(p.name==='鋼芯真聲'?0:[0,.205,.49][i])))
       $('examples').append(card)
     }
   }

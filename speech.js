@@ -28,8 +28,11 @@
   const names=new Map(stationsData.map(([id,name])=>[id,name]))
   const speaker=el('speaker'), status=el('voiceStatus'), player=el('voicePlayer')
   for(const [id,name] of names)speaker.add(new Option(name,id))
+  speaker.add(new Option('隨機前 10 名','ranked'))
+  speaker.value='ranked'
   if(names.has(initialVoice))speaker.value=initialVoice
   if(initialVoice==='city'||initialVoice==='tw-city'){
+    speaker.value='tv'
     el('style').value='classic'
     el('scriptText').value=initialVoice==='city'?'I wish, to stay, with the boy.':'全員注意，鎖定目標，出發！'
   }
@@ -40,7 +43,7 @@
   }
   performanceStyle.onchange=()=>{
     speaker.disabled=performanceStyle.value==='encore'
-    if(speaker.disabled)speaker.value='am'
+
   }
   performanceStyle.onchange()
   let engine,taiwan,job,result
@@ -56,6 +59,16 @@
         if(clean(part))lines.push(part)
         else if(lines.length)lines[lines.length-1]+=part
       }
+    }
+    if(first==='ranked'&&style!=='encore'){
+      const pool=voiceRanks[tw?'tw':'en'].slice(0,10)
+      for(let i=pool.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1))
+        ;[pool[i],pool[j]]=[pool[j],pool[i]]
+      }
+      const preferred=routes[style]||[]
+      if(style!=='classic')pool.sort((a,b)=>Number(preferred.includes(b))-Number(preferred.includes(a)))
+      return lines.map((line,i)=>({line,id:pool[style==='solo'?0:i%pool.length]}))
     }
     const cast=style==='encore'?routes.encore:[first,...(routes[style]||[]).filter(id=>id!==first)]
     return lines.map((line,i)=>({line,id:cast[i%cast.length]}))

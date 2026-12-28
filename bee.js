@@ -74,14 +74,39 @@ function alternatives(sentence, clips, cadence=0){
   })
 }
 function search(...args){return alternatives(...args)[0]}
+// Each sweep overlaps both voices by 105 ms. Keep the centre clear of syllables.
+function tuneGap(i){return [.205,.285,.165,.245][i%4]}
+const tuneWing=.105
+function tuneSound(i,rate){
+  const n=Math.round((tuneGap(i)+2*tuneWing)*rate)
+  const out=new Float32Array(n)
+  const high=filterSection(rate,330,true),low=filterSection(rate,5900)
+  let seed=987+i,phase=0,body=0
+  for(let j=0;j<n;j++){
+    const u=j/n,t=j/rate
+    const turn=u*u*(3-2*u)+.042*Math.sin(22*u)*Math.sin(Math.PI*u)
+    const z=i%2?1-turn:turn
+    const detune=Math.abs(z-.71)
+    phase+=2*Math.PI*(260+2900*detune+32*Math.sin(96*t))/rate
+    const hiss=low(high(((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648)-1))
+    body+=(hiss-body)*(.06+.42*z)
+    const flutter=.78+.22*Math.cos(119*t+2*Math.sin(44*t))
+    const contact=Math.exp(-(((u-.23)/.012)**2))+Math.exp(-(((u-.79)/.016)**2))
+    const lock=1-.74*Math.exp(-((detune/.061)**2))
+    const radio=(.095*hiss+.18*body)*flutter*lock+.042*Math.sin(phase)*(.6+.4*flutter)
+    out[j]=Math.sin(Math.PI*u)**1.35*(radio+contact*.25*hiss)
+  }
+  return out
+}
+
 function render(path,radio,mode="clean",mix=1,rate=44100,normalize=true){
-  const gap = radio ? Math.round(rate*.09) : 0
+  const gaps=path.slice(1).map((_,i)=>radio?Math.round(rate*tuneGap(i)):0)
   const parts = path.map(c=>c.file.buffer.getChannelData(0).subarray(Math.round(c.start*rate),Math.round(c.end*rate)))
   const tail = mix ? Math.ceil(rate*({steel:.13,stadium:.31,orbit:.09,hall:.36,tape:.005,chorus:.024,phone:.01,walkie:.01}[path.at(-1).channel||mode]||0)) : 0
   let seed=314159
   const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
   let effect, current
-  const n = tail + parts.reduce((sum,p)=>sum+p.length,0)+gap*(parts.length-1)
+  const n = tail + parts.reduce((sum,p)=>sum+p.length,0)+gaps.reduce((a,b)=>a+b,0)
   const v = new DataView(new ArrayBuffer(44+n*2))
   const tag = (at,s)=>[...s].forEach((ch,i)=>v.setUint8(at+i,ch.charCodeAt()))
   const int = (at,x)=>v.setUint32(at,x,true)
@@ -116,7 +141,7 @@ function render(path,radio,mode="clean",mix=1,rate=44100,normalize=true){
         }
       }
     }
-    if(k) for(let j=0;j<gap;j++) write(((noise()-.5)*.23+(current==="tv"?.14*Math.sin(2*Math.PI*940*j/rate):0))*Math.sin(Math.PI*j/gap))
+    if(k) pos+=2*gaps[k-1]
     let peak=normalize ? .225 : .9
     for(const x of p) peak=Math.max(peak,Math.abs(x))
     const relay=tw&&radio&&parts.length>1
@@ -127,5 +152,17 @@ function render(path,radio,mode="clean",mix=1,rate=44100,normalize=true){
     }
   })
   for(let i=0;i<tail;i++) write(0)
+  let edge=0
+  if(radio)gaps.forEach((gap,i)=>{
+    edge+=parts[i].length
+    const fx=tuneSound(i,rate),start=edge-Math.round(rate*tuneWing)
+    for(let j=0;j<fx.length;j++){
+      if(start+j<0||start+j>=n)continue
+      const at=44+2*(start+j)
+      const x=v.getInt16(at,true)/32768
+      v.setInt16(at,32767*Math.max(-1,Math.min(1,x*(1-.28*Math.sin(Math.PI*j/fx.length)**2)+fx[j])),true)
+    }
+    edge+=gap
+  })
   return v.buffer
 }
