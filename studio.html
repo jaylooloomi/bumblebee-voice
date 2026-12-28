@@ -17,7 +17,7 @@ select{font:inherit;background:#252623;color:white;border:1px solid #666;padding
 input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 #hint{margin:10px 0;font-size:15px}#source{margin:12px 0}
 </style>
-<link rel="stylesheet" href="studio.css?v=7">
+<link rel="stylesheet" href="studio.css?v=8">
 <header><a href="./"><i>///</i> VOICE FM BEE</a><nav aria-label="工作室工具">
 <a href="#tracks">混音台</a><a href="#speech">配音</a><a href="#sample">素材</a><a href="#desk">錄音剪輯</a><a href="#effects">音效拼句</a><a href="#rewrite">改寫</a><a href="#talk">對話</a>
 </nav></header>
@@ -93,6 +93,9 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <textarea id="rules" rows="4" placeholder="你好=歡迎回來"></textarea></label></details></section>
 </aside>
 <section id="tracks"><div class="face"><h1>DJ 混音台</h1><span>LIVE　/　04 CH</span> <button id="bounce">▶ 四軌從頭播放</button><button id="pauseDecks">Ⅱ 全部暫停</button><button id="tryDJ">▶ 雙台示範</button></div>
+<div class="capture"><button id="recordMix" aria-pressed="false">● 現場錄製</button><time id="takeClock">00:00</time>
+<div id="takes" hidden><select id="takeList" aria-label="選擇現場錄音"></select><audio id="takePlayer" controls aria-label="重播現場錄音"></audio><a id="takeSave" download>下載現場 WAV ↓</a></div>
+<small>錄下四軌演出，離開頁面前請下載。</small></div>
 <div id="console"><div class="deck"></div><div id="panel"><div id="knobs"></div>
 <label class="fade">A <input aria-label="交叉淡化" id="cross" type="range" min="-100" max="100" value="0"> B</label>
 <button id="flat">重設 EQ 與淡化</button></div><div class="deck"></div></div>
@@ -114,8 +117,8 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <script src="app.js?v=7"></script>
 <script src="studio.js"></script>
 <script src="library.js"></script>
-<script src="platter.js?v=7"></script>
-<script src="tracks.js?v=7"></script>
+<script src="platter.js?v=8"></script>
+<script src="tracks.js?v=8"></script>
 <script src="live.js?v=7"></script>
 <script src="extras.js?v=7"></script>
 <script src="taiwan.js"></script>

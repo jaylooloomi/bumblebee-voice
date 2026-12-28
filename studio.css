@@ -165,3 +165,14 @@ header nav a[aria-current]{color:#16120c;background:#ffca35}
  #tracks .deck{gap:5px;padding:5px}
  #tracks .disc{max-width:130px}
 }
+.capture,#takes{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.capture{padding:5px 10px;background:#111113;border:1px solid #3d3b37;border-radius:8px;margin-bottom:12px}
+.capture small{color:#bcb6ab;font-size:12px}
+#tracks #recordMix{background:#321c1e;border:1px solid #954343;color:#ff9187;margin:0}
+#tracks #recordMix[aria-pressed=true]{color:white;background:#a4202c}
+#recordMix[aria-pressed=true]+time{color:#ff8676}
+#takeClock{font:600 15px monospace}
+#takes{flex:1;min-width:min(100%,240px);font-size:13px}
+#takes select{padding:5px;margin:0}
+#takePlayer{flex:1;min-width:min(225px,100%);margin:0;height:36px;color-scheme:dark}
+@media(max-width:880px){#takes{flex-basis:100%}.capture{gap:6px}}
