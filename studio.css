@@ -226,3 +226,62 @@ header nav a[aria-current]{color:#16120c;background:#ffca35}
  #trim label{display:grid;gap:3px}
  #tracks #trim input{width:70px}
 }
+/* Stable control slots for all four interface languages */
+#uiLang{margin:0;width:88px;font:600 14px system-ui;padding:7px;color:#ffca35;background:#211e17;border-color:#705627}
+header nav{display:grid;grid-template-columns:repeat(7,1fr);width:min(60%,670px)}
+header nav a{text-align:center;padding-inline:0;line-height:20px}
+@media(max-width:960px){
+ header nav{order:3;width:100%}
+ header>a{margin-right:auto}
+}
+@media(max-width:560px){header nav{grid-template-columns:repeat(4,1fr)}}
+#tracks .face button{width:120px;margin:0;padding-inline:2px;line-height:22px}
+#tracks .face h1{width:150px;line-height:32px}
+#recordMix{width:116px}
+#takeStatus{flex:1 1 230px;line-height:18px;min-height:36px;display:flex;align-items:center}
+#tracks .toggle{width:90px;line-height:20px}
+#flat{width:min(180px,95%);line-height:20px}
+.strip b{width:90px;line-height:22px}
+#clock{flex:1;line-height:18px}
+#back{width:90px}
+.patch>div{display:grid;grid-template-columns:1.15fr 1fr 1fr;width:49%}
+.patch>div>*{width:100%;min-width:0;line-height:18px}
+#tracks .patch button{padding-inline:2px;line-height:18px}
+#tools button{width:130px;line-height:22px;padding-inline:3px}
+#tools #speech label{line-height:22px}
+#tools #offlineNote{height:5em;overflow:auto}
+#tools #speech p:first-of-type{height:10em;overflow:auto}
+@container(max-width:720px){
+ #tracks .face h1{width:100%}
+ #tracks .face button{width:calc((100% - 10px)/3);font-size:11px}
+ .patch>div{width:100%}
+ #tracks .strip #clock{order:3;flex-basis:100%}
+ #tracks .strip #back{margin-left:auto}
+ #tracks #flat{padding-inline:0;font-size:11px}
+}
+#tracks :is(.strip,.patch,.capture) :is(button,select){height:36px;line-height:16px;white-space:nowrap}
+#tracks .timelineBox .patch button{padding-inline:1px}
+#tracks .toggle{white-space:nowrap;padding-inline:0;font-size:12px;height:34px}
+#tracks .transport>*:not(button){width:58px;line-height:16px}
+#tracks #clock{line-height:20px}
+#tracks .pads button{height:32px}
+#knobs :is(label,b,span,output),#panel .fade{line-height:16px}
+#tracks .strip b{white-space:nowrap;width:106px}
+#panel,#knobs{line-height:18px} #panel #flat{display:block;margin:4px auto}
+#tools select{width:100%;height:40px}
+#tools .toolTitle{line-height:24px}
+#tools section{line-height:23px}
+#tools #demoLoad,#tools #monitor,#tools #ask,#tools #wipe{display:block}
+#tools #demoInfo{min-height:46px}
+#tools #instructions{height:115px;overflow:auto}
+#tools #hint{height:46px;overflow:auto}
+#tools #rewrite p,#tools #talk p{height:92px;overflow:auto}
+#tools .localOnly:not([hidden]){display:block}
+#tools #effectStrength{display:flex;justify-content:space-between;align-items:center}
+#tools #strength{width:45%}
+#tools #desk>div:first-of-type button{display:inline-block}
+#tools #desk>div:first-of-type span{display:block}
+#tools #sample .description{display:block;height:46px}
+#tools #libraryTools summary{line-height:24px}
+#tools #assets{vertical-align:middle}
+#tools #speech select{width:73%}
