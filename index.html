@@ -25,18 +25,23 @@ article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:6
 #play{background:#13120ee6;color:#ffca54;border:1px solid #ffca54;padding:12px 19px;font:inherit;font-weight:700;cursor:pointer;border-radius:7px}
 #play:hover{background:#302510}
 .stations{margin:14px 0 0;color:#d6d0c5;font-size:14px;gap:10px}
-.stations span{border-bottom:2px solid transparent}
+.compare{font-size:13px;color:#ddd;margin-top:14px}
+.stations{margin-top:5px;gap:6px}
+.stations button{font:inherit;background:#15130de6;border:1px solid #817255;color:#ffefdb;border-radius:5px;padding:6px 9px;cursor:pointer}
+.stations button:hover{border-color:#ffca54}
 .stations .on{border-color:#ffc139;color:#ffc139}
 #caption{color:#ffe2a9;font-size:14px;min-height:24px}
-@media(max-width:760px){.actions{gap:9px}.cta,#play{padding:11px 14px;font-size:14px}main{padding-top:235px;background-size:auto,auto 295px}main p{margin-bottom:18px}}
+@media(max-width:760px){.actions{gap:9px}.cta,#play{padding:11px 14px;font-size:14px}main{padding-top:203px;background-size:auto,auto 265px}main p{margin-bottom:18px}}
+.try{display:inline-block;color:#ffd16a;margin-top:14px;font-size:15px}
 </style>
 <header><strong><i>///</i> VOICE FM BEE</strong><nav><a href="#features">功能介紹</a><a href="studio.html">進入工作室 ↗</a></nav></header>
 <main><div><small>●　ON AIR　 /　VOICE FM BEE</small>
 <h1>用聲音碎片，<br><b>拼出你的話。</b></h1>
 <p>把自己的錄音變成私人電台。先聽一句英文對白，聽聽三個頻道怎麼接力說完。</p>
 <div class="actions"><button id="play">▶ 試聽 3.83 秒</button>
-<a class="cta" href="studio.html">開始創作　→</a></div>
-<div class="stations"><span>映像管電視</span>→<span>對講機</span>→<span>FM 收音機</span></div>
+<a class="cta" href="studio.html">開始創作　→</a></div><a class="try" href="studio.html#sample">用這段配音試剪　↗</a>
+<div class="compare">同一句，換個頻道聽</div>
+<div class="stations"><button>映像管電視</button><button>對講機</button><button>FM 收音機</button></div>
 <div id="caption">I wish to stay with the boy.</div>
 <audio id="demo" preload="none" src="demo.wav"></audio>
 <noscript><a href="demo.wav">播放 WAV 示範</a></noscript></div></main>
@@ -48,22 +53,40 @@ article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:6
 </article>
 <script>
 const demo=document.querySelector('#demo'), play=document.querySelector('#play')
-const stations=document.querySelectorAll('.stations span')
+const stations=document.querySelectorAll('.stations button')
+const sources=['tv.wav','walkie.wav','fm.wav','demo.wav']
+const hints=['箱體共鳴與房間反射','窄頻、收訊短音與底噪','清晰寬頻與低頻厚度','I wish to stay with the boy.']
 if(['http://localhost:8000','http://127.0.0.1:8000'].includes(location.origin)){
   const ai=document.querySelector('#ai')
   ai.href='studio.html#rewrite'
   ai.querySelector('b').textContent='試試語意改寫 ↗'
 }
+let selected=3
 function highlight(){
-  const i=demo.paused ? -1 : demo.currentTime<1.27 ? 0 : demo.currentTime<2.52 ? 1 : 2
-  stations.forEach((s,k)=>s.classList.toggle('on',k===i))
+  const active=demo.paused ? -1 : selected!==3 ? selected : demo.currentTime<1.27 ? 0 : demo.currentTime<2.52 ? 1 : 2
+  stations.forEach((s,k)=>{
+    s.classList.toggle('on',k===active)
+    s.setAttribute('aria-pressed',String(k===selected&&!demo.paused))
+  })
+  play.textContent=demo.paused?'▶ 試聽 3.83 秒':'■ 停止試聽'
+  document.querySelector('#caption').textContent=hints[demo.paused?3:selected]
 }
-play.onclick=async()=>{
-  if(!demo.paused){demo.pause();demo.currentTime=0;return}
-  try{await demo.play()}catch{document.querySelector('#caption').textContent='播放失敗，請重新載入或使用下方播放器。';demo.controls=true}
+async function listen(index){
+  if(!demo.paused){
+    demo.pause()
+    demo.currentTime=0
+    if(index===selected||index===3)return
+  }
+  selected=index
+  demo.src=sources[index]
+  try{await demo.play()}catch(e){
+    if(e.name==='AbortError')return
+    document.querySelector('#caption').textContent='播放失敗，請重新載入或使用下方播放器。'
+    demo.controls=true
+  }
 }
-demo.onplaying=()=>{play.textContent='■ 停止試聽';highlight()}
-demo.ontimeupdate=highlight
-demo.onpause=demo.onended=()=>{play.textContent='▶ 試聽 3.83 秒';highlight()}
+play.onclick=()=>listen(3)
+stations.forEach((b,i)=>b.onclick=()=>listen(i))
+demo.onplaying=demo.ontimeupdate=demo.onpause=demo.onended=highlight
 </script>
 <footer><a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">網頁可剪輯，AI 功能請安裝本機版 ↗</a><a href="https://github.com/jaylooloomi/voice-fm-bee">GitHub ↗</a></footer></html>

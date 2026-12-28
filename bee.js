@@ -45,7 +45,7 @@ function alternatives(sentence, clips, cadence=0){
   best[s.length]=[{loss:0,cost:0,path:[]}]
   for(let i=s.length-1;i>=0;i--){
     if(s[i]===' '){best[i]=best[i+1];continue}
-    const choices=best[i+1].map(t=>({loss:t.loss+1,cost:t.cost,path:[{missing:s[i]},...t.path]}))
+    const choices=best[i+1].map(t=>({loss:t.loss+1,cost:t.cost,path:[{missing:s[i],position:i},...t.path]}))
     for(const {c,key} of index.get(s[i])||[]){
       const j=i+key.length
       if(!s.startsWith(key,i))continue

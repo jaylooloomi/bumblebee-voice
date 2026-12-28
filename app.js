@@ -10,8 +10,13 @@ function reset(){
   if(url) URL.revokeObjectURL(url)
   el('plan').textContent=''
   el('choices').replaceChildren()
+  el('gaps').replaceChildren()
 }
-phrase.oninput=radio.onchange=reset
+radio.onchange=reset
+phrase.oninput=()=>{
+  reset()
+  if(!direct())mix.disabled=files.disabled||(!clips.length&&!clean(phrase.value))
+}
 const mode=el('mode'), strength=el('strength'), source=el('source')
 const direct=()=>source.value==='direct'
 const instructions=el('instructions').textContent
@@ -35,20 +40,21 @@ source.onchange=()=>{
   el('instructions').textContent=direct()?'選一個音檔即可套用效果，無需歌詞。素材會自動儲存在此瀏覽器。':instructions
   mix.textContent=direct()?'套用效果':'搜尋並合成'
 }
-files.onchange=async()=>{
+files.onchange=()=>importAudio([...files.files])
+async function importAudio(list, label=''){
   let active=file
   source.disabled=el("rec").disabled=picker.disabled=el("remove").disabled=true
   reset()
   mix.disabled=files.disabled=true
   const library=el('library')
   library.textContent='解碼中…'
-  const list=[...files.files], notes=[]
+  const notes=[]
   try{
     const ctx=new OfflineAudioContext(1,1,44100)
     for(const audio of list.filter(f=>! /\.lrc$/i.test(f.name))){
       const name=audio.name
       const lyrics=list.find(f=>f.name.toLowerCase()===name.replace(/\.[^.]+$/,'.lrc').toLowerCase())
-      if(!direct() && !lyrics){notes.push(name+' 缺少同名 LRC');continue}
+      if(!direct() && !lyrics && !label){notes.push(name+' 缺少同名 LRC');continue}
       try{
         const bytes=await audio.arrayBuffer()
         const digest=await crypto.subtle.digest("SHA-256",bytes)
@@ -66,6 +72,9 @@ files.onchange=async()=>{
           if(!items.length){notes.push(name+' 沒有有效時間標記');continue}
           asset.items=[...asset.items.filter(c=>c.kind!=='lrc'),...items.map(c=>({...c,kind:'lrc'}))]
         }
+        if(label&&!asset.items.some(c=>c.label===label&&c.start===0&&c.end===buffer.duration)){
+          asset.items.unshift({file:asset,label,key:clean(label),start:0,end:buffer.duration,kind:'manual'})
+        }
         catalog.set(id,asset)
         persist(asset)
         active=asset
@@ -77,6 +86,7 @@ files.onchange=async()=>{
     files.value=''
     if(notes.length)library.textContent+='\n'+notes.join('\n')
   }
+  return !notes.length
 }
 el("route").onchange=mode.onchange
 mix.onclick=()=>{
@@ -100,9 +110,10 @@ function showPath(paths,index){
   const plan=el('plan')
   const missing=path.map(c=>c.missing||'').join('')
   if(!path.length){plan.textContent='請輸入文字';return}
-  plan.textContent=path.map(c=>c.missing?'缺字　'+c.missing:
+  const grouped=groupMissing(path)
+  plan.textContent=grouped.map(c=>c.missing?'缺字　'+c.missing:
     modes[c.channel][0]+' · '+c.label+'　'+c.file.name+'　'+c.start.toFixed(3)+' – '+c.end.toFixed(3)+' 秒').join('\n')
-  if(missing){plan.textContent+='\n請補充片段或修改句子。';return}
+  if(missing){offerGaps(el('gaps'),grouped,phrase.value);return}
   if(!direct())path.forEach((c,i)=>{
     const field=document.createElement('select')
     field.setAttribute('aria-label','片段 '+(i+1)+' 音色')

@@ -6,6 +6,7 @@ function dirty(){
   el('bus').pause()
   if(mixURL)URL.revokeObjectURL(mixURL)
   el('master').hidden=true
+  syncPosition()
 }
 function storeLevels(){
   try{localStorage.setItem('bee-levels',JSON.stringify({muted,gains}))}catch{}
@@ -23,9 +24,37 @@ function focusClip(i){
   document.querySelectorAll('.rail button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.index===i))
 }
 function duration(c){return c.outPoint-c.inPoint}
+let visibleSeconds=5, frameId
+function activeTracks(){
+  return timeline.filter(c=>!muted[c.lane]&&gains[c.lane]>0)
+}
+function syncPosition(){
+  const seconds=el('master').hidden?0:el('bus').currentTime
+  el('lanes').style.setProperty('--head',seconds/visibleSeconds*100+'%')
+  el('clock').textContent='播放 '+seconds.toFixed(2)+' 秒　·　成品 '+Math.max(0,...activeTracks().map(c=>c.offset+duration(c))).toFixed(2)+' 秒'
+}
+function follow(){
+  cancelAnimationFrame(frameId)
+  syncPosition()
+  if(!el('bus').paused)frameId=requestAnimationFrame(follow)
+}
+for(const event of ['playing','pause','seeked','ended'])el('bus').addEventListener(event,follow)
+function drawScale(span){
+  visibleSeconds=span
+  const ruler=document.createElement('div')
+  ruler.className='ruler'
+  for(let k=0;k<=5;k++){
+    const tick=document.createElement('span')
+    tick.textContent=+(span*k/5).toFixed(1)+'s'
+    ruler.append(tick)
+  }
+  el('lanes').append(ruler)
+  syncPosition()
+}
 function paintTracks(){
   const span=Math.max(5,...timeline.map(c=>Math.ceil(c.offset+duration(c)+1)))
   el('lanes').replaceChildren()
+  drawScale(span)
   trackNames.forEach((name,k)=>{
     const row=document.createElement('div')
     row.className='track'
@@ -36,6 +65,10 @@ function paintTracks(){
     mute.onchange=()=>{muted[k]=mute.checked;storeLevels();dirty()}
     vol.oninput=()=>{gains[k]=vol.value/100;storeLevels();dirty()}
     const rail=row.lastChild
+    rail.onclick=e=>{
+      if(e.target!==rail || el('master').hidden)return
+      el('bus').currentTime=Math.min(el('bus').duration||0,span*e.offsetX/rail.clientWidth)
+    }
     let level=0,last=-1
     timeline.map((c,i)=>({c,i})).filter(x=>x.c.lane===k).sort((a,b)=>a.c.offset-b.c.offset).forEach(({c,i})=>{
       level=c.offset<last?level+1:0
@@ -64,7 +97,7 @@ function paintTracks(){
     })
     el('lanes').append(row)
   })
-  el('trackStatus').textContent='0 — '+span+' 秒　·　'+timeline.length+' 個片段'
+  el('trackStatus').textContent='檢視範圍 0 — '+span+' 秒　·　'+timeline.length+' 個片段'
   el('back').disabled=!past.length
   focusClip(selected)
   try{localStorage.setItem('bee-tracks',JSON.stringify(timeline))}catch{el('trackStatus').textContent+=' 無法儲存時間軸'}
@@ -99,7 +132,7 @@ el('drop').onclick=()=>{checkpoint();timeline.splice(selected,1);selected=-1;pai
 el('back').onclick=()=>{timeline=past.pop();selected=-1;dirty();paintTracks()}
 el('bounce').onclick=()=>{
   dirty()
-  const active=timeline.filter(c=>!muted[c.lane]&&gains[c.lane])
+  const active=activeTracks()
   if(!active.length)return el('trackStatus').textContent='沒有可播放的片段'
   const rate=44100
   const n=Math.ceil(Math.max(...active.map(c=>c.offset+duration(c)))*rate)

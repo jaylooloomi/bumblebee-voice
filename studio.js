@@ -61,7 +61,9 @@ function draw(){
     for(let j=Math.floor(x*stride);j<(x+1)*stride && j<data.length;j+=Math.max(1,Math.floor(stride/256))){
       hi=Math.max(hi,data[j]);lo=Math.min(lo,data[j])
     }
-    ctx.fillRect(x,95-hi*70,1,1+(hi-lo)*70)
+    const scaleY=70*Number(el('amplitude').value)
+    const top=Math.min(70,hi*scaleY), bottom=Math.min(70,-lo*scaleY)
+    ctx.fillRect(x,95-top,1,1+top+bottom)
   }
   ctx.fillStyle='#ffce40'
   for(const s of [begin.value,finish.value])ctx.fillRect(s*scale-1,0,2,170)

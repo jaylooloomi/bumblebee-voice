@@ -37,7 +37,8 @@ accept.onclick=()=>{
   source.onchange()
   phrase.value=proposal
   remember()
-  if(!mix.disabled)mix.click()
+  phrase.oninput()
+  mix.click()
   phrase.focus()
 }
 try{el('rules').value=localStorage.getItem('bee-rules')||''}catch{}
@@ -58,6 +59,7 @@ function interrupt(){
     responseAudio=null
   }
   dialogue.textContent='已停止'
+  el('replyGaps').replaceChildren()
 }
 el('interrupt').onclick=interrupt
 window.addEventListener('pagehide',interrupt)
@@ -78,6 +80,7 @@ async function answer(id,text){
     const reply=rule?rule[1].trim().slice(0,250):await generate('reply',text,controller.signal)
     if(id!==turn)return
     if(reply==='...'){
+      logTurn(text,'找不到適合的回覆',null)
       dialogue.textContent='你　'+text+'\n找不到適合的回覆，請新增常用問答或錄製更多片段。'
       return
     }
@@ -85,7 +88,9 @@ async function answer(id,text){
     dialogue.textContent='你　'+text+'\n電台　'+reply
     const missing=missingText(path)
     if(!path.length||missing){
-      dialogue.textContent+='\n未播放，請補錄缺詞　'+missing
+      dialogue.textContent+='\n未播放，請補錄缺詞'
+      offerGaps(el('replyGaps'),groupMissing(path),reply)
+      logTurn(text,reply,null)
       return
     }
     if(path.reduce((s,c)=>s+c.end-c.start,0)>60){
@@ -95,7 +100,9 @@ async function answer(id,text){
     const channels=(el('route').value||'fm,tv,walkie').split(',')
     path.forEach((c,i)=>c.channel=channels[i%channels.length])
     const data=render(path,true,'fm',strength.value/100)
-    responseAudio=new Audio(URL.createObjectURL(new Blob([data],{type:'audio/wav'})))
+    const blob=new Blob([data],{type:'audio/wav'})
+    logTurn(text,reply,blob)
+    responseAudio=new Audio(URL.createObjectURL(blob))
     lastReply=reply
     await responseAudio.play()
   }catch(e){if(id===turn)dialogue.textContent+='\n'+e.message}

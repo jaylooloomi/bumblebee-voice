@@ -22,7 +22,7 @@ function refresh(){
     (i+1)+' · '+a.name+' · '+a.items.length+' 段',a.id)))
   if(file)picker.value=file.id
   el('remove').disabled=!file
-  mix.disabled=direct()?!file:!clips.length
+  mix.disabled=direct()?!file:!clips.length&&!clean(phrase.value)
   el('library').textContent=catalog.size+' 個素材 · '+clips.length+' 段'
   el('route').hidden=el('cadence').hidden=direct()
   reset()
@@ -92,7 +92,7 @@ function applySettings(state){
 }
 for(const id of [...settings,'radio','assets'])el(id).addEventListener(id==='assets'?'change':'input',remember)
 mix.addEventListener('click',remember)
-restore().then(()=>{
+const libraryReady=restore().then(()=>{
   try{applySettings(JSON.parse(localStorage.getItem('bee-project')))}catch{}
 })
 

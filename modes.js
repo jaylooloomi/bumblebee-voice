@@ -1,10 +1,10 @@
 // Each render owns its filter history. Delay taps read the unprocessed signal.
 const modes = {
-  fm: ['FM 收音機','柔和壓縮、輕微漂移和底噪。'],
-  tv: ['映像管電視','小喇叭中頻、電源嗡聲和短反射。'],
+  fm: ['FM 收音機','寬頻人聲、低頻厚度與動態壓縮。'],
+  tv: ['映像管電視','箱體共鳴、房間反射與微弱電源嗡聲。'],
   clean: ['原音', '保留素材音色，適合核對剪接點。'],
   phone: ['老電話', '縮小頻寬，凸顯中頻對白。'],
-  walkie: ['對講機', '窄頻加上飽和失真，適合任務通訊。'],
+  walkie: ['對講機', '窄頻限幅、收訊短音與底噪。'],
   robot: ['機械蜂', '用 42 Hz 環形調變加入金屬震動。'],
   pixel: ['像素遊戲', '降低取樣精度與更新率，模擬早期遊戲音效。'],
   tape: ['舊磁帶', '柔化高頻，加入細微的音高漂移。'],
@@ -13,12 +13,37 @@ const modes = {
   tremolo: ['脈衝訊號', '每秒八次音量起伏，適合科幻廣播。']
 }
 
+// Two-pole Butterworth sections, shared by offline rendering and AudioWorklet.
+function filterSection(rate,hz,highPass=false,q=Math.SQRT1_2){
+  const angle=2*Math.PI*hz/rate
+  const cos=Math.cos(angle), alpha=Math.sin(angle)/(2*q)
+  const den=1+alpha
+  const b0=(highPass?1+cos:1-cos)/(2*den)
+  const b1=(highPass?-2:2)*b0
+  const a1=-2*cos/den, a2=(1-alpha)/den
+  let s1=0,s2=0
+  return x=>{
+    const y=b0*x+s1
+    s1=b1*x-a1*y+s2
+    s2=b0*x-a2*y
+    return y
+  }
+}
+
 function processor(mode, mix, rate, random=Math.random) {
   const circle = Math.PI*2/rate
   const history = new Float32Array(rate)
   const low = 1-Math.exp(-circle*(mode==='walkie'?2400:3400))
   const high = 1-Math.exp(-circle*(mode==='walkie'?500:320))
   let i=0, bass=0, smooth=0, held=0
+  const radio=mode==='walkie'
+  const lowCut=filterSection(rate,radio?740:260,true)
+  const highCut=filterSection(rate,radio?2460:mode==='fm'?14000:3800)
+  const bodyFilter=filterSection(rate,mode==='fm'?165:720,false,mode==='fm' ? .707 : 2.2)
+  const post=filterSection(rate,670,true)
+  const speaker=filterSection(rate,2630)
+  const attack=1-Math.exp(-1/(rate*.005)), release=1-Math.exp(-1/(rate*.095))
+  let envelope=0
   function delay(seconds){
     const p=(i+rate-seconds*rate)%rate
     const j=Math.floor(p)
@@ -29,20 +54,33 @@ function processor(mode, mix, rate, random=Math.random) {
     const t=i*circle
     let y=x
     switch(mode){
-      case 'fm':
-        smooth+=low*(x-smooth)
-        y=.78*Math.tanh(2*smooth)*(.96+.04*Math.cos(2*t))+.008*(random()-.5)
+      case 'fm': {
+        // Wide bandwidth, close-mic bass and slow-release compression.
+        const voice=highCut(x)
+        const body=bodyFilter(voice)
+        envelope+=(Math.abs(voice)-envelope)*(Math.abs(voice)>envelope?attack:release)
+        y=.92*Math.tanh((voice+body*.45)*1.7/(1+envelope*1.8))
         break
-      case 'tv':
-        bass+=high*(x-bass)
-        smooth+=low*(x-bass-smooth)
-        y=.8*Math.tanh(2*smooth)+.14*delay(.013)+.008*Math.sin(60*t)
+      }
+      case 'tv': {
+        // Early reflections feeding a small resonant cabinet.
+        const room=x+.52*delay(.029)+.33*delay(.061)+.21*delay(.104)
+        const cone=highCut(lowCut(room))
+        y=.54*Math.tanh(1.4*(cone+.48*bodyFilter(cone)))+.004*Math.sin(2*60*t)
         break
+      }
+      case 'walkie': {
+        // Band-limit before and after the limiter. The high-pass also colours squelch.
+        const rf=highCut(lowCut(x))
+        const hiss=(random()-.5)*(i<.048*rate ? .22 : .013)
+        const chirp=i<.055*rate ? .13*Math.sin(1580*t)*Math.sin(Math.PI*i/(.055*rate)):0
+        y=.56*speaker(post(Math.tanh(7*rf)+hiss+chirp))
+        break
+      }
       case 'phone':
-      case 'walkie':
         bass+=high*(x-bass)
         smooth+=low*(x-bass-smooth)
-        y=mode==='phone'?smooth:Math.tanh(4*smooth)*.8
+        y=smooth
         break
       case 'robot': y=x*Math.cos(42*t);break
       case 'pixel':
