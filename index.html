@@ -20,16 +20,50 @@ aside div{background:repeating-linear-gradient(90deg,#766f6055 0 1px,transparent
 aside div:after{content:"";position:absolute;background:#ffc139;left:42%;width:3px;inset-block:-6px}
 article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:64px}h2{margin:12px 0;font-size:24px}footer{border-top:1px solid #ffffff21;padding-block:30px}
 @media(max-width:760px){nav a:first-child{display:none}main{background:linear-gradient(0deg,#090705 48%,transparent 76%),url(bee.png) 86% 0/auto 350px no-repeat;align-items:end;padding-block:290px 42px;min-height:0}h1{font-size:10.5vw}article{grid-template-columns:1fr;padding-block:32px}header{height:68px}strong{font-size:18px}nav{gap:8px}footer{flex-wrap:wrap}}
+
+.actions,.stations{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#play{background:#13120ee6;color:#ffca54;border:1px solid #ffca54;padding:12px 19px;font:inherit;font-weight:700;cursor:pointer;border-radius:7px}
+#play:hover{background:#302510}
+.stations{margin:14px 0 0;color:#d6d0c5;font-size:14px;gap:10px}
+.stations span{border-bottom:2px solid transparent}
+.stations .on{border-color:#ffc139;color:#ffc139}
+#caption{color:#ffe2a9;font-size:14px;min-height:24px}
+@media(max-width:760px){.actions{gap:9px}.cta,#play{padding:11px 14px;font-size:14px}main{padding-top:235px;background-size:auto,auto 295px}main p{margin-bottom:18px}}
 </style>
 <header><strong><i>///</i> VOICE FM BEE</strong><nav><a href="#features">功能介紹</a><a href="studio.html">進入工作室 ↗</a></nav></header>
 <main><div><small>●　ON AIR　 /　VOICE FM BEE</small>
 <h1>用聲音碎片，<br><b>拼出你的話。</b></h1>
-<p>把自己的錄音變成一座私人電台。輸入一句話，從不同片段找出合適的詞，讓 FM 主播、電視播報和對講機接力說完。</p>
-<a class="cta" href="studio.html">開始創作　→</a></div></main>
+<p>把自己的錄音變成私人電台。先聽一句英文對白，聽聽三個頻道怎麼接力說完。</p>
+<div class="actions"><button id="play">▶ 試聽 3.83 秒</button>
+<a class="cta" href="studio.html">開始創作　→</a></div>
+<div class="stations"><span>映像管電視</span>→<span>對講機</span>→<span>FM 收音機</span></div>
+<div id="caption">I wish to stay with the boy.</div>
+<audio id="demo" preload="none" src="demo.wav"></audio>
+<noscript><a href="demo.wav">播放 WAV 示範</a></noscript></div></main>
 <aside><b>FM 88</b><div></div>98.5<div></div>108 MHz</aside>
 <article id="features">
-<a href="studio.html#rewrite"><small>01 / REWRITE</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考你的素材提出改寫，先檢查用詞和缺口，再決定要不要採用。</p><b>試試語意改寫 ↗</b></a>
-<a href="studio.html#tracks"><small>02 / MIX</small><h2>四條音軌，一段對白。</h2><p>讓兩個聲音輪流接話，在空隙加上轉場，最後鋪一層環境音。每一軌都能獨立調整。</p><b>開啟混音台 ↗</b></a>
-<a href="studio.html#talk"><small>03 / LIVE</small><h2>讓素材庫開口回答。</h2><p>對著麥克風提問，讓電台從你的片段拼出回覆。隨時打斷，換你說話。</p><b>進入對話 ↗</b></a>
+<a href="studio.html#tracks"><small>01 / MIX　網頁可用</small><h2>四條音軌，一段對白。</h2><p>讓兩個聲音輪流接話，在空隙加上轉場，最後鋪一層環境音。調整各軌音量，再下載 WAV。</p><b>開啟混音台 ↗</b></a>
+<a href="studio.html#talk"><small>02 / LIVE　網頁可用</small><h2>讓素材庫開口回答。</h2><p>在網頁設定常用問答，輸入問題就能播放自己的回覆。麥克風提問與 AI 回答需安裝本機版。</p><b>設定常用問答 ↗</b></a>
+<a id="ai" href="https://github.com/jaylooloomi/voice-fm-bee#開始使用"><small>03 / REWRITE　需本機版</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考素材提出改寫。先核對原意與缺詞，再決定是否採用。首次使用需下載模型。</p><b>查看安裝步驟 ↗</b></a>
 </article>
+<script>
+const demo=document.querySelector('#demo'), play=document.querySelector('#play')
+const stations=document.querySelectorAll('.stations span')
+if(['http://localhost:8000','http://127.0.0.1:8000'].includes(location.origin)){
+  const ai=document.querySelector('#ai')
+  ai.href='studio.html#rewrite'
+  ai.querySelector('b').textContent='試試語意改寫 ↗'
+}
+function highlight(){
+  const i=demo.paused ? -1 : demo.currentTime<1.27 ? 0 : demo.currentTime<2.52 ? 1 : 2
+  stations.forEach((s,k)=>s.classList.toggle('on',k===i))
+}
+play.onclick=async()=>{
+  if(!demo.paused){demo.pause();demo.currentTime=0;return}
+  try{await demo.play()}catch{document.querySelector('#caption').textContent='播放失敗，請重新載入或使用下方播放器。';demo.controls=true}
+}
+demo.onplaying=()=>{play.textContent='■ 停止試聽';highlight()}
+demo.ontimeupdate=highlight
+demo.onpause=demo.onended=()=>{play.textContent='▶ 試聽 3.83 秒';highlight()}
+</script>
 <footer><a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">網頁可剪輯，AI 功能請安裝本機版 ↗</a><a href="https://github.com/jaylooloomi/voice-fm-bee">GitHub ↗</a></footer></html>
