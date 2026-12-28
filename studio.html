@@ -17,8 +17,8 @@ select{font:inherit;background:#252623;color:white;border:1px solid #666;padding
 input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 #hint{margin:10px 0;font-size:15px}#source{margin:12px 0}
 </style>
-<link rel="stylesheet" href="studio.css?v=8">
-<header><a href="./"><i>///</i> VOICE FM BEE</a><nav aria-label="工作室工具">
+<link rel="stylesheet" href="studio.css?v=9">
+<header><a href="./fusion/"><i>///</i> VOICE FM BEE</a><nav aria-label="工作室工具">
 <a href="#tracks">混音台</a><a href="#speech">配音</a><a href="#sample">素材</a><a href="#desk">錄音剪輯</a><a href="#effects">音效拼句</a><a href="#rewrite">改寫</a><a href="#talk">對話</a>
 </nav></header>
 <main id="workspace">
@@ -42,7 +42,7 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <div><select id="source" aria-label="工作模式"><option value="lyrics">歌詞拼句</option><option value="direct">單檔剪輯與 AI 辨識</option></select></div>
 <p id="instructions">一起選取有權使用的音檔與同名同步歌詞，例如 Bee.mp3 和 Bee.lrc。檔案只在本機處理。追加匯入，音訊與標記自動存於此瀏覽器。</p>
 <input id="files" type="file" multiple accept="audio/*,.lrc" aria-label="選取音檔與歌詞">
-<details><summary>備份與還原素材庫</summary><p>備份含全部錄音、標記和目前拼句設定。還原會追加素材，保留同一檔案的現有標記。請妥善保管。</p><button id="backup">下載備份</button><label>還原 <input type="file" id="loadBackup" accept=".bee"></label></details>
+<details><summary>備份與還原素材庫</summary><p>備份含素材庫音訊、標記和目前拼句設定，現場錄音請另行下載。還原會追加素材，保留同一檔案的現有標記。請妥善保管。</p><button id="backup">下載備份</button><label>還原 <input type="file" id="loadBackup" accept=".bee"></label></details>
 <div><select id="assets" aria-label="已存素材"></select><button id="remove">移除素材</button></div><output id="stored"></output><output id="library"></output></section>
 <section id="desk">
 <small>STUDIO　/　錄音與剪輯</small>
@@ -51,8 +51,8 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <div id="editor" hidden>
 <div id="scroll"><canvas id="wave" height="170"></canvas></div>
 <label>波形放大 <select id="amplitude"><option value="1">1×</option><option selected value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label> <label>縮放 <input id="zoom" type="range" min="1" max="16" value="1"></label>
-<label>起點 <input type="number" id="begin" min="0" step=".001"></label>
-<label>終點 <input type="number" id="end" min="0" step=".001"></label> 秒
+<label>起點 (秒) <input type="number" id="begin" min="0" step=".001"></label>
+<label>終點 (秒) <input type="number" id="end" min="0" step=".001"></label> 秒
 <div><button id="listen">▶ 選區試聽</button><label><input id="loop" type="checkbox">循環</label>
 <button id="quickTrack">＋ 選區加入音軌</button><button id="cut">匯出選區 WAV</button><button id="undo">復原</button><button id="all">全選</button></div>
 <p>拖曳波形選取範圍，或輸入秒數。單檔模式只匯出選區。辨識會分析整段錄音。</p>
@@ -94,20 +94,21 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 </aside>
 <section id="tracks"><div class="face"><h1>DJ 混音台</h1><span>LIVE　/　04 CH</span> <button id="bounce">▶ 四軌從頭播放</button><button id="pauseDecks">Ⅱ 全部暫停</button><button id="tryDJ">▶ 雙台示範</button></div>
 <div class="capture"><button id="recordMix" aria-pressed="false">● 現場錄製</button><time id="takeClock">00:00</time>
-<div id="takes" hidden><select id="takeList" aria-label="選擇現場錄音"></select><audio id="takePlayer" controls aria-label="重播現場錄音"></audio><a id="takeSave" download>下載現場 WAV ↓</a></div>
-<small>錄下四軌演出，離開頁面前請下載。</small></div>
+<div id="takes" hidden><select id="takeList" aria-label="選擇現場錄音"></select><audio id="takePlayer" controls aria-label="重播現場錄音"></audio><a id="takeSave" download>下載 WAV ↓</a>
+<div class="takeActions"><button id="renameTake">重新命名</button><button id="sendA">＋ A 盤</button><button id="sendB">＋ B 盤</button><button id="deleteTake">刪除</button></div></div>
+<small id="takeStatus" role="status">停止錄製後自動儲存在此瀏覽器</small></div>
 <div id="console"><div class="deck"></div><div id="panel"><div id="knobs"></div>
 <label class="fade">A <input aria-label="交叉淡化" id="cross" type="range" min="-100" max="100" value="0"> B</label>
 <button id="flat">重設 EQ 與淡化</button></div><div class="deck"></div></div>
-<div class="strip"><b>時間軸</b><small>拖曳唱盤搓碟　/　點選波形修剪</small></div>
-<select id="lane" aria-label="目標音軌"></select><button id="insert">＋ 波形選區</button><button id="insertMix">＋ 拼句結果</button>
-<output id="clock"></output><div id="lanes"></div><div id="trim" hidden>
-<label>位置 <input id="offset" type="number" step=".01" min="0"></label>
-<label>起點 <input id="inPoint" type="number" step=".01" min="0"></label>
-<label>終點 <input id="outPoint" type="number" step=".01" min="0"></label>
+<div class="timelineBox"><div class="strip"><b>時間軸</b><output id="clock"></output><button id="back">復原編輯</button></div>
+<div class="patch"><div><select id="lane" aria-label="目標音軌"></select><button id="insert">＋ 波形選區</button><button id="insertMix">＋ 拼句結果</button></div>
+<div><select id="ambience" aria-label="環境背景音"><option value="rain">窗邊雨聲</option><option value="motor">車內引擎</option><option value="static">電台底噪</option></select><button id="hearBed">▶ 試聽</button><button id="addBed">＋ 環境軌</button></div></div>
+<div id="lanes"></div><div id="trim" hidden>
+<label>位置 (秒) <input id="offset" type="number" step=".01" min="0"></label>
+<label>起點 (秒) <input id="inPoint" type="number" step=".01" min="0"></label>
+<label>終點 (秒) <input id="outPoint" type="number" step=".01" min="0"></label>
 <button id="applyTrim">更新</button><button id="drop">移除</button></div>
-<button id="back">復原編輯</button>
-<output id="trackStatus"></output><div id="master" hidden><a id="exportMix" download="bee-mix.wav">下載時間軸 WAV</a>　<small>套用目前設定，不含現場搓碟動作</small></div></section>
+<output id="trackStatus"></output><div id="master" hidden><a id="exportMix" download="bee-mix.wav">下載時間軸 WAV</a>　<small>套用目前設定，不含現場搓碟動作</small></div></div></section>
 </main>
 <dialog id="punch"><h3 id="promptWord"></h3><p id="punchState" role="status"></p>
 <button id="finishGap" disabled>停止並加入拼句</button><button id="cancelGap">取消</button></dialog>
@@ -118,7 +119,7 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <script src="studio.js"></script>
 <script src="library.js"></script>
 <script src="platter.js?v=8"></script>
-<script src="tracks.js?v=8"></script>
+<script src="tracks.js?v=9"></script>
 <script src="live.js?v=7"></script>
 <script src="extras.js?v=7"></script>
 <script src="taiwan.js"></script>
