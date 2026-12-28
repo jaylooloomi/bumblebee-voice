@@ -65,7 +65,7 @@ async function loadTaiwan(signal,progress){
   }else bytes=await response.arrayBuffer()
   const session=await ort.InferenceSession.create(bytes,{executionProviders:['wasm']})
   const ints=(values,shape)=>new ort.Tensor('int64',BigInt64Array.from(values,BigInt),shape)
-  return {async generate(line,{id}){
+  return {async generate(line,{id,pace=1}){
     const [sid,length]=twProfiles[id]
     const ids=[1,0]
     for(const c of twPhones(line,dict)){
@@ -76,7 +76,7 @@ async function loadTaiwan(signal,progress){
     ids.push(2)
     const {output}=await session.run({
       input:ints(ids,[1,ids.length]),input_lengths:ints([ids.length],[1]),
-      scales:new ort.Tensor('float32',Float32Array.of(.42,length,.32),[3]),sid:ints([sid],[1])
+      scales:new ort.Tensor('float32',Float32Array.of(.42,length/pace,.32),[3]),sid:ints([sid],[1])
     })
     return {audio:output.data,sampling_rate:22050}
   }}

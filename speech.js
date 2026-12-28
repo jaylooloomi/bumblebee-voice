@@ -73,10 +73,10 @@
     const cast=style==='encore'?routes.encore:[first,...(routes[style]||[]).filter(id=>id!==first)]
     return lines.map((line,i)=>({line,id:cast[i%cast.length]}))
   }
-  async function synth(model,{line,id},steel){
+  async function synth(model,{line,id,speed:pace=1},steel){
     const tw=model===taiwan
     const [voice,speed,pitch,channel,wet,gain]=tw?twProfiles[id]:voices[id]
-    const raw=await model.generate(line,{voice,speed,id})
+    const raw=await model.generate(line,{voice,speed:speed*pace,id,pace})
     const rate=44100
     const frames=Math.ceil(raw.audio.length*rate/raw.sampling_rate/pitch*(tw?1.05:1))
     const ctx=new OfflineAudioContext(1,frames,rate)
@@ -103,7 +103,7 @@
     }
     node.start()
     const buffer=await ctx.startRendering()
-    return {tw,file:{buffer},start:0,end:buffer.duration,channel:steel?'steel':channel,wet:steel?1:wet}
+    return {id,tw,file:{buffer},start:0,end:buffer.duration,channel:steel?'steel':channel,wet:steel?1:wet}
   }
   el('abortVoice').onclick=()=>{
     job?.abort()
@@ -122,7 +122,19 @@
       status.textContent='請輸入英文台詞，最多 240 字元。'
       return
     }
-    const parts=plan(text,first,style,tw)
+    const modern=['cinematic','chaos','vintage','core'].includes(style)
+    let direction
+    if(modern){
+      const pool=voiceRanks[tw?'tw':'en'].slice(0,10)
+      try{
+        direction=directPerformance(text,tw,first==='ranked'?pool:[first,...pool.filter(id=>id!==first)],null,style)
+        if(first!=='ranked'){
+          const original=direction.parts[0].id
+          for(const part of direction.parts)part.id=part.id===original?first:part.id===first?original:part.id
+        }
+      }catch(e){status.textContent='單次最多 12 段，請減少標點或分次合成。';return}
+    }
+    const parts=direction?.parts||plan(text,first,style,tw)
     if(parts.length>12){status.textContent='單次最多 12 段，請減少標點或分次合成。';return}
     job=new AbortController()
     const {signal}=job
@@ -153,7 +165,7 @@
       }
       signal.throwIfAborted()
       if(style!=='solo')alignRelay(path)
-      const wav=render(path,style!=='solo')
+      const wav=modern?cinema(path,{mode:style,mood:direction.mood}).wav:render(path,style!=='solo')
       if(result)URL.revokeObjectURL(player.src)
       result={text,audio:new File([wav],first+'-'+style+'.wav',{type:'audio/wav'})}
       player.src=el('voiceSave').href=URL.createObjectURL(result.audio)
