@@ -28,6 +28,10 @@ add(`
 台灣華語|Taiwan Mandarin|台湾華語|대만 중국어
 中文|Chinese|中国語|중국어
 隨機前 10 名|Random top 10|上位10人から選択|상위 10명 무작위
+電影切台|Cinematic|シネマ|시네마
+瘋狂搜台|Chaos|カオス|카오스
+復古電波|Vintage|レトロ|레트로
+機械覺醒|Core|機械覚醒|기계 각성
 單人朗讀|Solo|ソロ|솔로
 經典切台|Classic|クラシック|클래식
 戰鬥模式|Action|アクション|액션

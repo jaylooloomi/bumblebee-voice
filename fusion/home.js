@@ -17,10 +17,10 @@
     rap:['am_puck',1.28,.92,'fm',.92], market:['af_heart',.89,1.05,'tv',.93],
     metro:['af_aoede',.92,.96,'stadium',.75], auto:['af_river',1,1,'robot',.35]
   }
-  async function synth(model,{line,id},steel){
+  async function synth(model,{line,id,speed:pace=1},steel){
     const tw=model===taiwan
     const [voice,speed,pitch,channel,wet,gain]=tw?twProfiles[id]:voices[id]
-    const raw=await model.generate(line,{voice,speed,id})
+    const raw=await model.generate(line,{voice,speed:speed*pace,id,pace})
     const rate=44100
     const frames=Math.ceil(raw.audio.length*rate/raw.sampling_rate/pitch*(tw?1.05:1))
     const ctx=new OfflineAudioContext(1,frames,rate)
@@ -47,7 +47,7 @@
     }
     node.start()
     const buffer=await ctx.startRendering()
-    return {tw,file:{buffer},start:0,end:buffer.duration,channel:steel?'steel':channel,wet:steel?1:wet}
+    return {id,tw,file:{buffer},start:0,end:buffer.duration,channel:steel?'steel':channel,wet:steel?1:wet}
   }
   const $=id=>document.getElementById(id)
   const line=$('line'),lang=$('lang'),go=$('go'),audio=document.querySelector('audio')
@@ -111,32 +111,8 @@
     $('phase').textContent=render()
   }
   showStatus(()=>tr('prompt'))
-  function assign(text,tw){
-    const pool=selected.length?[...selected]:picks[tw?'tw':'en']
-    let chunks=text.split(/(?<=[。！？、，；!?;])\s*|(?<=[.,])\s+/u).map(s=>s.trim()).filter(clean)
-    if(tw)chunks=chunks.flatMap(s=>s.match(/.{1,36}/gu)).filter(clean)
-    if(text==='I wish to stay with the boy.'&&pool.length>1)chunks=words.slice()
-    if(chunks.length===1&&pool.length>1){
-      const tokens=tw?[...new Intl.Segmenter('zh-TW',{granularity:'word'}).segment(text)].map(x=>x.segment):text.split(/\s+/)
-      const count=Math.min(3,Math.max(1,Math.round(tokens.length/2)))
-      chunks=[]
-      for(let i=count;i;i--){
-        const piece=tokens.splice(0,Math.ceil(tokens.length/i)).join(tw?'':' ')
-        if(clean(piece))chunks.push(piece)
-        else if(chunks.length)chunks[chunks.length-1]+=piece
-      }
-    }
-    if(!chunks.length||chunks.length>12)throw new RangeError('length')
-    let bag=[]
-    return chunks.map(line=>{
-      if(!bag.length)bag=pool.slice()
-      const choices=bag.length>1?bag.filter(id=>id!==previous):bag
-      const id=choices[Math.floor(Math.random()*choices.length)]
-      previous=id
-      bag.splice(bag.indexOf(id),1)
-      return {id,line}
-    })
-  }
+  const mode=$('mode')
+  let playMode=mode.value,liveTransitions=[],sampleTransitions=[]
   for(let i=0;i<64;i++){
     const bar=document.createElement('i')
     bar.style.cssText='--beat:'+(.36+.31*Math.sin(i*1.28)**2)+'s;animation-delay:'+(-.13*i)+'s;height:'+(25+72*Math.cos(i*.28)**2)+'%'
@@ -152,20 +128,21 @@
     $('castQueue').replaceChildren()
     document.body.classList.toggle('busy',busy)
     go.setAttribute('aria-label',busy?tr('stop'):tr('play'))
-    for(const el of [line,lang,$('roles')])el.disabled=busy
+    for(const el of [line,lang,mode,$('roles')])el.disabled=busy
   }
   let reroll=false,previewing=false
   async function quickListen(tw,signal){
-    const preset=(tw?twPresets:presets)[1]
-    current=preset.cast.map(([id],i)=>({id,line:(preset.words||words)[i]}))
-    boundaries=current.map((_,i)=>preset.cuts[i]+[0,.205,.49][i])
+    const preset=radioDemos[lang.value][playMode]
+    current=preset.ids.map((id,i)=>({id,line:(tw?twWords:words)[i]}))
+    boundaries=preset.cuts
+    liveTransitions=preset.transitions
     for(const part of current){
       const chip=document.createElement('span')
       chip.dataset.role=part.id
       chip.textContent=names.get(part.id)
       $('castQueue').append(chip)
     }
-    showPhase(()=>tr('跨時空切台'))
+    showPhase(()=>tr(playMode))
     showStatus(()=>tr('tuning'))
     if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src)
     audio.src=$('save').href='../'+preset.preview
@@ -176,7 +153,7 @@
       await new Promise(resolve=>setTimeout(resolve,520))
     }catch(err){
       if(err.name!=='NotAllowedError')throw err
-      showStatus(()=>tr('跨時空切台')+' · '+tr('press'))
+      showStatus(()=>tr(playMode)+' · '+tr('press'))
     }
     signal.throwIfAborted()
     $('result').hidden=false
@@ -198,9 +175,11 @@
     audio.pause()
     $('result').hidden=true
     try{
+      playMode=mode.value
       previewing=!reroll&&!selected.length&&text===line.placeholder
       if(previewing)return await quickListen(tw,signal)
-      const parts=assign(text,tw)
+      const {parts,mood}=directPerformance(text,tw,selected.length?selected:picks[lang.value],previous,playMode)
+      previous=parts.at(-1).id
       parts.forEach(({id})=>{
         const chip=document.createElement('span')
         chip.dataset.role=id
@@ -232,12 +211,12 @@
       if(audio.src)URL.revokeObjectURL(audio.src)
       stopSample()
       alignRelay(path)
-      audio.src=$('save').href=URL.createObjectURL(new Blob([render(path,true)],{type:'audio/wav'}))
+      const mix=cinema(path,{mode:playMode,mood})
+      audio.src=$('save').href=URL.createObjectURL(new Blob([mix.wav],{type:'audio/wav'}))
       $('result').hidden=false
       current=parts
-      boundaries=[]
-      let at=0
-      for(const p of path){boundaries.push(at);at+=p.end-p.start+tuneGap(boundaries.length-1)}
+      boundaries=mix.boundaries
+      liveTransitions=mix.transitions
       showStatus(()=>parts.map(p=>names.get(p.id)).join(' → '))
       try{await audio.play()}catch{showStatus(()=>parts.map(p=>names.get(p.id)).join(' → ')+'　'+tr('press'))}
     }catch(err){
@@ -265,7 +244,7 @@
     target=null
     document.querySelectorAll('.active,.lit').forEach(n=>n.classList.remove('active','lit'))
   }
-  function sample(button,src,people,times,ids,lines){
+  function sample(button,src,people,times,ids,lines,transitions=[]){
     if(job&&previewing)job.abort()
     const stop=target===button
     stopSample()
@@ -278,6 +257,7 @@
     if(target.classList.contains('sample'))target.querySelector('svg').outerHTML=pause
     cast=people
     cuts=times
+    sampleTransitions=transitions
     sampleParts=ids.map((id,i)=>({id,line:lines[i]}))
     example.src='../'+src
     example.play().catch(e=>{
@@ -315,11 +295,10 @@
       $('ranking').append(button)
     })
     $('examples').replaceChildren()
-    const bank=tw?twPresets:presets
-    for(const p of [bank[1],bank[0],{name:'鋼芯真聲',preview:tw?'tw-steel.wav':'steel.wav',cast:tw?bank[0].cast:[stationsData[2]],cuts:tw?bank[0].cuts:[0]}]){
+    for(const p of Object.values(radioDemos[lang.value])){
       const card=document.createElement('article')
       card.innerHTML='<button class="sample">'+icon+tr(p.name)+'</button><p>'+quote+'</p><div></div>'
-      const buttons=p.cast.map(([id,name])=>{
+      const buttons=p.ids.map(id=>{
         const b=document.createElement('button')
         b.append(portrait(id),names.get(id))
         b.onclick=()=>sample(b,(tw?'tw-':'')+id+'.wav',[b],[0],[id],[quote])
@@ -328,11 +307,11 @@
       })
       const main=card.querySelector('.sample')
       main.dataset.preset=p.name
-      main.onclick=()=>sample(main,p.preview,buttons,p.cuts.slice(0,buttons.length).map((v,i)=>v+(p.name==='鋼芯真聲'?0:[0,.205,.49][i])),p.cast.map(c=>c[0]),buttons.length===1?[quote]:tw?twWords:words)
+      main.onclick=()=>sample(main,p.preview,buttons,p.cuts,p.ids,tw?twWords:words,p.transitions)
       $('examples').append(card)
     }
   }
-  lang.onchange=()=>{
+  mode.onchange=lang.onchange=()=>{
     audio.pause()
     clearReceiver()
     $('result').hidden=true
@@ -350,6 +329,94 @@
     lastKey=''
     status.hidden=false
     document.body.classList.remove('receiving')
+    resetSignal()
+  }
+  // Analyze a copy of the WAV. Native playback never depends on a running
+  // AudioContext, including when mobile browsers suspend background tabs.
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+  const bars=[...receiver.querySelectorAll('.meter i')]
+  const channels=[...names.keys()]
+  const hero=document.querySelector('.hero')
+  const frequencies=channels.map((_,i)=>88.4+((i*73)%193)/10)
+  const station=id=>frequencies[channels.indexOf(id)]??98
+  const levels=new Float32Array(5)
+  const poles=[220,610,1600,3800].map(hz=>1-Math.exp(-2*Math.PI*hz/16000))
+  const filter=new Float32Array(4)
+  let decoder,pcm,loadedURL='',loading,frequency=null
+  async function readSignal(player){
+    const url=player.src
+    if(loadedURL===url)return
+    loading?.abort()
+    pcm=null
+    const request=loading=new AbortController()
+    loadedURL=url
+    try{
+      decoder??=new OfflineAudioContext(1,1,16000)
+      const response=await fetch(url,{cache:'force-cache',signal:request.signal})
+      const buffer=await decoder.decodeAudioData(await response.arrayBuffer())
+      if(!request.signal.aborted)pcm=buffer.getChannelData(0)
+    }catch{
+      // The audio controls remain usable even if visualization is unsupported.
+      if(!request.signal.aborted)loadedURL=''
+    }
+  }
+  function resetSignal(){
+    frequency=null
+    hero.style.removeProperty('--voice')
+    $('rxFace').style.removeProperty('--scan')
+    receiver.classList.remove('tuning')
+  }
+  function spectrum(player){
+    // Five-band RMS over the previous 32 ms, time-locked even on seeks.
+    levels.fill(0)
+    if(pcm&&!player.paused){
+      filter.fill(0)
+      const end=Math.min(pcm.length,Math.round(player.currentTime*16000))
+      for(let i=Math.max(0,end-512);i<end;i++){
+        let low=0
+        for(let j=0;j<poles.length;j++){
+          filter[j]+=(pcm[i]-filter[j])*poles[j]
+          levels[j]+=(filter[j]-low)**2
+          low=filter[j]
+        }
+        levels[4]+=(pcm[i]-low)**2
+      }
+    }
+    let peak=0
+    for(let j=0;j<levels.length;j++){
+      const level=Math.min(1,Math.log1p((32+j*14)*Math.sqrt(levels[j]/512))/2.6)
+      peak=Math.max(peak,level)
+      bars[j].style.transform='scaleY('+(.09+.91*level).toFixed(2)+')'
+    }
+    hero.style.setProperty('--voice',peak.toFixed(2))
+  }
+  function showSignal(player,parts,starts,transitions,idx){
+    const t=player.currentTime
+    let tuning=false,ghost=''
+    frequency=station(parts[idx].id)
+    if(!player.paused){
+      for(let i=0;i<starts.length-1;i++){
+        const cut=starts[i+1]
+        const start=transitions[i]?.start??cut-.13
+        const end=transitions[i]?.end??cut+.09
+        if(t<start||t>=end)continue
+        tuning=true
+        if(!reduceMotion.matches&&t<cut){
+          const u=(t-start)/(cut-start)
+          const from=station(parts[i].id)
+          frequency=from+(station(parts[i+1].id)-from)*u*u*(3-2*u)
+          ghost=channels[(Math.floor((t-start)*16)+i*7+3)%channels.length]
+        }
+        break
+      }
+    }
+    $('rxFace').style.setProperty('--scan',ghost?'url("icons/'+ghost+'.png")':'')
+    receiver.classList.toggle('tuning',tuning)
+    const state=player.paused?'PAUSE':tuning?'TUNING':'ON AIR'
+    const channel='FM '+frequency.toFixed(1)+' · '+(tuning?'▂▃':'▂▃▅▇')
+    if($('rxState').textContent!==state)$('rxState').textContent=state
+    if($('rxChannel').textContent!==channel)$('rxChannel').textContent=channel
+    if(!reduceMotion.matches)spectrum(player)
   }
   function syncReceiver(player){
     if(player!==sourcePlayer)return
@@ -357,7 +424,8 @@
     const demo=player===example
     const starts=demo?cuts:boundaries
     const idx=Math.max(0,starts.filter(t=>player.currentTime>=t).length-1)
-    const part=demo?sampleParts[idx]:current[idx]
+    const parts=demo?sampleParts:current
+    const part=parts[idx]
     if(!part)return
     const key=idx+':'+part.id
     if(key!==lastKey){
@@ -365,20 +433,17 @@
       $('rxFace').replaceChildren(face)
       $('rxName').textContent=names.get(part.id)
       $('rxLine').textContent=part.line
-      $('rxChannel').textContent='CH '+String(idx+1).padStart(2,'0')+' / '+String(starts.length).padStart(2,'0')
       if(demo)cast.forEach((el,k)=>el.classList.toggle('lit',k===idx))
       lastKey=key
     }
-    const t=player.currentTime
-    const tuning=!player.paused&&((idx>0&&t-starts[idx]<.09)||starts[idx+1]-t<.13)
-    receiver.classList.toggle('tuning',tuning)
-    $('rxState').textContent=player.paused?'PAUSE':tuning?'TUNING':'ON AIR'
+    showSignal(player,parts,starts,demo?sampleTransitions:liveTransitions,idx)
     receiver.classList.toggle('paused',player.paused)
     if(!player.paused)frame=requestAnimationFrame(()=>syncReceiver(player))
   }
   function showReceiver(player){
     clearReceiver()
     sourcePlayer=player
+    if(!reduceMotion.matches)readSignal(player)
     receiver.hidden=false
     receiver.classList.toggle('floating',player===example)
     if(player===audio){
@@ -392,7 +457,7 @@
   audio.onseeked=()=>syncReceiver(audio)
   audio.onended=()=>{
     if(sourcePlayer===audio)clearReceiver()
-    showStatus(()=>(previewing?tr('跨時空切台')+' · ':'')+current.map(p=>names.get(p.id)).join(' → '))
+    showStatus(()=>(previewing?tr(playMode)+' · ':'')+current.map(p=>names.get(p.id)).join(' → '))
   }
   example.onplay=()=>showReceiver(example)
   function refreshLanguage(){
@@ -434,15 +499,18 @@
       else{ $('save').click();showStatus(()=>tr('downloaded') )}
     }catch(e){if(e.name!=='AbortError')showStatus(()=>tr('share'))}
   }
-})()
-// Irregular station hunting, with a short trace on occasional lock-on.
+// Follow the selected station while playing and return to hunting when idle.
 ;(()=>{
   const needle=document.querySelector('#needle'),canvas=document.querySelector('#trace')
   const ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
   let width,height,x=.49,target=.49,next=0,frame=0,last=0,pulse=-5000,due=2400
+  let left,right
   function resize(){
     const scale=Math.min(devicePixelRatio,2)
     width=canvas.clientWidth;height=canvas.clientHeight
+    const ticks=canvas.parentElement.querySelectorAll('span')
+    const center=el=>el.offsetLeft+el.offsetWidth/2
+    left=center(ticks[0]);right=center(ticks[ticks.length-1])
     canvas.width=width*scale;canvas.height=height*scale
     ctx.setTransform(scale,0,0,scale,0,0)
     needle.style.transform='translateX('+width*x+'px)'
@@ -450,15 +518,25 @@
   function draw(t){
     const fast=document.body.classList.contains('busy')
     const active=document.body.classList.contains('speaking')||document.querySelector('article.active')
-    if(t>=next){
+    if(frequency!==null){
+      x=target=(left+(right-left)*(frequency-88)/20)/width
+      next=t+450
+      pulse=-5000
+    }else if(t>=next){
       target=Math.random()<.5?Math.min(.91,Math.max(.09,x+(Math.random()-.5)*.17)):.09+Math.random()*.82
       next=t+(fast?180:active?440:800)+Math.random()*(fast?250:active?560:1400)
       if(t>due){pulse=t;due=t+3000+Math.random()*5200}
     }
     x+=(target-x)*(1-Math.exp(-Math.min(t-last,80)/(fast?68:170)))
     last=t
-    needle.style.transform='translateX('+(width*x+Math.sin(t/61)*1.3)+'px)'
+    needle.style.transform='translateX('+(width*x+(frequency===null?Math.sin(t/61)*1.3:0))+'px)'
     ctx.clearRect(0,0,width,height)
+    if(frequency!==null&&pcm&&!sourcePlayer.paused){
+      const at=Math.floor(sourcePlayer.currentTime*16000)
+      ctx.beginPath()
+      for(let i=-70;i<=70;i++)ctx.lineTo(width*x+i,height/2+20*(pcm[at+i-70]||0))
+      ctx.strokeStyle='#ffce69';ctx.lineWidth=1.2;ctx.stroke()
+    }
     const phase=(t-pulse)/1100
     if(phase>=0&&phase<1){
       ctx.beginPath()
@@ -480,6 +558,7 @@
   reduce.addEventListener('change',sync)
   document.addEventListener('visibilitychange',sync)
   sync()
+})()
 })()
 if(location.hash==='#voices')document.getElementById('voices').open=true
 
