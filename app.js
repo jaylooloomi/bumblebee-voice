@@ -89,11 +89,12 @@ async function importAudio(list, label=''){
   return !notes.length
 }
 el("route").onchange=mode.onchange
-mix.onclick=()=>{
+mix.onclick=()=>mixFrom(clips)
+function mixFrom(items){
   stopPreview()
   const channels=direct()?[]:el('route').value.split(',').filter(Boolean)
   const cadence=+el('cadence').value||(channels.length?1:0)
-  const paths=direct()?[[selection()]]:alternatives(phrase.value,clips,cadence)
+  const paths=direct()?[[selection()]]:alternatives(phrase.value,items,cadence)
   for(const path of paths)path.forEach((c,i)=>c.channel=channels[i%channels.length]||mode.value)
   showPath(paths,0)
 }

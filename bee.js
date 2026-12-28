@@ -77,7 +77,7 @@ function search(...args){return alternatives(...args)[0]}
 function render(path,radio,mode="clean",mix=1,rate=44100,normalize=true){
   const gap = radio ? Math.round(rate*.09) : 0
   const parts = path.map(c=>c.file.buffer.getChannelData(0).subarray(Math.round(c.start*rate),Math.round(c.end*rate)))
-  const tail = mix ? Math.ceil(rate*({hall:.36,tape:.005,chorus:.024,phone:.01,walkie:.01}[path.at(-1).channel||mode]||0)) : 0
+  const tail = mix ? Math.ceil(rate*({steel:.13,stadium:.31,orbit:.09,hall:.36,tape:.005,chorus:.024,phone:.01,walkie:.01}[path.at(-1).channel||mode]||0)) : 0
   let seed=314159
   const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
   let effect, current

@@ -1,10 +1,14 @@
 // Each render owns its filter history. Delay taps read the unprocessed signal.
 const modes = {
+  am: ['復古 AM','中頻集中、類比飄移與沙沙底噪。'],
+  orbit: ['太空通訊','短延遲、數位取樣與金屬調變。'],
+  stadium: ['球場廣播','遠端擴音器與看台反射。'],
   fm: ['FM 收音機','寬頻人聲、低頻厚度與動態壓縮。'],
   tv: ['映像管電視','箱體共鳴、房間反射與微弱電源嗡聲。'],
   clean: ['原音', '保留素材音色，適合核對剪接點。'],
   phone: ['老電話', '縮小頻寬，凸顯中頻對白。'],
   walkie: ['對講機', '窄頻限幅、收訊短音與底噪。'],
+  steel: ['鋼芯真聲','保留咬字，疊加降調副聲、金屬振動與短殘響。'],
   robot: ['機械蜂', '用 42 Hz 環形調變加入金屬震動。'],
   pixel: ['像素遊戲', '降低取樣精度與更新率，模擬早期遊戲音效。'],
   tape: ['舊磁帶', '柔化高頻，加入細微的音高漂移。'],
@@ -54,6 +58,22 @@ function processor(mode, mix, rate, random=Math.random) {
     const t=i*circle
     let y=x
     switch(mode){
+      case 'am': {
+        const carrier=highCut(lowCut(x))
+        y=.66*Math.tanh(2.6*carrier)*(.87+.13*Math.sin(3*t))+.019*(random()-.5)
+        break
+      }
+      case 'orbit': {
+        const filtered=highCut(x)
+        if(i%4===0)held=Math.round(90*filtered)/90
+        y=.8*held*(.8+.2*Math.cos(57*t))+.26*delay(.083)
+        break
+      }
+      case 'stadium': {
+        const room=x+.56*delay(.114)+.37*delay(.186)+.22*delay(.306)
+        y=.78*Math.tanh(1.65*highCut(lowCut(room)))
+        break
+      }
       case 'fm': {
         // Wide bandwidth, close-mic bass and slow-release compression.
         const voice=highCut(x)
@@ -82,6 +102,16 @@ function processor(mode, mix, rate, random=Math.random) {
         smooth+=low*(x-bass-smooth)
         y=smooth
         break
+      case 'steel': {
+        // Two crossfaded delay ramps lower the double by about three semitones.
+        const phase=(i*3.2/rate)%1, other=(phase+.5)%1
+        const w=.5-.5*Math.cos(phase*2*Math.PI)
+        const deep=delay(.009+.05*phase)*w+delay(.009+.05*other)*(1-w)
+        const shell=highCut(x+.46*delay(.013)+.28*delay(.031))
+        const ring=shell*(.23*Math.cos(34*t)+.13*Math.cos(73*t))
+        y=.74*Math.tanh(1.55*(.83*x+.62*deep+ring+.19*delay(.068)+.1*delay(.123)))
+        break
+      }
       case 'robot': y=x*Math.cos(42*t);break
       case 'pixel':
         if(i%6===0) held=Math.round(x*32)/32
