@@ -44,9 +44,9 @@ main{padding-block:30px}
 <header><strong><i>///</i> VOICE FM BEE</strong><nav><a href="#features">功能介紹</a><a href="studio.html">進入工作室 ↗</a></nav></header>
 <main><div><small>●　ON AIR　 /　VOICE FM BEE</small>
 <h1>用聲音碎片，<br><b>拼出你的話。</b></h1>
-<p>一句對白，30 個聲音。聽三人接力切台，或切到鋼芯真聲，聽低沉的金屬尾韻。</p>
+<p>先聽 30 位角色的預錄配音，再用自己的英文台詞試試五種切台風格。</p>
 <div class="actions"><button id="play">▶ 城市切台</button>
-<a class="cta" href="studio.html">開始創作　→</a></div><a class="try" href="studio.html#sample">用這段配音試剪　↗</a>
+<a class="cta" href="studio.html#speech">輸入台詞　→</a></div><a class="try" href="studio.html#sample">用這段配音試剪　↗</a>
 <div class="mixes"><button id="encore">▶ 跨時空切台</button><button id="steel">▶ 鋼芯真聲</button></div>
 <div class="compare"><label>單人試聽　<select id="group"></select></label>　<button id="next">下一位 →</button></div>
 <div class="stations"></div>
@@ -122,6 +122,7 @@ async function listen(index){
     showGroup(0)
     document.querySelector('.try').href='studio.html'+(index===stations.length+1?'?voice=encore':'')+'#sample'
   }
+  document.querySelector(".cta").href="studio.html"+(index<stations.length?"?voice="+stationsData[index][0]:"")+"#speech"
   selected=index
   demo.src=sources[index]
   try{await demo.play()}catch(e){

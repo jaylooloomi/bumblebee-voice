@@ -7,7 +7,7 @@ import json, os, threading, wave
 model = None
 lock = threading.Lock()
 assets = {'index.html','app.js','bee.js','modes.js','studio.js','studio.css','monitor.js','library.js','studio.html','bee.png','demo.wav','sample.wav','tv.wav','walkie.wav','fm.wav','extras.js','live.js','tracks.js'}
-assets.update({'stations.js','am.wav','orbit.wav','stadium.wav','steel.wav','encore.wav','encore-dry.wav'})
+assets.update({'speech.js','stations.js','am.wav','orbit.wav','stadium.wav','steel.wav','encore.wav','encore-dry.wav'})
 
 assets.update({'rock.wav', 'auto.wav', 'chief.wav', 'nature.wav', 'hero.wav', 'tower.wav', 'sir.wav', 'cab.wav', 'pilot.wav', 'night.wav', 'ad.wav', 'panic.wav', 'lab.wav', 'sub.wav', 'boss.wav', 'rescue.wav', 'weather.wav', 'rap.wav', 'toon.wav', 'west.wav', 'trailer.wav', 'shop.wav', 'metro.wav', 'market.wav'})
 
@@ -16,7 +16,7 @@ class Studio(SimpleHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self):
-        name = self.path.lstrip('/') or 'index.html'
+        name = self.path.split('?',1)[0].lstrip('/') or 'index.html'
         if name not in assets:
             return self.send_error(404)
         data = Path(__file__).with_name(name).read_bytes()

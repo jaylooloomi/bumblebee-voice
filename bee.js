@@ -94,7 +94,7 @@ function render(path,radio,mode="clean",mix=1,rate=44100,normalize=true){
     const channel=path[k].channel||mode
     if(channel!==current){
       current=channel
-      effect=processor(channel,mix,rate,noise)
+      effect=processor(channel,path[k].wet??mix,rate,noise)
     }
     if(k) for(let j=0;j<gap;j++) write(((noise()-.5)*.23+(current==="tv"?.14*Math.sin(2*Math.PI*940*j/rate):0))*Math.sin(Math.PI*j/gap))
     let peak=normalize ? .225 : .9
