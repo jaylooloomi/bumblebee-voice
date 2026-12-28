@@ -13,15 +13,18 @@ assets.update({'rock.wav', 'auto.wav', 'chief.wav', 'nature.wav', 'hero.wav', 't
 
 assets.update('tw-'+name for name in list(assets) if name.endswith('.wav') and Path('tw-'+name).is_file())
 
+assets.update({'classic.html','fusion/index.html','fusion/home.css','fusion/home.js','fusion/taiwan.js',
+               'fusion/snap.wav','fusion/sweep.wav','fusion/drift.wav','fusion/tuning.wav','fusion/ranking.csv'})
 class Studio(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()
 
     def do_GET(self):
         name = self.path.split('?',1)[0].lstrip('/') or 'index.html'
+        if name=='fusion/':name='fusion/index.html'
         if name not in assets:
             return self.send_error(404)
-        data = Path(__file__).with_name(name).read_bytes()
+        data = (Path(__file__).parent/name).read_bytes()
         self.send_response(200)
         self.send_header('Content-Type', self.guess_type(name))
         self.send_header('Content-Length', str(len(data)))

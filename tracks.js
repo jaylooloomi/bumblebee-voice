@@ -54,12 +54,15 @@ function paintTracks(){
   trackNames.forEach((name,k)=>{
     const row=document.createElement('div')
     row.className='track'
-    row.innerHTML=name+' <label><input type="checkbox">靜音</label><input aria-label="'+name+' 音量" type="range" max="150"><div class="rail"></div>'
+    row.innerHTML='<b>'+name+'</b><label><input type="checkbox" aria-label="'+name+' 靜音"><span>靜音</span></label><input aria-label="'+name+' 音量" type="range" max="150"><div class="rail"></div>'
     const [mute,vol]=row.querySelectorAll('input')
     mute.checked=muted[k]
     vol.value=gains[k]*100
+    row.style.setProperty('--ink',['#ffca50','#f0eee1','#fe9779','#88dcca'][k])
+    const levelMark=()=>{vol.style.setProperty('--fill',vol.value/1.5+'%');vol.title=vol.value+'%'}
+    levelMark()
     mute.onchange=()=>{muted[k]=mute.checked;storeLevels();adjust()}
-    vol.oninput=()=>{gains[k]=vol.value/100;storeLevels();adjust()}
+    vol.oninput=()=>{levelMark();gains[k]=vol.value/100;storeLevels();adjust()}
     const rail=row.lastChild
     rail.onclick=e=>{
       if(e.target!==rail || el('master').hidden)return
@@ -110,7 +113,7 @@ function insertClips(path,tune,alternate=false){
       offset+=gap
     }
     const item={lane:alternate?i%2:lane,id:c.file.id,name:c.label||c.file.name,offset,inPoint:c.start,outPoint:c.end,
-      channel:c.channel||mode.value,amount:strength.value/100}
+      channel:c.channel||mode.value,amount:strength.value/100,liveTake:c.liveTake}
     offset+=duration(item)
     return item
   })
@@ -172,7 +175,7 @@ function lanePCM(i){
   for(const c of clips){
     const asset=clipAsset(c)
     if(!asset)throw Error('缺少素材，請還原備份或移除片段：'+c.name)
-    const pcm=new Int16Array(render([{file:asset,start:c.inPoint,end:c.outPoint}],false,c.channel,c.amount),44)
+    const pcm=new Int16Array(render([{file:asset,start:c.inPoint,end:c.outPoint}],false,c.channel,c.amount,44100,!(c.bed||c.liveTake)),44)
     const start=Math.round(c.offset*44100)
     const n=Math.min(pcm.length,Math.round(duration(c)*44100),length-start)
     for(let j=0;j<n;j++)data[start+j]+=pcm[j]/32768
@@ -246,6 +249,7 @@ try{timeline=JSON.parse(localStorage.getItem('bee-tracks')||'[]')}catch{}
 
 const sweeps=new Map()
 function clipAsset(c){
+  if(c.bed)return backgroundAsset(c.bed)
   if(c.fx==null)return catalog.get(c.id)
   if(!sweeps.has(c.fx)){
     const data=tuneSound(c.fx,44100)
@@ -371,11 +375,9 @@ el('tryDJ').onclick=async()=>{
   }catch{el('trackStatus').textContent='示範載入失敗，請確認網路連線'}
   finally{btn.disabled=false}
 }
-paintTracks()
-libraryReady.then(paintTracks)
 
 // Keep live takes separate from timeline exports, including when clips change.
-let masterNode,recording=false,takeChunks=[],takeFrames=0,takeCount=0
+let masterNode,recording=false,takeChunks=[],takeFrames=0
 const recordKey=el('recordMix')
 function liveWave(){
   const header=new DataView(new ArrayBuffer(44))
@@ -403,17 +405,11 @@ function captureMessage({data}){
     recordKey.textContent='● 現場錄製'
     recordKey.setAttribute('aria-pressed','false')
     if(takeFrames){
-      const url=URL.createObjectURL(liveWave())
-      const stamp=new Date().toLocaleTimeString('zh-TW',{hour12:false})
-      const opt=new Option('TAKE '+(++takeCount)+' · '+stamp,url,true,true)
-      opt.dataset.filename='bee-live-'+Date.now()+'.wav'
-      el('takeList').add(opt)
-      el('takeList').value=url
-      el('takeList').onchange()
+      saveTake(liveWave())
       el('takeClock').textContent=(takeFrames/deskAudio.sampleRate).toFixed(1)+' s'
     }
     takeChunks=[]
-    el('takes').hidden=!takeCount
+    el('takes').hidden=!takes.size
   }else{
     takeChunks.push(data)
     takeFrames+=data.length
@@ -424,12 +420,174 @@ function captureMessage({data}){
 recordKey.onclick=async()=>{
   recordKey.disabled=true
   if(recording){masterNode.port.postMessage('stop');return}
+  await takesLoaded
   if(!await readyDesk(true)){recordKey.disabled=false;return}
   masterNode.port.postMessage('start')
 }
-el('takeList').onchange=()=>{
-  const opt=el('takeList').selectedOptions[0]
-  el('takePlayer').src=el('takeSave').href=opt.value
-  el('takeSave').download=opt.dataset.filename
+const takes=new Map(),takeList=el('takeList'),takePlayer=el('takePlayer')
+const takeNote=text=>el('takeStatus').textContent=text
+const takeDB=new Promise((resolve,reject)=>{
+  const request=indexedDB.open('voice-fm-bee-performances',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('takes',{keyPath:'id'})
+  request.onsuccess=()=>resolve(request.result)
+  request.onerror=()=>reject(request.error)
+})
+async function takeTransaction(action){
+  const database=await takeDB
+  return new Promise((resolve,reject)=>{
+    const tx=database.transaction('takes','readwrite')
+    const req=action(tx.objectStore('takes'))
+    tx.oncomplete=()=>resolve(req.result)
+    tx.onabort=()=>reject(tx.error)
+  })
 }
-el('takePlayer').onplay=stopDesk
+function appendTake(item){
+  const entry={...item,url:URL.createObjectURL(item.blob)}
+  takes.set(item.id,entry)
+  takeList.add(new Option(item.name,item.id))
+}
+function chooseTake(){
+  const chosen=takes.get(takeList.value)
+  el('takes').hidden=recording||!chosen
+  takePlayer.pause()
+  if(!chosen){
+    takePlayer.removeAttribute('src')
+    takePlayer.load()
+    el('takeSave').removeAttribute('href')
+    el('takeClock').textContent='00:00'
+    takeNote('停止錄製後自動儲存在此瀏覽器')
+    return
+  }
+  takePlayer.src=el('takeSave').href=chosen.url
+  el('takeSave').download=chosen.name.replace(/[\\/:*?"<>|]/g,'-')+'.wav'
+  el('takeClock').textContent=((chosen.blob.size-44)/88200).toFixed(1)+' s'
+  takeNote(chosen.pending?'儲存中…':chosen.temporary?'無法儲存，請先下載 WAV':'已儲存於此瀏覽器 · '+takes.size+' 段')
+}
+takeList.onchange=chooseTake
+takePlayer.onplay=stopDesk
+const takesLoaded=takeTransaction(store=>store.getAll()).then(rows=>{
+  rows.sort((a,b)=>a.created-b.created).forEach(appendTake)
+  if(rows.length){takeList.selectedIndex=rows.length-1;chooseTake()}
+}).catch(()=>takeNote('瀏覽器儲存空間無法使用，請下載錄音'))
+async function saveTake(blob){
+  await takesLoaded
+  const created=Date.now(),id=crypto.randomUUID()
+  const name='TAKE '+new Date(created).toLocaleString('zh-TW',{hour12:false})
+  appendTake({id,created,name,blob,pending:true})
+  takeList.value=id
+  chooseTake()
+  const entry=takes.get(id)
+  try{await takeTransaction(store=>store.put({id,created,name,blob}))}
+  catch{entry.temporary=true}
+  entry.pending=false
+  if(takeList.value===id&&!recording)takeNote(entry.temporary?'儲存失敗，請立即下載 WAV':'已儲存於此瀏覽器 · '+takes.size+' 段')
+}
+el('renameTake').onclick=async()=>{
+  const item=takes.get(takeList.value)
+  if(item.pending)return
+  const name=prompt('錄音名稱',item.name)?.trim()
+  if(!name)return
+  if(name.length>80)return takeNote('名稱最多 80 個字')
+  const {id,blob,created}=item
+  try{
+    if(!item.temporary)await takeTransaction(store=>store.put({id,created,name,blob}))
+    item.name=name
+    const opt=Array.from(takeList.options).find(o=>o.value===id)
+    if(opt)opt.text=name
+    if(takeList.value===id)chooseTake()
+  }catch{takeNote('改名失敗，原名稱已保留')}
+}
+el('deleteTake').onclick=async()=>{
+  const item=takes.get(takeList.value)
+  if(item.pending||!confirm('刪除錄音「'+item.name+'」？已送到音軌的素材會保留。'))return
+  try{
+    if(!item.temporary)await takeTransaction(store=>store.delete(item.id))
+    takes.delete(item.id)
+    Array.from(takeList.options).find(o=>o.value===item.id)?.remove()
+    URL.revokeObjectURL(item.url)
+    chooseTake()
+  }catch{takeNote('刪除失敗，請再試一次')}
+}
+for(const [i,key] of ['sendA','sendB'].entries()){
+  el(key).onclick=async()=>{
+    const item=takes.get(takeList.value)
+    takePlayer.pause()
+    el(key).disabled=true
+    try{
+      await libraryReady
+      const bytes=await item.blob.arrayBuffer()
+      const digest=await crypto.subtle.digest('SHA-256',bytes)
+      const id=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+      const buffer=await new OfflineAudioContext(1,1,44100).decodeAudioData(bytes)
+      const end=Math.max(0,...timeline.filter(c=>c.lane===i).map(c=>c.offset+duration(c)))
+      if(end+buffer.duration>600)return takeNote('該軌將超過 10 分鐘，請先修剪或改選另一盤')
+      const asset=catalog.get(id)||{id,buffer,name:item.name,items:[]}
+      if(!catalog.has(id)){
+        catalog.set(id,asset)
+        persist(asset)
+        refresh()
+      }
+      el('lane').value=i
+      insertClips([{file:asset,label:item.name,liveTake:true,start:0,end:buffer.duration,channel:'clean'}],false)
+      takeNote('已加入 '+(i?'B':'A')+' 盤 · '+end.toFixed(2)+' 秒處')
+    }catch{takeNote('無法載入錄音，請下載 WAV 備份')}
+    finally{el(key).disabled=false}
+  }
+}
+
+// Original, repeatable six-second ambience. Store only the preset on the timeline.
+const bedCache=new Map()
+function backgroundAsset(kind){
+  if(bedCache.has(kind))return bedCache.get(kind)
+  const buffer=new AudioBuffer({sampleRate:44100,length:6*44100})
+  const pcm=buffer.getChannelData(0)
+  let seed=42,low=0,slow=0,phase=0,drop=0,hz=0
+  for(let i=0;i<pcm.length;i++){
+    const t=i/44100,r=(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+    const noise=2*r-1
+    low+=.31*(noise-low)
+    slow+=.018*(noise-slow)
+    let x
+    if(kind==='motor'){
+      phase+=2*Math.PI*(38+6*Math.sin(t*1.7)+.6*Math.sin(t*13))/44100
+      x=.28*Math.sin(phase)+.18*Math.sin(phase*2)+.09*Math.sin(phase*3)+slow*.8
+    }else if(kind==='rain'){
+      if(r>.9993){drop=.19;hz=700+1800*Math.abs(low)}
+      drop*=.996
+      x=.29*low+.45*slow+drop*Math.sin(2*Math.PI*hz*t)
+    }else x=.16*(noise-low)+.14*low+.04*Math.sin(t*6100)*(1+Math.sin(t*4))
+    pcm[i]=x*Math.min(1,t*8,(6-t)*8)
+  }
+  const asset={buffer}
+  bedCache.set(kind,asset)
+  return asset
+}
+const bedChoice=el('ambience'),hearBed=el('hearBed')
+let previewBed
+function stopBed(){
+  if(previewBed){previewBed.pause();URL.revokeObjectURL(previewBed.src);previewBed=null}
+  hearBed.textContent='▶ 試聽'
+}
+bedChoice.onchange=stopBed
+hearBed.onclick=()=>{
+  if(previewBed)return stopBed()
+  const file=backgroundAsset(bedChoice.value)
+  const wav=render([{file,start:0,end:6}],false,'clean',1,44100,false)
+  previewBed=new Audio(URL.createObjectURL(new Blob([wav],{type:'audio/wav'})))
+  previewBed.volume=.55
+  previewBed.onended=stopBed
+  hearBed.textContent='■ 停止'
+  previewBed.play().catch(stopBed)
+}
+el('addBed').onclick=()=>{
+  stopBed()
+  const offset=Math.max(0,...timeline.filter(c=>c.lane===3).map(c=>c.offset+duration(c)))
+  if(offset+6>600)return el('trackStatus').textContent='時間軸上限 10 分鐘'
+  checkpoint()
+  timeline.push({lane:3,bed:bedChoice.value,name:bedChoice.selectedOptions[0].text,offset,inPoint:0,outPoint:6,channel:'clean',amount:0})
+  selected=timeline.length-1
+  paintTracks()
+}
+
+paintTracks()
+libraryReady.then(paintTracks)

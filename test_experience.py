@@ -10,7 +10,7 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.set_default_timeout(60000)
-    page.goto(url)
+    page.goto(url+'classic.html')
     page.click('#play')
     for i in range(3):
         page.wait_for_function(f"()=>document.querySelectorAll('.stations button')[{i}].classList.contains('on')")

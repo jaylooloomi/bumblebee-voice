@@ -337,3 +337,5 @@
   sync()
 })()
 if(location.hash==='#voices')document.getElementById('voices').open=true
+
+document.querySelector('a[href="#voices"]').onclick=()=>document.getElementById('voices').open=true
