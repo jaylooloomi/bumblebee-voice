@@ -134,7 +134,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     with wave.open(str(export.value.path())) as w:
         assert abs(w.getnframes()-61740)<=1
     page.locator('.track input[type=checkbox]').nth(1).check()
-    assert page.is_hidden('#master')
+    assert page.is_visible('#master') and page.evaluate("muted[1]")
     page.click('#bounce')
     assert page.evaluate('timeline.length')>=2
     page.click('#drop')

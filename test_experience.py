@@ -65,7 +65,7 @@ with sync_playwright() as p:
     page.click('#quickTrack')
     assert page.locator('.rail button').count()==1
     page.click('#bounce')
-    page.wait_for_function("()=>el('bus').currentTime>.1")
+    page.wait_for_function("()=>channels.some(d=>d.p>4410)")
     assert page.evaluate("parseFloat(el('lanes').style.getPropertyValue('--head'))>0")
     assert '成品' in page.inner_text('#clock') and '檢視範圍' in page.inner_text('#trackStatus')
     page.click('#talk summary')

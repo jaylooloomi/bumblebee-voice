@@ -68,7 +68,7 @@ function startTurn(){
   controller=new AbortController()
   stopPreview()
   el('player').pause()
-  el('bus').pause()
+  stopDesk()
   return turn
 }
 async function answer(id,text){

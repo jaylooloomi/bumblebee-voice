@@ -89,7 +89,7 @@ async function punchIn(word,sentence){
   if(files.disabled||recorder||speech){say('請先完成目前錄音或匯入');return}
   interrupt()
   stopPreview()
-  el('bus').pause()
+  stopDesk()
   el('player').pause()
   el('promptWord').textContent='補錄「'+word+'」'
   state.textContent='正在要求麥克風權限…'
