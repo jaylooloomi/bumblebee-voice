@@ -58,18 +58,37 @@
     const label=document.createElement('label'),box=document.createElement('input')
     box.type='checkbox'
     box.value=id
-    label.append(box,name)
+    const mark=document.createElement('span')
+    mark.innerHTML='<svg viewBox="0 0 24 24"><path d="m5 12 5 5L19 7"/></svg>'
+    label.append(box,mark,name)
     $('list').append(label)
   }
   const boxes=[...$('list').querySelectorAll('input')]
   $('roles').onclick=()=>{
     boxes.forEach(b=>b.checked=selected.includes(b.value))
+    count()
     dialog.showModal()
+    $('list').scrollTop=0
   }
-  $('all').onclick=()=>boxes.forEach(b=>b.checked=false)
+  function count(){
+    const n=boxes.filter(b=>b.checked).length
+    $('counter').textContent=n?'已選 '+n+' 位，僅使用勾選的角色':'從全部 30 位隨機抽選，點選角色可縮小範圍。'
+  }
+  $('list').onchange=count
+  $('dismiss').onclick=()=>dialog.close()
+  $('all').onclick=()=>{boxes.forEach(b=>b.checked=false);count()}
   dialog.querySelector('form').onsubmit=()=>{
     selected=boxes.filter(b=>b.checked).map(b=>b.value)
     $('roles').querySelector('span').textContent=selected.length===1?names.get(selected[0]):selected.length?'自選 '+selected.length+' 人':'隨機 30 人'
+  }
+  const picks={
+    en:['boss','walkie','night','stadium','toon','am','tv','orbit'],
+    tw:['walkie','panic','auto','toon','stadium','am','night','boss']
+  }
+  const ranks={"en": ["boss", "walkie", "trailer", "night", "stadium", "tower", "toon", "am", "ad", "chief", "tv", "nature", "sub", "auto", "rock", "cab", "fm", "rescue", "orbit", "west", "rap", "market", "sir", "hero", "weather", "pilot", "panic", "metro", "lab", "shop"], "tw": ["walkie", "pilot", "panic", "metro", "chief", "auto", "toon", "stadium", "am", "ad", "sub", "market", "rock", "lab", "hero", "night", "west", "rescue", "boss", "shop", "tv", "sir", "rap", "orbit", "trailer", "fm", "cab", "weather", "tower", "nature"]}
+  $('shortlist').onclick=()=>{
+    boxes.forEach(b=>b.checked=picks[lang.value].includes(b.value))
+    count()
   }
   const prompt='按 Enter 隨機配音，或直接試聽下方原版'
   status.textContent=prompt
@@ -172,7 +191,7 @@
     audio.pause()
     target=button
     target.setAttribute('aria-pressed','true')
-    target.closest('article').classList.add('active')
+    ;(target.closest('article')||target).classList.add('active')
     if(target.classList.contains('sample'))target.querySelector('svg').outerHTML=pause
     cast=people
     cuts=times
@@ -182,6 +201,17 @@
     })
   }
   example.onended=stopSample
+  for(const [file,name,description,times] of [
+    ['snap','A　短促切台','人聲分開，短雜訊填補空隙',[0,.735,1.78]],
+    ['sweep','B　旋鈕掃頻','重疊 24 ms，頻率滑過接點',[0,.656,1.622]],
+    ['drift','C　弱訊號','重疊 52 ms，斷訊後重新接收',[0,.628,1.566]]
+  ]){
+    const card=document.createElement('article')
+    card.innerHTML='<button class="sample">'+icon+name+'</button><p>'+description+'</p><small>新聞女主播 → 巡邏警員 → FM 男 DJ</small>'
+    const button=card.querySelector('button')
+    button.onclick=()=>sample(button,'fusion/'+file+'.wav',[],times)
+    $('takes').append(card)
+  }
   example.ontimeupdate=()=>{
     if(!target)return
     const i=cuts.filter(t=>example.currentTime>=t).length-1
@@ -195,6 +225,13 @@
     line.placeholder=quote
     $('language').textContent=lang.selectedOptions[0].text
     $('sampleLang').textContent=tw?'台灣華語':'ENGLISH'
+    $('ranking').replaceChildren()
+    ranks[lang.value].forEach((id,index)=>{
+      const button=document.createElement('button')
+      button.innerHTML=icon+String(index+1).padStart(2,'0')+'　'+names.get(id)+(picks[lang.value].includes(id)?' ★':'')
+      button.onclick=()=>sample(button,(tw?'tw-':'')+id+'.wav',[button],[0])
+      $('ranking').append(button)
+    })
     $('examples').replaceChildren()
     const bank=tw?twPresets:presets
     for(const p of [bank[1],bank[0],{name:'鋼芯真聲',preview:tw?'tw-steel.wav':'steel.wav',cast:tw?bank[0].cast:[stationsData[2]],cuts:tw?bank[0].cuts:[0]}]){
@@ -232,3 +269,50 @@
     }catch(e){if(e.name!=='AbortError')status.textContent='請下載 WAV 後分享。'}
   }
 })()
+// Irregular station hunting, with a short trace on occasional lock-on.
+;(()=>{
+  const needle=document.querySelector('#needle'),canvas=document.querySelector('#trace')
+  const ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  let width,height,x=.49,target=.49,next=0,frame=0,last=0,pulse=-5000,due=2400
+  function resize(){
+    const scale=Math.min(devicePixelRatio,2)
+    width=canvas.clientWidth;height=canvas.clientHeight
+    canvas.width=width*scale;canvas.height=height*scale
+    ctx.setTransform(scale,0,0,scale,0,0)
+    needle.style.transform='translateX('+width*x+'px)'
+  }
+  function draw(t){
+    const fast=document.body.classList.contains('busy')
+    const active=document.body.classList.contains('speaking')||document.querySelector('article.active')
+    if(t>=next){
+      target=Math.random()<.5?Math.min(.91,Math.max(.09,x+(Math.random()-.5)*.17)):.09+Math.random()*.82
+      next=t+(fast?180:active?440:800)+Math.random()*(fast?250:active?560:1400)
+      if(t>due){pulse=t;due=t+3000+Math.random()*5200}
+    }
+    x+=(target-x)*(1-Math.exp(-Math.min(t-last,80)/(fast?68:170)))
+    last=t
+    needle.style.transform='translateX('+(width*x+Math.sin(t/61)*1.3)+'px)'
+    ctx.clearRect(0,0,width,height)
+    const phase=(t-pulse)/1100
+    if(phase>=0&&phase<1){
+      ctx.beginPath()
+      const center=x*width+phase*120-60
+      for(let i=-75;i<=75;i++){
+        const y=height/2+Math.sin(i*.37)*Math.exp(-Math.abs(i)/12)*21
+        ctx.lineTo(center+i,y)
+      }
+      ctx.strokeStyle='rgba(255,193,68,'+Math.sin(phase*Math.PI)+')'
+      ctx.lineWidth=1.6;ctx.stroke()
+    }
+    frame=requestAnimationFrame(draw)
+  }
+  function sync(){
+    cancelAnimationFrame(frame);resize()
+    if(!reduce.matches&&!document.hidden)frame=requestAnimationFrame(draw)
+  }
+  new ResizeObserver(resize).observe(canvas)
+  reduce.addEventListener('change',sync)
+  document.addEventListener('visibilitychange',sync)
+  sync()
+})()
+if(location.hash==='#voices')document.getElementById('voices').open=true

@@ -1,9 +1,10 @@
 <!doctype html><html lang="zh-Hant"><head><meta name="robots" content="noindex"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>Voice FM Bee · 隨機配音電台</title><link rel="stylesheet" href="home.css"></head>
+<link rel="icon" href="data:,"><title>Voice FM Bee · 隨機配音電台</title><link rel="stylesheet" href="home.css?v=4"></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 5.2Q6 2.7 8.3 4L20 10.6Q22.3 12 20 13.4L8.3 20Q6 21.3 6 18.8Z"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
 <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2C11 6 13 18 18 18h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="wave" viewBox="0 0 32 24"><path d="M2 11v2m5-6v10M12 3v18M17 8v8m5-11v14m5-10v6m4-4v2"/></symbol>
@@ -16,19 +17,22 @@
 <form>
 <div class="field"><svg viewBox="0 0 32 24"><use href="#wave"/></svg><input id="line" aria-label="台詞" maxlength="240" value="I wish to stay with the boy." autocomplete="off" enterkeyhint="go"></div>
 <div class="options"><div class="language"><svg viewBox="0 0 24 24"><use href="#globe"/></svg><span id="language">English</span><svg viewBox="0 0 24 24" class="chevron"><use href="#down"/></svg><select id="lang" aria-label="配音語言"><option value="en">English</option><option value="tw">台灣華語</option></select></div>
-<button type="button" id="roles" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><use href="#shuffle"/></svg><span>隨機 30 人</span><svg viewBox="0 0 24 24" class="chevron"><use href="#down"/></svg></button></div>
+<button type="button" id="roles" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><use href="#sliders"/></svg><span>隨機 30 人</span><svg viewBox="0 0 24 24" class="chevron"><use href="#down"/></svg></button></div>
 <button id="go" aria-label="隨機配音並播放"><svg viewBox="0 0 24 24"><use href="#play"/></svg><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/></svg></button>
 </form>
 <div class="feedback"><output aria-live="polite"></output><div hidden id="result"><audio controls></audio><button id="again"><svg viewBox="0 0 24 24"><use href="#shuffle"/></svg>重抽</button><a id="save" download="Voice-FM-Bee.wav">下載</a><button id="share">分享</button></div></div>
 </main></div>
-<div class="dial" aria-hidden="true"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+<div class="dial" aria-hidden="true"><canvas id="trace"></canvas><i id="needle"></i><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
 <section><div class="heading"><h2>原版試聽 <small id="sampleLang">EN</small></h2><a href="../">全部 30 位角色 ↗</a></div>
-<div id="examples"></div></section>
+<div id="examples"></div><details id="voices"><summary>30 位角色辨識度排名 · 點選試聽</summary><p>依目前語言的預錄樣本，比較音高分布與頻譜。與最相近三位的平均距離越大，排名越前。包含頻道效果，僅供選角參考。★ 為建議搭配的八位。</p><div id="ranking"></div></details></section>
+<section id="compare"><small>FM　/　CITY MIX</small><h2>城市切台 · 轉場試聽</h2>
+<p>同一句英文，同一組配音。播放上方「城市切台」可對照原版。</p>
+<div id="takes"></div></section>
 <section id="features">
 <a href="../studio.html#tracks"><small>01 / MIX　網頁可用</small><h2>四條音軌，一段對白。</h2><p>讓兩個聲音輪流接話，在空隙加上轉場，最後鋪一層環境音。調整各軌音量，再下載 WAV。</p><b>開啟混音台 ↗</b></a>
 <a href="../studio.html#talk"><small>02 / LIVE　網頁可用</small><h2>讓素材庫開口回答。</h2><p>在網頁設定常用問答，輸入問題就能播放自己的回覆。麥克風提問與 AI 回答需安裝本機版。</p><b>設定常用問答 ↗</b></a>
 <a id="ai" href="https://github.com/jaylooloomi/voice-fm-bee#開始使用"><small>03 / REWRITE　需本機版</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考素材提出改寫。先核對原意與缺詞，再決定是否採用。首次使用需下載模型。</p><b>查看安裝步驟 ↗</b></a>
 </section><footer><span>VOICE FM BEE　/　FM 98.0</span><a href="https://huggingface.co/evan1liu/bopomo-taiwanese-vits-onnx">中文模型 Bopomo · 限非商用 ↗</a></footer>
-<dialog><form method="dialog"><strong>誰來接力？</strong><p>勾選指定角色，或留空從全部 30 人隨機抽選。</p><div id="list"></div><div class="end"><button type="button" id="all">恢復全員隨機</button><button id="ok">完成</button></div></form></dialog>
-<script src="../stations.js"></script><script src="../modes.js"></script><script src="../bee.js"></script><script src="taiwan.js"></script><script src="home.js"></script>
+<dialog aria-labelledby="castTitle"><form method="dialog"><div class="bar"><h2 id="castTitle">選擇配音角色</h2><button id="dismiss" type="button" aria-label="取消"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="counter" aria-live="polite"></p><div id="list"></div><div class="end"><button type="button" id="all">全員隨機</button><button type="button" id="shortlist">精選 8 位</button><button id="ok">套用</button></div></form></dialog>
+<script src="../stations.js"></script><script src="../modes.js"></script><script src="../bee.js"></script><script src="taiwan.js"></script><script src="home.js?v=4"></script>
 </body></html>
