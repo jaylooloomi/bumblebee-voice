@@ -42,3 +42,8 @@ select{max-width:100%;margin:5px 0}
   .rail{grid-column:1/-1}
   .track input[type=range]{width:100%}
 }
+#speech select{max-width:100%;margin-block:5px}
+#scriptText{display:block;width:100%;margin-top:15px;padding:14px;font:inherit;font-size:20px;color:white;background:#252623;border:1px solid #676660;border-radius:8px}
+#speech p,#voiceStatus{font-size:14px}
+#abortVoice{background:transparent;color:#ffcf42;border:1px solid}
+#voicePlayer{margin-bottom:6px}

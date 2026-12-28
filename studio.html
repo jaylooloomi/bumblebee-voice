@@ -21,6 +21,15 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <header><a href="./">▰ ▰ ▰　VOICE FM BEE</a><nav><a href="#rewrite">改寫</a>　<a href="#tracks">混音</a>　<a href="#talk">對話</a></nav></header>
 <h1>聲音工作室</h1>
 <p id="offlineNote" hidden>網頁版支援錄音、標記、剪輯和常用問答。AI 辨識、改寫與語音提問需要<a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">啟動本機版</a>。</p>
+<section id="speech"><small>VOICE　角色朗讀</small>
+<h2>讓角色說你的台詞</h2>
+<label>角色 <select id="speaker"></select></label>
+<label>演出 <select id="style"><option value="solo">單人朗讀</option><option value="classic">經典切台</option><option value="action">戰鬥模式</option><option value="soft">情感模式</option><option value="comic">搞笑模式</option><option value="steel">鋼芯覺醒</option></select></label>
+<textarea id="scriptText" aria-label="英文台詞" maxlength="240" rows="3">Stay close. I can hear you. Let’s go!</textarea>
+<p>英文合成 · 30 種角色設定，聲線與下方預錄示範有別。切台時由所選角色開場，逗號、句號或換行可換人。</p>
+<button id="generateVoice">合成英文</button><button id="abortVoice" disabled>取消</button>
+<output id="voiceStatus" role="status">首次使用會從 jsDelivr 和 Hugging Face 載入約 110 MB，台詞在瀏覽器處理。</output>
+<div id="voiceResult" hidden><audio id="voicePlayer" controls></audio><button id="keepVoice">加入素材庫並試剪</button><a id="voiceSave" download="bee.wav">下載 WAV</a></div></section>
 <section id="sample"><select id="preset" aria-label="示範組合"><option>城市切台</option><option>跨時空切台</option></select> <button id="demoLoad" disabled>載入示範並拼句</button> 兩組切台 · 30 位角色 · 免麥克風
 <output id="demoInfo" role="status">試用會切換目前台詞與頻道，保留你的素材庫。</output></section>
 <section><small>01　音樂庫</small>
@@ -96,4 +105,5 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <script src="tracks.js"></script>
 <script src="live.js"></script>
 <script src="extras.js"></script>
+<script src="speech.js"></script>
 </html>
