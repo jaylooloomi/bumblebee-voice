@@ -36,15 +36,19 @@ article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:6
 #caption{color:#ffe2a9;font-size:14px;min-height:24px}
 @media(max-width:760px){.actions{gap:9px}.cta,#play{padding:11px 14px;font-size:14px}main{padding-top:203px;background-size:auto,auto 265px}main p{margin-bottom:18px}}
 .try{display:inline-block;color:#ffd16a;margin-top:14px;font-size:15px}
+#group,#next{font:inherit;color:#ffdc92;background:#17130b;border:1px solid #817255;border-radius:5px;padding:6px;cursor:pointer}
+#caption{padding-top:6px}
+main{padding-block:30px}
+@media(max-width:760px){main{padding-block:203px 32px}}
 </style>
 <header><strong><i>///</i> VOICE FM BEE</strong><nav><a href="#features">功能介紹</a><a href="studio.html">進入工作室 ↗</a></nav></header>
 <main><div><small>●　ON AIR　 /　VOICE FM BEE</small>
 <h1>用聲音碎片，<br><b>拼出你的話。</b></h1>
-<p>一句對白，六個聲音。聽三人接力切台，或切到鋼芯真聲，聽低沉的金屬尾韻。</p>
+<p>一句對白，30 個聲音。聽三人接力切台，或切到鋼芯真聲，聽低沉的金屬尾韻。</p>
 <div class="actions"><button id="play">▶ 城市切台</button>
 <a class="cta" href="studio.html">開始創作　→</a></div><a class="try" href="studio.html#sample">用這段配音試剪　↗</a>
 <div class="mixes"><button id="encore">▶ 跨時空切台</button><button id="steel">▶ 鋼芯真聲</button></div>
-<div class="compare">單獨聽每個人的完整台詞</div>
+<div class="compare"><label>單人試聽　<select id="group"></select></label>　<button id="next">下一位 →</button></div>
 <div class="stations"></div>
 <div id="caption">I wish to stay with the boy.</div>
 <audio id="demo" preload="none" src="demo.wav"></audio>
@@ -72,7 +76,20 @@ if(['http://localhost:8000','http://127.0.0.1:8000'].includes(location.origin)){
   ai.href='studio.html#rewrite'
   ai.querySelector('b').textContent='試試語意改寫 ↗'
 }
-let selected=6
+const group=document.querySelector('#group')
+groups.forEach((name,i)=>group.add(new Option(name,i)))
+let selected=stations.length, last=-1
+function showGroup(i){
+  group.value=i
+  stations.forEach((b,k)=>b.hidden=Math.floor(k/6)!==i)
+}
+group.onchange=()=>{
+  demo.pause()
+  last=-1
+  showGroup(+group.value)
+}
+document.querySelector('#next').onclick=()=>listen(last<0?6*Number(group.value):(last+1)%stations.length)
+showGroup(0)
 function highlight(){
   const current=demo.paused?-1:selected
   const preset=presets[current-stations.length]
@@ -82,7 +99,7 @@ function highlight(){
     active=stationsData.indexOf(preset.cast[part])
     caption=preset.cast[part][1]+'　·　'+words[part]
   }else if(stationsData[current])caption=stationsData[current][2]
-  else if(current===8)caption='男 DJ 原聲加工 · 降調疊聲與金屬殘響'
+  else if(current===buttons.length-1)caption='男 DJ 原聲加工 · 降調疊聲與金屬殘響'
   buttons.forEach((b,i)=>{
     b.classList.toggle('on',i===active||i===current)
     b.setAttribute('aria-pressed',String(i===current))
@@ -95,6 +112,15 @@ async function listen(index){
     demo.pause()
     demo.currentTime=0
     if(index===selected||buttons[index]===play)return
+  }
+  if(index<stations.length){
+    last=index
+    showGroup(Math.floor(index/6))
+    document.querySelector('.try').href='studio.html?voice='+stationsData[index][0]+'#sample'
+  }else{
+    last=-1
+    showGroup(0)
+    document.querySelector('.try').href='studio.html'+(index===stations.length+1?'?voice=encore':'')+'#sample'
   }
   selected=index
   demo.src=sources[index]
