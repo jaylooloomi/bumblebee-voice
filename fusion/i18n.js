@@ -37,6 +37,7 @@ const landingText=(()=>{
     '#ok':['Apply','適用','적용']
   }
   const labels={
+    '#mode':['演出模式','Performance','演出モード','연출 모드'],
     '#uiLang':['介面語言','Interface language','表示言語','표시 언어'],
     '#lang':['配音語言','Voice language','読み上げ言語','음성 언어'],
     '#line':['台詞','Your line','セリフ','대사'],
@@ -50,7 +51,11 @@ const landingText=(()=>{
     chosen:['自選 {n} 人','{n} voices','{n}人選択','{n}명 선택'],
     count:['已選 {n} 位，僅使用勾選的角色','Only the {n} selected voices will be used.','選択した{n}人の声のみを使用します。','선택한 {n}명의 목소리만 사용해요.'],
     empty:['預設依語言從前 10 名抽選，勾選可指定角色。','Defaults to the top 10. Pick voices to customize.','初期設定は上位10人です。声を指定できます。','기본값은 상위 10명이에요. 직접 선택할 수도 있어요.'],
-    prompt:['按播放立即試聽跨時空切台，改寫台詞或重抽可隨機配音','Play Time Warp instantly. Edit the line or tap Remix for a new cast.','再生で時空ラジオを試聴。セリフの変更や再抽選で新しい声に。','재생을 누르면 시간 여행을 들어요. 대사를 바꾸거나 다시 뽑아 보세요.'],
+    cinematic:['電影切台','Cinematic','シネマ','시네마'],
+    chaos:['瘋狂搜台','Chaos','カオス','카오스'],
+    vintage:['復古電波','Vintage','レトロ','레트로'],
+    core:['機械覺醒','Core','機械覚醒','기계 각성'],
+    prompt:['按播放立即試聽，改寫台詞或重抽可換一組聲音','Play instantly, or edit the line or remix to change voices.','再生ですぐに試聴。セリフの変更や再抽選で別の声に。','바로 듣거나 대사를 바꾸고 다시 뽑아 보세요.'],
     length:['請輸入 1 至 12 段台詞。','Enter 1 to 12 segments.','セリフは1〜12区間で入力してください。','대사를 1~12개 구간으로 입력하세요.'],
     init:['初始化中','Starting','準備中','준비 중'],
     loading:['下載 ','Loading ','読込中 ','로딩 중 '],
@@ -96,6 +101,7 @@ const landingText=(()=>{
     document.documentElement.lang=menu.value=locales[index]
     for(const [node,values] of bindings)node.data=values[index]
     for(const key of Object.keys(labels))document.querySelector(key).setAttribute('aria-label',text(key))
+    for(const option of document.querySelectorAll('#mode option'))option.text=text(option.value)
     const lang=document.getElementById('lang')
     lang.options[0].text=text('en')
     lang.options[1].text=text('mandarin')

@@ -2,7 +2,7 @@
 import sys,json
 from playwright.sync_api import sync_playwright
 url=(sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8798/').rstrip('/')+'/fusion/?v=14'
-main='header strong,header nav a,#uiLang,.field,.language,#roles,#go,.dial,.heading a,#examples button,#ranking button,#takes button,#features a,#features b'
+main='header strong,header nav a,#uiLang,#mode,.field,.language,#roles,#go,.dial,.heading a,#examples button,#ranking button,#takes button,#features a,#features b'
 dialog='dialog,#list label,#dismiss,#all,#shortlist,#ok'
 def read(page, selectors):
     return page.evaluate("""s=>Array.from(document.querySelectorAll(s),el=>{

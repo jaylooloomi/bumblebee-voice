@@ -250,3 +250,30 @@ h1{white-space:nowrap}
  #features a{min-height:265px}
 }
 @media(max-width:380px){#voices summary{min-height:68px}}
+
+/* Keep mode selection outside the input grid and its playback area. */
+.hero main>small{display:inline-block;vertical-align:middle;font-size:11px;letter-spacing:1px}
+#mode{position:static;opacity:1;vertical-align:middle;margin-left:14px;width:126px;height:32px;border:1px solid #886527;border-radius:8px;background:#19130de6;color:var(--gold);font:600 13px sans-serif;padding-inline:8px}
+#mode:hover,#mode:focus-visible{border-color:var(--gold)}
+@media(min-width:851px){#examples{grid-template-columns:repeat(2,minmax(0,1fr))}#examples article div button{height:42px;flex-direction:row}}
+@media(max-width:390px){.hero main>small{font-size:10px;letter-spacing:0}#mode{margin-left:6px;width:110px}}
+
+/* Voice FM Bee 2.0 · receiver and dial follow the decoded signal. */
+.hero{position:relative}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 25% 53% at 74% 48%,#ffb03850,transparent);opacity:var(--voice,0);transition:opacity 80ms}
+.speaking .field svg{animation:none;transform:scaleY(calc(.4 + .7 * var(--voice,0)));transition:transform 60ms}
+#receiver .meter i{animation:none;transition:transform 70ms;transform:scaleY(.09)}
+.rxText>div:first-child{display:flex;align-items:center;gap:9px;white-space:nowrap;line-height:14px;letter-spacing:0}
+#rxState{width:8ch;flex:none}
+#rxChannel{color:#e3c995}
+#rxName{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#rxFace:before{content:"";position:absolute;inset:0;z-index:1;background:var(--scan,none) center/cover;opacity:.65}
+.tuning #rxFace:after{z-index:2;box-shadow:inset 3px 0 #00e1ff99,inset -3px 0 #ff476299}
+@media(max-width:720px){.hero:after{background:radial-gradient(ellipse 33% 105px at 66% 16%,#ffb03854,transparent)}}
+@media(prefers-reduced-motion:reduce){
+ .hero:after,#rxFace:before{display:none}
+ .speaking .field svg{transform:none}
+ #receiver:not(.paused) .meter i{transform:scaleY(.65)!important}
+}
+@media(max-width:380px){.feedback{min-height:58px}}
+.hero main>small{width:164px;white-space:nowrap}@media(max-width:390px){.hero main>small{width:136px}}
