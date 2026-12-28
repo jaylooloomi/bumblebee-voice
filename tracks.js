@@ -3,8 +3,9 @@ let timeline=[], selected=-1, past=[], mixURL
 const gains=[1,1,.6,.4], muted=[false,false,false,false]
 trackNames.forEach((name,i)=>el('lane').add(new Option(name,i)))
 function dirty(){
-  el('bus').pause()
-  el('tracks').classList.remove('rolling')
+  stopDesk()
+  prepared=false
+  channels.forEach(d=>d.p=0)
   if(mixURL)URL.revokeObjectURL(mixURL)
   el('master').hidden=true
   syncPosition()
@@ -25,22 +26,15 @@ function focusClip(i){
   document.querySelectorAll('.rail button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.index===i))
 }
 function duration(c){return c.outPoint-c.inPoint}
-let visibleSeconds=5, frameId
+let visibleSeconds=5
 function activeTracks(){
   return timeline.filter(c=>!muted[c.lane]&&gains[c.lane]>0)
 }
 function syncPosition(){
-  const seconds=el('master').hidden?0:el('bus').currentTime
+  const seconds=el('master').hidden?0:Math.max(...channels.map(d=>d.p))/44100
   el('lanes').style.setProperty('--head',seconds/visibleSeconds*100+'%')
   el('clock').textContent='播放 '+seconds.toFixed(2)+' 秒　·　成品 '+Math.max(0,...activeTracks().map(c=>c.offset+duration(c))).toFixed(2)+' 秒'
 }
-function follow(){
-  cancelAnimationFrame(frameId)
-  syncPosition()
-  updateMeters()
-  if(!el('bus').paused)frameId=requestAnimationFrame(follow)
-}
-for(const event of ['playing','pause','seeked','ended'])el('bus').addEventListener(event,follow)
 function drawScale(span){
   visibleSeconds=span
   const ruler=document.createElement('div')
@@ -64,12 +58,12 @@ function paintTracks(){
     const [mute,vol]=row.querySelectorAll('input')
     mute.checked=muted[k]
     vol.value=gains[k]*100
-    mute.onchange=()=>{muted[k]=mute.checked;storeLevels();dirty()}
-    vol.oninput=()=>{gains[k]=vol.value/100;storeLevels();dirty()}
+    mute.onchange=()=>{muted[k]=mute.checked;storeLevels();adjust()}
+    vol.oninput=()=>{gains[k]=vol.value/100;storeLevels();adjust()}
     const rail=row.lastChild
     rail.onclick=e=>{
       if(e.target!==rail || el('master').hidden)return
-      el('bus').currentTime=Math.min(el('bus').duration||0,span*e.offsetX/rail.clientWidth)
+      channels.forEach(d=>send(d,{seek:Math.min(d.length,44100*span*e.offsetX/rail.clientWidth)}))
     }
     let level=0,last=-1
     timeline.map((c,i)=>({c,i})).filter(x=>x.c.lane===k).sort((a,b)=>a.c.offset-b.c.offset).forEach(({c,i})=>{
@@ -139,35 +133,106 @@ el('applyTrim').onclick=()=>{
 }
 el('drop').onclick=()=>{checkpoint();timeline.splice(selected,1);selected=-1;paintTracks()}
 el('back').onclick=()=>{timeline=past.pop();selected=-1;dirty();paintTracks()}
-el('bounce').onclick=()=>{
-  dirty()
-  const active=activeTracks()
-  if(!active.length)return el('trackStatus').textContent='沒有可播放的片段'
-  const rate=44100
-  const n=Math.ceil(Math.max(...active.map(c=>c.offset+duration(c)))*rate)
-  const buffer=new AudioBuffer({length:n,sampleRate:rate}), samples=buffer.getChannelData(0)
-  const levels=[new Float32Array(Math.ceil(n/735)),new Float32Array(Math.ceil(n/735))]
-  for(const c of active){
-    const asset=clipAsset(c)
-    if(!asset)return el('trackStatus').textContent='缺少素材，請還原備份或移除片段：'+c.name
-    const pcm=new Int16Array(render([{file:asset,start:c.inPoint,end:c.outPoint}],false,c.channel,c.amount),44)
-    const start=Math.round(c.offset*rate)
-    const eq=equalizer(c.lane)
-    const balance=+el('cross').value/100
-    const gain=gains[c.lane]*(c.lane===0?Math.min(1,1-balance):c.lane===1?Math.min(1,1+balance):1)
-    for(let j=0;j<Math.min(pcm.length,Math.round(duration(c)*rate),n-start);j++){
-      const x=eq(pcm[j]/32768)*gain
-      samples[start+j]+=x
-      if(c.lane<2)levels[c.lane][Math.floor((start+j)/735)]+=x*x/735
-    }
-  }
-  deckLevels=levels
-  const bytes=render([{file:{buffer},start:0,end:n/rate}],false,'clean',1,rate,false)
-  mixURL=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}))
-  el('bus').src=el('exportMix').href=mixURL
-  el('master').hidden=false
-  el('bus').play().catch(()=>{})
+const decks=[...document.querySelectorAll('.deck')]
+const channels=trackNames.map(()=>({p:0,running:false,power:0,length:0,first:0}))
+let engineReady,deskAudio,prepared=false
+function deckSettings(i){
+  const x=+el('cross').value/100
+  const gain=muted[i]?0:gains[i]*(i===0?Math.min(1,1-x):i===1?Math.min(1,1+x):1)
+  return [...bands[i].map(b=>10**(+b.value/20)),gain]
 }
+function adjust(){
+  channels.forEach((d,i)=>d.node?.port.postMessage({controls:deckSettings(i)}))
+  syncPosition()
+}
+function send(d,msg){
+  if(msg.running!=null)d.running=msg.running
+  if(msg.seek!=null)d.p=msg.seek
+  d.node?.port.postMessage(msg)
+}
+function stopDesk(){
+  channels.forEach(d=>send(d,{running:false,touch:false}))
+}
+function displayDesk(){
+  channels.forEach((d,i)=>{
+    const deck=decks[i]
+    el('lanes').children[i+1]?.style.setProperty('--head',d.p/44100/visibleSeconds*100+'%')
+    if(!deck)return
+    deck.style.setProperty('--vu',Math.min(50,-49+Math.log10(1+d.power*30000)*29)+'deg')
+    deck.querySelector('svg').style.transform='rotate('+d.p/44100*200+'deg)'
+    deck.querySelector('.toggle').textContent=(d.running?'Ⅱ 暫停 ':'▶ 播放 ')+(i?'B':'A')
+    deck.querySelector('time').textContent=(d.p/44100).toFixed(2)+' s'
+  })
+  syncPosition()
+}
+function lanePCM(i){
+  const clips=timeline.filter(c=>c.lane===i)
+  const length=Math.ceil(Math.max(0,...clips.map(c=>c.offset+duration(c)))*44100)
+  const data=new Float32Array(length)
+  for(const c of clips){
+    const asset=clipAsset(c)
+    if(!asset)throw Error('缺少素材，請還原備份或移除片段：'+c.name)
+    const pcm=new Int16Array(render([{file:asset,start:c.inPoint,end:c.outPoint}],false,c.channel,c.amount),44)
+    const start=Math.round(c.offset*44100)
+    const n=Math.min(pcm.length,Math.round(duration(c)*44100),length-start)
+    for(let j=0;j<n;j++)data[start+j]+=pcm[j]/32768
+  }
+  return data
+}
+async function readyDesk(){
+  if(!timeline.length){el('trackStatus').textContent='請先載入雙台示範或加入片段';return false}
+  try{
+    if(!engineReady){
+      deskAudio=new AudioContext({sampleRate:44100,latencyHint:'interactive'})
+      engineReady=deskAudio.audioWorklet.addModule('platter.js?v=6').then(()=>{
+        channels.forEach((d,i)=>{
+          d.node=new AudioWorkletNode(deskAudio,'bee-platter',{numberOfInputs:0,outputChannelCount:[1]})
+          d.node.connect(deskAudio.destination)
+          d.node.port.onmessage=({data})=>{
+            if(!prepared)return
+            Object.assign(d,data)
+            if(i===0)displayDesk()
+          }
+        })
+      })
+    }
+    await Promise.all([engineReady,deskAudio.resume()])
+    if(!prepared){
+      channels.forEach((d,i)=>{
+        const samples=lanePCM(i)
+        d.length=samples.length
+        d.first=Math.round(Math.min(0.001+d.length/44100,...timeline.filter(c=>c.lane===i).map(c=>c.offset))*44100)
+        d.node.port.postMessage({samples,controls:deckSettings(i)},[samples.buffer])
+        d.p=0
+      })
+      prepared=true
+      el('master').hidden=false
+    }
+    return true
+  }catch(e){el('trackStatus').textContent='即時播放失敗 · '+e.message;return false}
+}
+el('bounce').onclick=async()=>{
+  if(!await readyDesk())return
+  channels.forEach(d=>send(d,{seek:0,running:!!d.length,touch:false}))
+}
+el('pauseDecks').onclick=stopDesk
+el('exportMix').onclick=e=>{
+  const active=activeTracks()
+  if(!active.length){e.preventDefault();el('trackStatus').textContent='沒有可匯出的片段';return}
+  const n=Math.ceil(Math.max(...active.map(c=>c.offset+duration(c)))*44100)
+  const buffer=new AudioBuffer({length:n,sampleRate:44100}),samples=buffer.getChannelData(0)
+  for(let i=0;i<4;i++){
+    const [h,m,l,gain]=deckSettings(i)
+    if(!gain)continue
+    const pcm=lanePCM(i),eq=toneFilter()
+    for(let j=0;j<pcm.length;j++)samples[j]+=eq(pcm[j],h,m,l)*gain
+  }
+  const bytes=render([{file:{buffer},start:0,end:n/44100}],false,'clean',1,44100,false)
+  if(mixURL)URL.revokeObjectURL(mixURL)
+  mixURL=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}))
+  el('exportMix').href=mixURL
+}
+window.addEventListener('pagehide',stopDesk)
 try{
   const levels=JSON.parse(localStorage.getItem('bee-levels'))
   if(levels){Object.assign(muted,levels.muted);Object.assign(gains,levels.gains)}
@@ -200,43 +265,57 @@ function drawClip(button,c){
   }
   button.append(canvas)
 }
-let deckLevels=[]
-const decks=[...document.querySelectorAll('.deck')]
-function updateMeters(){
-  const bus=el('bus')
-  el('tracks').classList.toggle('rolling',!bus.paused)
-  decks.forEach((d,i)=>{
-    const power=bus.paused?0:deckLevels[i]?.[Math.floor(bus.currentTime*60)]||0
-    d.style.setProperty('--vu',Math.min(50,-49+Math.log10(1+power*30000)*29)+'deg')
-  })
-}
 decks.forEach((deck,i)=>{
   const name=i?'B':'A'
-  deck.innerHTML='<div class="gauge"><b>DECK '+name+'　 VU</b><i></i></div><button class="disc" aria-label="轉盤 '+name+' 拖曳定位，點擊播放或暫停"><svg viewBox="0 0 100 100"><path d="M5 20 42 37 47 57 18 44ZM95 20 58 37 53 57 82 44ZM20 51 45 62 49 84ZM80 51 55 62 51 84Z"/></svg></button><div class="pads"></div>'
-  const disc=deck.querySelector('.disc'),bus=el('bus')
-  let start,moved
-  disc.onpointerdown=e=>{start=e.clientX;moved=false;disc.setPointerCapture(e.pointerId)}
+  deck.innerHTML='<div class="gauge"><b>DECK '+name+'　 VU</b><i></i></div><button class="disc" aria-label="轉盤 '+name+' 拖曳搓碟，點擊播放或暫停"><svg viewBox="0 0 100 100"><path d="M5 20 42 37 47 57 18 44ZM95 20 58 37 53 57 82 44ZM20 51 45 62 49 84ZM80 51 55 62 51 84Z"/></svg></button><div class="pads"></div>'
+  const disc=deck.querySelector('.disc'),d=channels[i]
+  disc.insertAdjacentHTML('afterend','<div class="transport"><button class="toggle">▶ 播放 '+name+'</button><time>0.00 s</time></div>')
+  async function toggle(){
+    if(!await readyDesk())return
+    if(!d.length){el('trackStatus').textContent=name+' 軌尚無片段';return}
+    const seek=d.p>=d.length||d.p===0?d.first:d.p
+    send(d,{running:!d.running,seek,touch:false})
+  }
+  deck.querySelector('.toggle').onclick=toggle
+  let hand,moved
+  disc.onpointerdown=async e=>{
+    if(hand)return
+    disc.setPointerCapture(e.pointerId)
+    moved=false
+    const rect=disc.getBoundingClientRect()
+    const h=hand={id:e.pointerId,x:e.clientX,y:e.clientY,cx:rect.left+rect.width/2,cy:rect.top+rect.height/2,r:rect.width/2}
+    if(!await readyDesk()||hand!==h||!d.length)return
+    h.goal=d.p===0?d.first:d.p
+    send(d,{touch:true,goal:h.goal})
+  }
   disc.onpointermove=e=>{
-    if(!disc.hasPointerCapture(e.pointerId)||el('master').hidden||!bus.duration)return
-    if(Math.abs(e.clientX-start)>4)moved=true
-    if(moved)bus.currentTime=bus.duration*Math.max(0,Math.min(1,(e.clientX-disc.getBoundingClientRect().left)/disc.clientWidth))
+    const h=hand
+    if(!h||h.id!==e.pointerId||h.goal==null)return
+    const dx=e.clientX-h.x,dy=e.clientY-h.y
+    if(!moved&&Math.hypot(dx,dy)<3)return
+    moved=true
+    const x=h.x-h.cx,y=h.y-h.cy
+    const arc=Math.atan2(x*dy-y*dx,x*(x+dx)+y*(y+dy))
+    const delta=Math.hypot(x,y)<h.r*.45||Math.abs(arc)>1.5||Math.abs(y)<h.r*.22&&Math.abs(dx)>Math.abs(dy)*2?dx/h.r:arc
+    h.goal=Math.min(d.length,Math.max(0,h.goal+delta*44100*1.8/(2*Math.PI)))
+    send(d,{touch:true,goal:h.goal})
+    h.x=e.clientX;h.y=e.clientY
   }
-  disc.onclick=e=>{
-    if(moved&&e.detail)return
-    if(el('master').hidden)el('bounce').click()
-    else if(bus.paused)bus.play()
-    else bus.pause()
+  disc.onlostpointercapture=e=>{
+    if(hand?.id!==e.pointerId)return
+    if(hand.goal!=null)send(d,{touch:false,seek:hand.goal})
+    hand=null
   }
+  disc.onclick=e=>{if(!moved||!e.detail)toggle()}
   for(let j=0;j<4;j++){
     const pad=document.createElement('button')
     pad.textContent='C'+(j+1)
     pad.title='跳至 '+name+' 軌第 '+(j+1)+' 段'
-    pad.onclick=()=>{
+    pad.onclick=async()=>{
       const clip=timeline.filter(c=>c.lane===i).sort((a,b)=>a.offset-b.offset)[j]
       if(!clip){el('trackStatus').textContent='此定位鍵尚未對應片段';return}
       focusClip(timeline.indexOf(clip))
-      if(el('master').hidden)el('bounce').click()
-      if(!el('master').hidden){bus.currentTime=clip.offset;bus.play().catch(()=>{})}
+      if(await readyDesk())send(d,{seek:clip.offset*44100,running:true,touch:false})
     }
     deck.querySelector('.pads').append(pad)
   }
@@ -253,23 +332,13 @@ const bands=trackNames.map((name,i)=>{
     input.oninput=()=>{
       label.style.setProperty('--turn',input.value*11+'deg')
       label.lastChild.textContent=input.value+' dB'
-      dirty()
+      adjust()
     }
     input.ondblclick=()=>{input.value=0;input.oninput()}
     return input
   })
 })
-function equalizer(lane){
-  const [h,m,l]=bands[lane].map(input=>10**(+input.value/20))
-  if(h===1&&m===1&&l===1)return x=>x
-  let bass=0,mid=0
-  return x=>{
-    bass+=.035*(x-bass)
-    mid+=.35*(x-mid)
-    return bass*l+(mid-bass)*m+(x-mid)*h
-  }
-}
-el('cross').oninput=dirty
+el('cross').oninput=adjust
 el('flat').onclick=()=>{
   el('cross').value=0
   for(const input of bands.flat()){input.value=0;input.oninput()}

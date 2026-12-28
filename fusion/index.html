@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta name="robots" content="noindex"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>Voice FM Bee · 隨機配音電台</title><link rel="stylesheet" href="home.css?v=5"></head>
+<link rel="icon" href="data:,"><title>Voice FM Bee · 隨機配音電台</title><link rel="stylesheet" href="home.css?v=6"></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 5.2Q6 2.7 8.3 4L20 10.6Q22.3 12 20 13.4L8.3 20Q6 21.3 6 18.8Z"/></symbol>
@@ -20,7 +20,7 @@
 <button type="button" id="roles" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><use href="#sliders"/></svg><span>前 10 名</span><svg viewBox="0 0 24 24" class="chevron"><use href="#down"/></svg></button></div>
 <button id="go" aria-label="隨機配音並播放"><svg viewBox="0 0 24 24"><use href="#play"/></svg><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/></svg></button>
 </form>
-<div class="feedback"><output aria-live="polite"></output><div hidden id="result"><audio controls></audio><button id="again"><svg viewBox="0 0 24 24"><use href="#shuffle"/></svg>重抽</button><a id="save" download="Voice-FM-Bee.wav">下載</a><button id="share">分享</button></div></div>
+<div class="feedback"><div id="remix" aria-hidden="true"><div class="orb"><i></i></div><div class="scan"><div><b>VOICE REMIX</b><span id="phase"></span></div><div id="spectrum"></div><div id="castQueue"></div></div></div><output aria-live="polite"></output><div hidden id="result"><audio controls></audio><button id="again"><svg viewBox="0 0 24 24"><use href="#shuffle"/></svg>重抽</button><a id="save" download="Voice-FM-Bee.wav">下載</a><button id="share">分享</button></div></div>
 </main></div>
 <div class="dial" aria-hidden="true"><canvas id="trace"></canvas><i id="needle"></i><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
 <section><div class="heading"><h2>原版試聽 <small id="sampleLang">EN</small></h2><a href="../">全部 30 位角色 ↗</a></div>
@@ -34,5 +34,5 @@
 <a id="ai" href="https://github.com/jaylooloomi/voice-fm-bee#開始使用"><small>03 / REWRITE　需本機版</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考素材提出改寫。先核對原意與缺詞，再決定是否採用。首次使用需下載模型。</p><b>查看安裝步驟 ↗</b></a>
 </section><footer><span>VOICE FM BEE　/　FM 98.0</span><a href="https://huggingface.co/evan1liu/bopomo-taiwanese-vits-onnx">中文模型 Bopomo · 限非商用 ↗</a></footer>
 <dialog aria-labelledby="castTitle"><form method="dialog"><div class="bar"><h2 id="castTitle">選擇配音角色</h2><button id="dismiss" type="button" aria-label="取消"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="counter" aria-live="polite"></p><div id="list"></div><div class="end"><button type="button" id="all">全員隨機</button><button type="button" id="shortlist">前 10 名</button><button id="ok">套用</button></div></form></dialog>
-<script src="../stations.js?v=5"></script><script src="../modes.js"></script><script src="../bee.js?v=5"></script><script src="taiwan.js"></script><script src="home.js?v=5"></script>
+<script src="../stations.js?v=6"></script><script src="../modes.js"></script><script src="../bee.js?v=6"></script><script src="taiwan.js?v=6"></script><script src="home.js?v=6"></script>
 </body></html>

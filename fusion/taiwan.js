@@ -42,14 +42,28 @@ function twPhones(line,dict){
     return /[ˊˇˋ˙]$/.test(phone)?phone:phone+'ˉ'
   }).join(' ')+(/[？?]$/.test(line)?'？':/[！!]$/.test(line)?'！':'。')
 }
-async function loadTaiwan(signal){
+async function loadTaiwan(signal,progress){
   const ort=await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.mjs')
   ort.env.wasm.numThreads=1
   ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/'
   const dict=await (await fetch('../zhuyin.json',{signal})).json()
   const response=await fetch(twSource+'bopomo-tw-vits.onnx',{signal,cache:'force-cache'})
   if(!response.ok)throw Error('model '+response.status)
-  const session=await ort.InferenceSession.create(await response.arrayBuffer(),{executionProviders:['wasm']})
+  const total=Number(response.headers.get('content-length'))
+  let bytes
+  if(total&&response.body&&progress){
+    const reader=response.body.getReader(),chunks=[]
+    let loaded=0
+    while(true){
+      const {done,value}=await reader.read()
+      if(done)break
+      chunks.push(value)
+      loaded+=value.length
+      progress({status:'progress',loaded,total})
+    }
+    bytes=await new Blob(chunks).arrayBuffer()
+  }else bytes=await response.arrayBuffer()
+  const session=await ort.InferenceSession.create(bytes,{executionProviders:['wasm']})
   const ints=(values,shape)=>new ort.Tensor('int64',BigInt64Array.from(values,BigInt),shape)
   return {async generate(line,{id}){
     const [sid,length]=twProfiles[id]
