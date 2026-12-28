@@ -10,24 +10,32 @@
 
 | 功能 | GitHub Pages 網頁版 | 本機 Python 版 |
 |---|---|---|
-| 30 種英文朗讀設定、五種切台風格 | 可用 | 可用 |
+| 30 種中英文朗讀設定、五種切台風格 | 可用 | 可用 |
 | 首頁示範、錄音、15 種音色、波形剪輯 | 可用 | 可用 |
 | 手動標記、同步歌詞拼句、四軌混音、WAV 匯出 | 可用 | 可用 |
 | 文字輸入觸發常用問答 | 可用 | 可用 |
 | Whisper 辨識、語音提問 | 需本機版 | 可用 |
 | AI 改寫、模型挑選回覆 | 需本機版 | 可用 |
 
-## [輸入英文，讓角色朗讀](https://jaylooloomi.github.io/voice-fm-bee/studio.html#speech)
+## [輸入繁中或英文，讓角色朗讀](https://jaylooloomi.github.io/voice-fm-bee/studio.html#speech)
 
 1. 選角色與「單人朗讀」或切台風格。經典切台、戰鬥、情感、搞笑和鋼芯覺醒各有固定輪播順序，所選角色先開口。
-2. 輸入英文，例如 `Stay close. I can hear you. Let’s go!`。每次最多 240 字元、12 段。用換行或標點加空白分段。切台模式遇到單句會依字數拆為最多三段。
-3. 按「合成英文」，完成後可播放、下載 WAV 或整段加入素材庫，繼續剪輯與混音。取消時仍需等當前下載或推論結束。
+2. 語言預設自動偵測。輸入「大家好，我是大黃蜂。我們一起出發吧！」或 `Stay close. I can hear you. Let’s go!`。每次最多 240 字元、12 段。中文標點或換行可以分段，英文標點後請加空白。切台模式遇到單句會依字數拆為最多三段。
+3. 按「合成語音」，完成後可播放、下載 WAV 或整段加入素材庫，繼續剪輯與混音。取消時仍需等當前下載或推論結束。
 
-首次合成從 jsDelivr 和 Hugging Face 下載約 110 MB 的程式與語音模型，需支援 WebAssembly，建議使用近期桌面 Chromium。文字與音訊在瀏覽器處理。使用 [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) 的 28 個英語聲線搭配語速、音高與頻道效果，形成 30 個角色設定。合成聲音與預錄示範不同。測試可在啟動本機服務後執行 `python test_speech.py`，需要網路。
+英文首次合成從 jsDelivr 和 Hugging Face 下載約 110 MB 的程式與語音模型，需支援 WebAssembly，建議使用近期桌面 Chromium。文字與音訊在瀏覽器處理。使用 [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) 的 28 個英語聲線搭配語速、音高與頻道效果，形成 30 個角色設定。合成聲音與預錄示範不同。測試可在啟動本機服務後執行 `python test_speech.py`，需要網路。
+
+### 台灣華語
+
+直接點首頁角色即可試聽中文成品，無須下載模型。工作室初次合成中文會從 Hugging Face 和 jsDelivr 下載約 75 MB，使用 ONNX Runtime Web 在瀏覽器內推論。台詞請用繁體中文，數字逐位念，中英請分開合成。多音字、人名和地名仍可能誤讀。測試指令為 `python test_speech.py --tw`。
+
+- 使用 [evan1liu 的 Bopomo Taiwanese VITS](https://huggingface.co/evan1liu/bopomo-taiwanese-vits-onnx/tree/197e66a1a4b512e955850b99c17cc6f57a56527d)，模型採 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，限非商用。模型權重未修改，按需載入。首頁 `tw-*.wav` 使用本模型合成後調整節奏、音高、等化與頻道效果，這批試聽檔亦以 CC BY-NC-SA 4.0 提供。
+- 30 個角色共享明朗女聲、沉穩男聲、自然女聲三個基礎聲線。角色效果會改變聽感，部分仍可聽出同一人。五種切台風格沿用英文版的輪播順序。
+- 繁體中文注音詞典整理自 [小麥注音](https://github.com/openvanilla/McBopomofo/tree/master/Source/Data) 的 BPMFBase、BPMFMappings 和 heterophony1，詳見 [MIT 授權](McBopomofo.txt)。
 
 ## 免錄音試用
 
-首頁可試聽 30 種合成角色。切換分類或按「下一位」比較聲線，點「用這段配音試剪」會在工作室預選該角色。按「載入單人配音」即可加入素材庫。驚恐路人使用短句「I wish to stay」。這些預錄英文素材可剪輯並疊加 15 種音效。要換台詞，請使用上方角色朗讀。
+首頁可試聽 30 種合成角色。切換分類或按「下一位」比較聲線，切換至英文原版後點「用這段配音試剪」會在工作室預選該角色。按「載入單人配音」即可加入素材庫。驚恐路人使用短句「I wish to stay」。這些預錄英文素材可剪輯並疊加 15 種音效。要換台詞，請使用上方角色朗讀。
 
 | 分類 | 角色 |
 | --- | --- |

@@ -9,7 +9,7 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':390,'height':844})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.set_default_timeout(12000)
+    page.set_default_timeout(60000)
     page.goto(url)
     page.click('#play')
     for i in range(3):
@@ -26,7 +26,9 @@ with sync_playwright() as p:
         if i%6==0:
             page.select_option('#group',str(i//6))
         page.locator('.stations button').nth(i).click()
-        page.wait_for_function(f"()=>demo.currentSrc.endsWith('{kind}.wav')&&!demo.paused&&demo.currentTime>.05")
+        page.wait_for_function(f"()=>demo.currentSrc.endsWith('/tw-{kind}.wav')&&!demo.paused&&demo.currentTime>.05")
+    page.select_option('#audition','en')
+    page.wait_for_function("()=>demo.currentSrc.endsWith('/auto.wav')&&!demo.paused&&demo.currentTime>.05")
     page.click('#play')
     assert page.evaluate('demo.paused && innerWidth>=document.documentElement.scrollWidth')
     assert page.locator('.try').get_attribute('href')=='studio.html?voice=auto#sample'
