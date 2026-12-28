@@ -179,15 +179,19 @@ function lanePCM(i){
   }
   return data
 }
-async function readyDesk(){
-  if(!timeline.length){el('trackStatus').textContent='請先載入雙台示範或加入片段';return false}
+async function readyDesk(arm=false){
+  el('takePlayer').pause()
+  if(!timeline.length&&!arm){el('trackStatus').textContent='請先載入雙台示範或加入片段';return false}
   try{
     if(!engineReady){
       deskAudio=new AudioContext({sampleRate:44100,latencyHint:'interactive'})
-      engineReady=deskAudio.audioWorklet.addModule('platter.js?v=6').then(()=>{
+      engineReady=deskAudio.audioWorklet.addModule('platter.js?v=8').then(()=>{
+        masterNode=new AudioWorkletNode(deskAudio,'bee-live-take',{channelCount:1,channelCountMode:'explicit',outputChannelCount:[1]})
+        masterNode.port.onmessage=captureMessage
+        masterNode.connect(deskAudio.destination)
         channels.forEach((d,i)=>{
           d.node=new AudioWorkletNode(deskAudio,'bee-platter',{numberOfInputs:0,outputChannelCount:[1]})
-          d.node.connect(deskAudio.destination)
+          d.node.connect(masterNode)
           d.node.port.onmessage=({data})=>{
             if(!prepared)return
             Object.assign(d,data)
@@ -197,6 +201,7 @@ async function readyDesk(){
       })
     }
     await Promise.all([engineReady,deskAudio.resume()])
+    if(arm)return true
     if(!prepared){
       channels.forEach((d,i)=>{
         const samples=lanePCM(i)
@@ -368,3 +373,63 @@ el('tryDJ').onclick=async()=>{
 }
 paintTracks()
 libraryReady.then(paintTracks)
+
+// Keep live takes separate from timeline exports, including when clips change.
+let masterNode,recording=false,takeChunks=[],takeFrames=0,takeCount=0
+const recordKey=el('recordMix')
+function liveWave(){
+  const header=new DataView(new ArrayBuffer(44))
+  const tag=(at,text)=>[...text].forEach((c,i)=>header.setUint8(at+i,c.charCodeAt()))
+  const size=takeFrames*2,rate=deskAudio.sampleRate
+  tag(0,'RIFF');tag(8,'WAVE');tag(12,'fmt ');tag(36,'data')
+  for(const [at,value] of [[4,size+36],[16,16],[24,rate],[28,rate*2],[40,size]])
+    header.setUint32(at,value,true)
+  for(const [at,value] of [[20,1],[22,1],[32,2],[34,16]])header.setUint16(at,value,true)
+  return new Blob([header,...takeChunks],{type:'audio/wav'})
+}
+function captureMessage({data}){
+  if(data==='started'){
+    recording=true
+    takeFrames=0
+    takeChunks=[]
+    recordKey.disabled=false
+    recordKey.textContent='■ 停止錄製'
+    recordKey.setAttribute('aria-pressed','true')
+    el('takeClock').textContent='00:00'
+    el('takes').hidden=true
+  }else if(data==='ended'){
+    recording=false
+    recordKey.disabled=false
+    recordKey.textContent='● 現場錄製'
+    recordKey.setAttribute('aria-pressed','false')
+    if(takeFrames){
+      const url=URL.createObjectURL(liveWave())
+      const stamp=new Date().toLocaleTimeString('zh-TW',{hour12:false})
+      const opt=new Option('TAKE '+(++takeCount)+' · '+stamp,url,true,true)
+      opt.dataset.filename='bee-live-'+Date.now()+'.wav'
+      el('takeList').add(opt)
+      el('takeList').value=url
+      el('takeList').onchange()
+      el('takeClock').textContent=(takeFrames/deskAudio.sampleRate).toFixed(1)+' s'
+    }
+    takeChunks=[]
+    el('takes').hidden=!takeCount
+  }else{
+    takeChunks.push(data)
+    takeFrames+=data.length
+    const sec=Math.floor(takeFrames/deskAudio.sampleRate)
+    el('takeClock').textContent=[Math.floor(sec/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':')
+  }
+}
+recordKey.onclick=async()=>{
+  recordKey.disabled=true
+  if(recording){masterNode.port.postMessage('stop');return}
+  if(!await readyDesk(true)){recordKey.disabled=false;return}
+  masterNode.port.postMessage('start')
+}
+el('takeList').onchange=()=>{
+  const opt=el('takeList').selectedOptions[0]
+  el('takePlayer').src=el('takeSave').href=opt.value
+  el('takeSave').download=opt.dataset.filename
+}
+el('takePlayer').onplay=stopDesk

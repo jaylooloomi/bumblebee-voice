@@ -53,3 +53,41 @@ if(typeof AudioWorkletProcessor!=='undefined'){
   }
   registerProcessor('bee-platter',Platter)
 }
+
+// One pass-through on the master bus. Transfer PCM off the audio thread in blocks.
+if(typeof AudioWorkletProcessor!=='undefined'){
+  class LiveTake extends AudioWorkletProcessor{
+    constructor(){
+      super()
+      this.recording=false
+      this.port.onmessage=({data})=>{
+        if(data==='start'){
+          this.block=new Int16Array(8192)
+          this.used=0
+          this.recording=true
+          this.port.postMessage('started')
+        }else if(data==='stop'){
+          this.recording=false
+          if(this.used)this.port.postMessage(this.block.slice(0,this.used))
+          this.port.postMessage('ended')
+        }
+      }
+    }
+    process(inputs,outputs){
+      const input=inputs[0][0],out=outputs[0][0]
+      if(input)out.set(input)
+      if(this.recording){
+        for(let j=0;j<out.length;j++){
+          this.block[this.used++]=Math.round(Math.max(-1,Math.min(1,out[j]))*32767)
+          if(this.used===this.block.length){
+            this.port.postMessage(this.block,[this.block.buffer])
+            this.block=new Int16Array(8192)
+            this.used=0
+          }
+        }
+      }
+      return true
+    }
+  }
+  registerProcessor('bee-live-take',LiveTake)
+}
