@@ -176,3 +176,53 @@ header nav a[aria-current]{color:#16120c;background:#ffca35}
 #takes select{padding:5px;margin:0}
 #takePlayer{flex:1;min-width:min(225px,100%);margin:0;height:36px;color-scheme:dark}
 @media(max-width:880px){#takes{flex-basis:100%}.capture{gap:6px}}
+
+/* Timeline and live take rack */
+#tracks .capture,.timelineBox{background:linear-gradient(125deg,#1b1b1d,#111113);border:1px solid #403e39;border-radius:12px;padding:12px;box-shadow:inset 0 1px #ffffff0a}
+.timelineBox{margin-top:14px}
+#tracks .strip,.patch,.patch>div,#trim,.takeActions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#tracks .strip{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #393733;gap:13px}
+.strip b{color:#fff2cb;letter-spacing:2px}
+#tracks #clock{font:12px monospace;color:#ffcd5c;margin:0 auto 0 0}
+.patch{justify-content:space-between}
+#tracks :is(.timelineBox,.capture) :is(select,button,input[type=number]),#tracks :is(#exportMix,#takeSave){margin:0;padding:7px 10px;min-height:33px;border-radius:6px;background:linear-gradient(#302f2e,#232324);border:1px solid #474540;color:#e8e3d7;font:600 12px system-ui;text-decoration:none;box-shadow:0 1px 2px #0006}
+#tracks :is(.timelineBox,.capture) select{appearance:none;background:#111113 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffc044' stroke-width='1.6'/%3E%3C/svg%3E") right 9px center no-repeat;padding-right:27px;color:#ffcd5b}
+#tracks :is(.timelineBox,.capture) button:hover:not(:disabled){border-color:#c79938;color:#ffcc58}
+#tracks #takeList{max-width:min(100%,245px);text-overflow:ellipsis}
+#tracks :is(#takeSave,#applyTrim,#exportMix){color:#221807;background:#ffcb49;border-color:#e3ad23}
+#tracks :is(#deleteTake,#drop,#recordMix){color:#ff998d;border-color:#6c3836;background:#322020}
+#tracks #recordMix[aria-pressed=true]{background:#a4202c;color:white}
+#tracks #takeStatus{flex-basis:100%;font-size:11px;color:#b9ae97}
+#tracks #lanes{margin:18px 0 10px;--side:224px}
+#tracks .ruler{color:#aaa191;font:11px monospace;padding-bottom:4px}
+#tracks .track{display:grid;grid-template-columns:62px 44px 88px minmax(0,1fr);gap:10px;background:#1e1e20;border-radius:6px;box-shadow:inset 3px 0 var(--ink);margin:6px 0}
+#tracks .track b{color:var(--ink);padding-left:10px;font-size:12px}
+.track label{position:relative;cursor:pointer}
+.track label input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+.track label span{display:block;padding:4px;text-align:center;font-size:11px;border-radius:4px;color:#aba9a2;background:#141416;border:1px solid #444347}
+.track label input:checked+span{background:#8d332c;color:white}
+.track label input:focus-visible+span{outline:2px solid #ffca46}
+.track input[type=range]{appearance:none;cursor:pointer;height:20px;background:linear-gradient(to right,var(--ink) var(--fill),#080808 var(--fill)) center/100% 4px no-repeat}
+.track input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;border-radius:3px;background:linear-gradient(#eee,#aaa 44%,#141416 45% 55%,#eee 56%,#777);box-shadow:0 1px 4px #000}
+#tracks .rail{background:repeating-linear-gradient(90deg,#ffffff0c 0 1px,transparent 1px 2%),repeating-linear-gradient(90deg,#ffffff15 0 1px,transparent 1px 10%),#101012;border-radius:4px}
+#tracks .rail:after{background:#fff1bc;box-shadow:0 0 5px #ffb323;width:1px}
+#tracks .timelineBox .rail button{margin:0;padding:0 6px 17px;min-height:0;border:0;color:#211805;font:bold 11px system-ui;box-shadow:inset 0 1px #ffffff68;border-radius:4px}
+#tracks .rail button[aria-pressed=true]{outline:1px solid #fff;outline-offset:1px}
+#trim{padding:10px 0;border-block:1px solid #373636}
+#trim label{color:#bcb6a9;font-size:12px}
+#tracks #trim input{padding:6px;width:84px;font:13px monospace;color:#ffce65;background:#101012}
+#tracks #trackStatus,#master small{color:#b0a99d;font-size:12px}
+#master a{display:inline-block}
+@container(max-width:700px){
+ #tracks #lanes{--side:0px}
+ #tracks .track{grid-template-columns:62px 44px 1fr;padding:7px;gap:7px}
+ #tracks .rail{grid-column:1/-1}
+ #tracks .strip{gap:6px}
+ #tracks #clock{font-size:11px}
+ #tracks .timelineBox{padding:8px}
+ #tracks .timelineBox :is(button,select){padding-inline:6px;font-size:11px}
+ #tracks .timelineBox select{padding-right:24px}
+ #tracks .timelineBox .patch>div{gap:4px}
+ #trim label{display:grid;gap:3px}
+ #tracks #trim input{width:70px}
+}
