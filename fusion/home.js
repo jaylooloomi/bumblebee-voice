@@ -95,7 +95,7 @@
     boxes.forEach(b=>b.checked=picks[lang.value].includes(b.value))
     count()
   }
-  const prompt='按 Enter 隨機配音，或直接試聽下方原版'
+  const prompt='按播放立即試聽跨時空切台，改寫台詞或重抽可隨機配音'
   status.textContent=prompt
   function assign(text,tw){
     const pool=selected.length?[...selected]:picks[tw?'tw':'en']
@@ -140,6 +140,32 @@
     go.setAttribute('aria-label',busy?'取消合成':'隨機配音並播放')
     for(const el of [line,lang,$('roles')])el.disabled=busy
   }
+  let reroll=false,previewing=false
+  async function quickListen(tw,signal){
+    const preset=(tw?twPresets:presets)[1]
+    current=preset.cast.map(([id],i)=>({id,line:(preset.words||words)[i]}))
+    boundaries=current.map((_,i)=>preset.cuts[i]+[0,.205,.49][i])
+    for(const part of current){
+      const chip=document.createElement('span')
+      chip.textContent=names.get(part.id)
+      $('castQueue').append(chip)
+    }
+    $('phase').textContent='跨時空切台'
+    status.textContent='調頻中 · 預錄試聽'
+    if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src)
+    audio.src=$('save').href='../'+preset.preview
+    signal.addEventListener('abort',()=>audio.pause(),{once:true})
+    // Start within the click gesture. The short animation runs over playback.
+    try{
+      await audio.play()
+      await new Promise(resolve=>setTimeout(resolve,520))
+    }catch(err){
+      if(err.name!=='NotAllowedError')throw err
+      status.textContent='跨時空切台 · 請按下方播放鍵'
+    }
+    signal.throwIfAborted()
+    $('result').hidden=false
+  }
   document.querySelector('main form').onsubmit=async e=>{
     e.preventDefault()
     if(job){job.abort();status.textContent='正在取消…';return}
@@ -156,6 +182,8 @@
     audio.pause()
     $('result').hidden=true
     try{
+      previewing=!reroll&&!selected.length&&text===line.placeholder
+      if(previewing)return await quickListen(tw,signal)
       const parts=assign(text,tw)
       parts.forEach(({id})=>{
         const chip=document.createElement('span')
@@ -212,6 +240,7 @@
     document.querySelectorAll('.active,.lit').forEach(n=>n.classList.remove('active','lit'))
   }
   function sample(button,src,people,times){
+    if(job&&previewing)job.abort()
     const stop=target===button
     stopSample()
     if(stop)return
@@ -286,10 +315,10 @@
   audio.ontimeupdate=()=>{
     if(audio.paused)return
     const part=current[boundaries.filter(t=>audio.currentTime>=t).length-1]
-    if(part)status.textContent=names.get(part.id)+'　·　'+part.line
+    if(part)status.textContent=(previewing?'跨時空切台 · ':'')+names.get(part.id)+'　·　'+part.line
   }
-  audio.onended=()=>status.textContent=current.map(p=>names.get(p.id)).join(' → ')
-  $('again').onclick=()=>line.form.requestSubmit()
+  audio.onended=()=>status.textContent=(previewing?'跨時空切台 · ':'')+current.map(p=>names.get(p.id)).join(' → ')
+  $('again').onclick=()=>{reroll=true;try{line.form.requestSubmit()}finally{reroll=false}}
   $('share').onclick=async()=>{
     const file=new File([await (await fetch(audio.src)).blob()],'voice-fm-bee.wav',{type:'audio/wav'})
     try{
