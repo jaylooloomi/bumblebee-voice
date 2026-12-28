@@ -169,7 +169,7 @@
       el('generateVoice').disabled=false
     }
   }
-  el('keepVoice').onclick=async()=>{
+  async function saveVoice(lane){
     if(files.disabled||!result)return
     player.pause()
     const {audio,text}=result
@@ -182,6 +182,15 @@
     mode.value='clean'
     mode.onchange()
     mixFrom(file.items)
-    phrase.scrollIntoView({block:'center'})
+    if(lane!=null){
+      el('lane').value=lane
+      insertClips([{file,label:text,start:0,end:file.buffer.duration,channel:'clean'}],false)
+      openTool('tracks')
+    }else{
+      openTool('effects')
+      phrase.scrollIntoView({block:'center'})
+    }
   }
+  el('keepVoice').onclick=()=>saveVoice()
+  for(const btn of document.querySelectorAll('[data-deck]'))btn.onclick=()=>saveVoice(btn.dataset.deck)
 })()
