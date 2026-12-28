@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     with page.expect_download(timeout=3000) as event:
         page.click('#save',timeout=3000)
     with wave.open(str(event.value.path())) as w:
-        assert w.getnframes()==44100+3969
+        assert w.getnframes()==44100+9041  # 205 ms between voices
         samples=struct.unpack('<4410h',w.readframes(4410))
         assert sum(a<0<=b for a,b in zip(samples,samples[1:]))==87
     page.fill('#phrase','你好嗎')

@@ -10,7 +10,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto(root+'studio.html?voice=toon#speech')
     assert page.input_value('#speaker')=='toon'
-    assert page.locator('#speaker option').count()==30
+    assert page.locator('#speaker option').count()==31
     page.set_default_timeout(180000)
     tw='--tw' in sys.argv
     if tw:

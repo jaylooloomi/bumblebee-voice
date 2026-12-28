@@ -51,3 +51,5 @@ const twPresets=presets.map((preset,i)=>({
   sample:i?'tw-encore-dry.wav':'tw-sample-dry.wav',
   cuts:i?[0,1.05,2.05,3.05]:[0,.92,2.03,3.05]
 }))
+
+const voiceRanks={"en": ["boss", "walkie", "trailer", "night", "stadium", "tower", "toon", "am", "ad", "chief", "tv", "nature", "sub", "auto", "rock", "cab", "fm", "rescue", "orbit", "west", "rap", "market", "sir", "hero", "weather", "pilot", "panic", "metro", "lab", "shop"], "tw": ["walkie", "pilot", "panic", "metro", "chief", "auto", "toon", "stadium", "am", "ad", "sub", "market", "rock", "lab", "hero", "night", "west", "rescue", "boss", "shop", "tv", "sir", "rap", "orbit", "trailer", "fm", "cab", "weather", "tower", "nature"]}

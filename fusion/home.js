@@ -1,0 +1,317 @@
+;(()=>{
+  // Kokoro voice, speech speed, playback pitch ratio, studio filter, wet mix.
+  const voices={
+    tv:['af_sarah',1,1,'tv',.8], walkie:['am_eric',1.16,.94,'walkie',1],
+    fm:['am_michael',.92,.93,'fm',1], am:['bm_george',1.03,1.05,'am',1],
+    orbit:['bf_alice',.92,1.05,'orbit',.92], stadium:['am_puck',1.14,1,'stadium',1],
+    shop:['af_bella',1.27,1.08,'fm',.65], weather:['af_nova',1.03,1.06,'clean',0],
+    night:['af_nicole',.81,.96,'fm',.66], nature:['bf_emma',.86,.95,'clean',0],
+    trailer:['am_onyx',.8,.83,'hall',.62], ad:['am_liam',1.18,1.15,'am',.65],
+    pilot:['af_kore',1.25,.98,'walkie',.85], chief:['am_fenrir',1.08,.88,'stadium',.7],
+    rescue:['am_echo',1.29,1.03,'phone',.88], tower:['af_alloy',.98,.97,'phone',.96],
+    cab:['am_adam',1.18,.94,'tape',.69], sub:['bm_daniel',.88,.89,'orbit',.87],
+    west:['am_santa',.84,.97,'tape',.93], boss:['bm_lewis',.86,.82,'fm',.97],
+    sir:['bf_isabella',.93,1,'clean',0], panic:['af_jessica',1.3,1.16,'tremolo',.33],
+    hero:['bm_fable',1.01,.95,'hall',.58], lab:['bf_lily',1.09,1.1,'chorus',.93],
+    toon:['af_sky',1.1,1.32,'pixel',.22], rock:['am_fenrir',1.16,1.09,'chorus',.79],
+    rap:['am_puck',1.28,.92,'fm',.92], market:['af_heart',.89,1.05,'tv',.93],
+    metro:['af_aoede',.92,.96,'stadium',.75], auto:['af_river',1,1,'robot',.35]
+  }
+  async function synth(model,{line,id},steel){
+    const tw=model===taiwan
+    const [voice,speed,pitch,channel,wet,gain]=tw?twProfiles[id]:voices[id]
+    const raw=await model.generate(line,{voice,speed,id})
+    const rate=44100
+    const frames=Math.ceil(raw.audio.length*rate/raw.sampling_rate/pitch*(tw?1.05:1))
+    const ctx=new OfflineAudioContext(1,frames,rate)
+    const node=ctx.createBufferSource()
+    node.buffer=ctx.createBuffer(1,raw.audio.length,raw.sampling_rate)
+    node.buffer.copyToChannel(raw.audio,0)
+    node.playbackRate.value=pitch
+    if(gain){
+      const eq=ctx.createBiquadFilter()
+      eq.type='highshelf'
+      eq.frequency.value=1800
+      eq.gain.value=gain
+      node.connect(eq).connect(ctx.destination)
+    }else node.connect(ctx.destination)
+    if(tw){
+      // Small pitch contours distinguish delivery without flattening lexical tones.
+      const contour={
+        stadium:[-90,70,155,90,-55],am:[45,15,-60],orbit:[65,0,30],
+        rock:[-55,45,-35,80,-80],rap:[30,-55,45,-70,55,-45,20],panic:[0,80,-50,85,125],
+        shop:[-40,30,85,20,90],lab:[-80,110,-90,75],sir:[50,10,-15,-70],
+        west:[-50,30,-100],boss:[20,-30,-80],chief:[65,10,-110],hero:[-65,65,90,-25]
+      }[id]
+      if(contour)node.detune.setValueCurveAtTime(Float32Array.from(contour),0,frames/rate)
+    }
+    node.start()
+    const buffer=await ctx.startRendering()
+    return {tw,file:{buffer},start:0,end:buffer.duration,channel:steel?'steel':channel,wet:steel?1:wet}
+  }
+  const $=id=>document.getElementById(id)
+  const line=$('line'),lang=$('lang'),go=$('go'),audio=document.querySelector('audio')
+  const status=document.querySelector('output'),dialog=document.querySelector('dialog')
+  const names=new Map(stationsData.map(([id,name])=>[id,name]))
+  let selected=[],previous,engine,taiwan,job
+  for(const [id,name] of names){
+    const label=document.createElement('label'),box=document.createElement('input')
+    box.type='checkbox'
+    box.value=id
+    const mark=document.createElement('span')
+    mark.innerHTML='<svg viewBox="0 0 24 24"><path d="m5 12 5 5L19 7"/></svg>'
+    label.append(box,mark,name)
+    $('list').append(label)
+  }
+  const boxes=[...$('list').querySelectorAll('input')]
+  $('roles').onclick=()=>{
+    boxes.forEach(b=>b.checked=selected.includes(b.value))
+    count()
+    dialog.showModal()
+    $('list').scrollTop=0
+  }
+  function count(){
+    const n=boxes.filter(b=>b.checked).length
+    $('counter').textContent=n?'已選 '+n+' 位，僅使用勾選的角色':'預設依語言從前 10 名抽選，勾選可指定角色。'
+  }
+  $('list').onchange=count
+  $('dismiss').onclick=()=>dialog.close()
+  $('all').onclick=()=>{boxes.forEach(b=>b.checked=true);count()}
+  dialog.querySelector('form').onsubmit=()=>{
+    selected=boxes.filter(b=>b.checked).map(b=>b.value)
+    if(selected.length===10&&selected.every(id=>picks[lang.value].includes(id)))selected=[]
+    $('roles').querySelector('span').textContent=selected.length===1?names.get(selected[0]):selected.length?'自選 '+selected.length+' 人':'前 10 名'
+  }
+  const ranks=voiceRanks
+  const picks={en:ranks.en.slice(0,10),tw:ranks.tw.slice(0,10)}
+  $('shortlist').onclick=()=>{
+    boxes.forEach(b=>b.checked=picks[lang.value].includes(b.value))
+    count()
+  }
+  const prompt='按 Enter 隨機配音，或直接試聽下方原版'
+  status.textContent=prompt
+  function assign(text,tw){
+    const pool=selected.length?[...selected]:picks[tw?'tw':'en']
+    let chunks=text.split(/(?<=[。！？、，；!?;])\s*|(?<=[.,])\s+/u).map(s=>s.trim()).filter(clean)
+    if(tw)chunks=chunks.flatMap(s=>s.match(/.{1,36}/gu)).filter(clean)
+    if(text==='I wish to stay with the boy.'&&pool.length>1)chunks=words.slice()
+    if(chunks.length===1&&pool.length>1){
+      const tokens=tw?[...new Intl.Segmenter('zh-TW',{granularity:'word'}).segment(text)].map(x=>x.segment):text.split(/\s+/)
+      const count=Math.min(3,Math.max(1,Math.round(tokens.length/2)))
+      chunks=[]
+      for(let i=count;i;i--){
+        const piece=tokens.splice(0,Math.ceil(tokens.length/i)).join(tw?'':' ')
+        if(clean(piece))chunks.push(piece)
+        else if(chunks.length)chunks[chunks.length-1]+=piece
+      }
+    }
+    if(!chunks.length||chunks.length>12)throw new RangeError('請輸入 1 至 12 段台詞。')
+    let bag=[]
+    return chunks.map(line=>{
+      if(!bag.length)bag=pool.slice()
+      const choices=bag.length>1?bag.filter(id=>id!==previous):bag
+      const id=choices[Math.floor(Math.random()*choices.length)]
+      previous=id
+      bag.splice(bag.indexOf(id),1)
+      return {id,line}
+    })
+  }
+  function state(busy){
+    document.body.classList.toggle('busy',busy)
+    go.setAttribute('aria-label',busy?'取消合成':'隨機配音並播放')
+    for(const el of [line,lang,$('roles')])el.disabled=busy
+  }
+  document.querySelector('main form').onsubmit=async e=>{
+    e.preventDefault()
+    if(job){job.abort();status.textContent='正在取消…';return}
+    const tw=lang.value==='tw'
+    const text=line.value.trim()||(tw?'全員注意，鎖定目標，出發！':'I wish to stay with the boy.')
+    if(tw?/[a-z]/i.test(text):/[^\x20-\x7e’‘“”–—…]/.test(text)){
+      status.textContent=tw?'請輸入繁體中文，或切換至 English。':'請輸入英文，或切換至台灣華語。'
+      return
+    }
+    job=new AbortController()
+    const {signal}=job
+    state(true)
+    stopSample()
+    audio.pause()
+    $('result').hidden=true
+    try{
+      const parts=assign(text,tw)
+      if(tw&&!taiwan){
+        status.textContent='首次載入台灣華語模型，約 75 MB…'
+        taiwan=await loadTaiwan(signal)
+      }else if(!tw&&!engine){
+        status.textContent='首次載入英文模型，約 110 MB…'
+        const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
+        signal.throwIfAborted()
+        engine=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'})
+      }
+      const path=[]
+      for(const part of parts){
+        signal.throwIfAborted()
+        status.textContent='配音中 '+(path.length+1)+' / '+parts.length+'　'+names.get(part.id)
+        path.push(await synth(tw?taiwan:engine,part,false))
+      }
+      signal.throwIfAborted()
+      if(audio.src)URL.revokeObjectURL(audio.src)
+      stopSample()
+      audio.src=$('save').href=URL.createObjectURL(new Blob([render(path,true)],{type:'audio/wav'}))
+      $('result').hidden=false
+      current=parts
+      boundaries=[]
+      let at=0
+      for(const p of path){boundaries.push(at);at+=p.end+tuneGap(boundaries.length-1)}
+      status.textContent=parts.map(p=>names.get(p.id)).join(' → ')
+      try{await audio.play()}catch{status.textContent+='　請按下方播放鍵'}
+    }catch(err){
+      status.textContent=signal.aborted?prompt:err instanceof RangeError?err.message:'合成失敗，請檢查連線後再試。'
+    }finally{job=null;state(false)}
+  }
+  let current=[],boundaries=[]
+  const example=new Audio()
+  let target,cast=[],cuts=[]
+  const icon='<svg viewBox="0 0 24 24"><use href="#play"/></svg>'
+  const pause='<svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="4"/></svg>'
+  function stopSample(){
+    example.pause()
+    if(target){
+      target.setAttribute('aria-pressed','false')
+      if(target.classList.contains('sample'))target.querySelector('svg').outerHTML=icon
+    }
+    target=null
+    document.querySelectorAll('.active,.lit').forEach(n=>n.classList.remove('active','lit'))
+  }
+  function sample(button,src,people,times){
+    const stop=target===button
+    stopSample()
+    if(stop)return
+    audio.pause()
+    target=button
+    target.setAttribute('aria-pressed','true')
+    ;(target.closest('article')||target).classList.add('active')
+    if(target.classList.contains('sample'))target.querySelector('svg').outerHTML=pause
+    cast=people
+    cuts=times
+    example.src='../'+src
+    example.play().catch(e=>{
+      if(e.name!=='AbortError'){stopSample();status.textContent='無法播放，請再試一次。'}
+    })
+  }
+  example.onended=stopSample
+  for(const [file,name,description,times] of [
+    ['tuning','手轉調頻 · 新版','接點雜訊、旋鈕掃頻與弱訊號，交替快慢',[0,.885,2.16]],
+    ['snap','A　短促切台','人聲分開，短雜訊填補空隙',[0,.735,1.78]],
+    ['sweep','B　旋鈕掃頻','重疊 24 ms，頻率滑過接點',[0,.656,1.622]],
+    ['drift','C　弱訊號','重疊 52 ms，斷訊後重新接收',[0,.628,1.566]]
+  ]){
+    const card=document.createElement('article')
+    card.innerHTML='<button class="sample">'+icon+name+'</button><p>'+description+'</p><small>新聞女主播 → 巡邏警員 → FM 男 DJ</small>'
+    const button=card.querySelector('button')
+    button.onclick=()=>sample(button,'fusion/'+file+'.wav',[],times)
+    $('takes').append(card)
+  }
+  example.ontimeupdate=()=>{
+    if(!target)return
+    const i=cuts.filter(t=>example.currentTime>=t).length-1
+    cast.forEach((el,k)=>el.classList.toggle('lit',k===i))
+  }
+  function examples(){
+    stopSample()
+    const tw=lang.value==='tw'
+    const quote=tw?'全員注意，鎖定目標，出發！':'I wish to stay with the boy.'
+    if(!line.value.trim()||['全員注意，鎖定目標，出發！','I wish to stay with the boy.'].includes(line.value))line.value=quote
+    line.placeholder=quote
+    $('language').textContent=lang.selectedOptions[0].text
+    $('sampleLang').textContent=tw?'台灣華語':'ENGLISH'
+    $('ranking').replaceChildren()
+    ranks[lang.value].forEach((id,index)=>{
+      const button=document.createElement('button')
+      button.innerHTML=icon+String(index+1).padStart(2,'0')+'　'+names.get(id)+(picks[lang.value].includes(id)?' ★':'')
+      button.onclick=()=>sample(button,(tw?'tw-':'')+id+'.wav',[button],[0])
+      $('ranking').append(button)
+    })
+    $('examples').replaceChildren()
+    const bank=tw?twPresets:presets
+    for(const p of [bank[1],bank[0],{name:'鋼芯真聲',preview:tw?'tw-steel.wav':'steel.wav',cast:tw?bank[0].cast:[stationsData[2]],cuts:tw?bank[0].cuts:[0]}]){
+      const card=document.createElement('article')
+      card.innerHTML='<button class="sample">'+icon+p.name+'</button><p>'+quote+'</p><div></div>'
+      const buttons=p.cast.map(([id,name])=>{
+        const b=document.createElement('button')
+        b.textContent=name
+        b.onclick=()=>sample(b,(tw?'tw-':'')+id+'.wav',[b],[0])
+        card.querySelector('div').append(b)
+        return b
+      })
+      const main=card.querySelector('.sample')
+      main.onclick=()=>sample(main,p.preview,buttons,p.cuts.slice(0,buttons.length).map((v,i)=>v+(p.name==='鋼芯真聲'?0:[0,.205,.49][i])))
+      $('examples').append(card)
+    }
+  }
+  lang.onchange=examples
+  examples()
+  line.onfocus=()=>{if(line.value===line.placeholder)line.select()}
+  audio.onplay=()=>{stopSample();document.body.classList.add('speaking')}
+  audio.onpause=()=>document.body.classList.remove('speaking')
+  audio.ontimeupdate=()=>{
+    if(audio.paused)return
+    const part=current[boundaries.filter(t=>audio.currentTime>=t).length-1]
+    if(part)status.textContent=names.get(part.id)+'　·　'+part.line
+  }
+  audio.onended=()=>status.textContent=current.map(p=>names.get(p.id)).join(' → ')
+  $('again').onclick=()=>line.form.requestSubmit()
+  $('share').onclick=async()=>{
+    const file=new File([await (await fetch(audio.src)).blob()],'voice-fm-bee.wav',{type:'audio/wav'})
+    try{
+      if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]})
+      else{ $('save').click();status.textContent='已下載 WAV，可直接分享檔案。' }
+    }catch(e){if(e.name!=='AbortError')status.textContent='請下載 WAV 後分享。'}
+  }
+})()
+// Irregular station hunting, with a short trace on occasional lock-on.
+;(()=>{
+  const needle=document.querySelector('#needle'),canvas=document.querySelector('#trace')
+  const ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  let width,height,x=.49,target=.49,next=0,frame=0,last=0,pulse=-5000,due=2400
+  function resize(){
+    const scale=Math.min(devicePixelRatio,2)
+    width=canvas.clientWidth;height=canvas.clientHeight
+    canvas.width=width*scale;canvas.height=height*scale
+    ctx.setTransform(scale,0,0,scale,0,0)
+    needle.style.transform='translateX('+width*x+'px)'
+  }
+  function draw(t){
+    const fast=document.body.classList.contains('busy')
+    const active=document.body.classList.contains('speaking')||document.querySelector('article.active')
+    if(t>=next){
+      target=Math.random()<.5?Math.min(.91,Math.max(.09,x+(Math.random()-.5)*.17)):.09+Math.random()*.82
+      next=t+(fast?180:active?440:800)+Math.random()*(fast?250:active?560:1400)
+      if(t>due){pulse=t;due=t+3000+Math.random()*5200}
+    }
+    x+=(target-x)*(1-Math.exp(-Math.min(t-last,80)/(fast?68:170)))
+    last=t
+    needle.style.transform='translateX('+(width*x+Math.sin(t/61)*1.3)+'px)'
+    ctx.clearRect(0,0,width,height)
+    const phase=(t-pulse)/1100
+    if(phase>=0&&phase<1){
+      ctx.beginPath()
+      const center=x*width+phase*120-60
+      for(let i=-75;i<=75;i++){
+        const y=height/2+Math.sin(i*.37)*Math.exp(-Math.abs(i)/12)*21
+        ctx.lineTo(center+i,y)
+      }
+      ctx.strokeStyle='rgba(255,193,68,'+Math.sin(phase*Math.PI)+')'
+      ctx.lineWidth=1.6;ctx.stroke()
+    }
+    frame=requestAnimationFrame(draw)
+  }
+  function sync(){
+    cancelAnimationFrame(frame);resize()
+    if(!reduce.matches&&!document.hidden)frame=requestAnimationFrame(draw)
+  }
+  new ResizeObserver(resize).observe(canvas)
+  reduce.addEventListener('change',sync)
+  document.addEventListener('visibilitychange',sync)
+  sync()
+})()
+if(location.hash==='#voices')document.getElementById('voices').open=true
