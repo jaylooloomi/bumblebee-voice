@@ -7,6 +7,7 @@ import json, os, threading, wave
 model = None
 lock = threading.Lock()
 assets = {'index.html','app.js','bee.js','modes.js','studio.js','studio.css','monitor.js','library.js','studio.html','bee.png','demo.wav','sample.wav','tv.wav','walkie.wav','fm.wav','extras.js','live.js','tracks.js'}
+assets.update({'stations.js','am.wav','orbit.wav','stadium.wav','steel.wav','encore.wav','encore-dry.wav'})
 
 class Studio(SimpleHTTPRequestHandler):
     def do_HEAD(self):

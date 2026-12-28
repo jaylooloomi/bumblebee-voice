@@ -15,7 +15,12 @@ with sync_playwright() as p:
     for i in range(3):
         page.wait_for_function(f"()=>document.querySelectorAll('.stations button')[{i}].classList.contains('on')")
     page.wait_for_function("()=>document.querySelector('#demo').ended")
-    for i,kind in enumerate(['tv','walkie','fm']):
+    page.click('#encore')
+    for i in range(3,6):
+        page.wait_for_function(f"()=>stations[{i}].classList.contains('on')")
+    page.click('#steel')
+    page.wait_for_function("()=>demo.currentSrc.endsWith('steel.wav')&&demo.currentTime>.05")
+    for i,kind in enumerate(['tv','walkie','fm','am','orbit','stadium']):
         page.locator('.stations button').nth(i).click()
         page.wait_for_function(f"()=>demo.currentSrc.endsWith('{kind}.wav')&&!demo.paused&&demo.currentTime>.05")
     page.click('#play')
@@ -60,6 +65,15 @@ with sync_playwright() as p:
     page.reload()
     page.click('#log button')
     page.wait_for_function('()=>responseAudio&&!responseAudio.paused')
+    for choice,preview in [('跨時空切台','encore.wav'),('城市切台','demo.wav')]:
+        page.select_option('#preset',label=choice)
+        page.click('#demoLoad')
+        page.wait_for_selector('#demoLoad:enabled')
+        assert page.evaluate("""async name=>{
+            const bytes=async src=>new Uint8Array(await (await fetch(src)).arrayBuffer())
+            const a=await bytes(url),b=await bytes(name)
+            return a.length===b.length && a.every((v,i)=>v===b[i])
+        }""",preview),preview
     page.on('dialog',lambda d:d.accept())
     page.click('#wipe')
     page.reload()

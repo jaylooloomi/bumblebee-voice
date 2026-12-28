@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
         data=event.value.path().read_bytes()
         assert len(data)>=88244 and data[:4]==b'RIFF'
         outputs.add(data[44:88244])
-    assert len(outputs)==11
+    assert len(outputs)==15
     assert page.evaluate("""() => {
         const f=processor('robot',0,44100)
         return f(.5)===.5

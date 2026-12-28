@@ -9,20 +9,22 @@ el('demoLoad').onclick=async()=>{
   if(files.disabled)return
   el('demoLoad').disabled=true
   try{
-    const response=await fetch('sample.wav')
+    const preset=presets[el('preset').selectedIndex]
+    const response=await fetch(preset.sample)
     if(!response.ok)throw Error()
-    const audio=new File([await response.blob()],'Bee Demo.wav',{type:'audio/wav'})
-    const lyrics=new File(['[00:00]I wish\n[00:01.18]to stay\n[00:02.34]with the boy\n[00:03.65]'],'Bee Demo.lrc')
+    const audio=new File([await response.blob()],preset.sample,{type:'audio/wav'})
+    const lrc=preset.cuts.map((t,i)=>'[00:'+t.toFixed(2).padStart(5,'0')+']'+(words[i]||'')).join('\n')
+    const lyrics=new File([lrc],preset.sample.replace('.wav','.lrc'))
     source.value='lyrics'
     source.onchange()
     if(!await importAudio([audio,lyrics]))throw Error()
     phrase.value='I wish to stay with the boy.'
-    el('route').value='tv,walkie,fm'
+    el('route').value=preset.cast.map(c=>c[0]).join(',')
     strength.value=100
     mode.onchange()
     el('cadence').value='1'
     radio.checked=true
-    mix.click()
+    mixFrom(file.items)
     el('demoInfo').textContent='示範已加入。可調整各段音色，或將拼句加入音軌。'
     phrase.scrollIntoView({block:'center'})
   }catch{el('demoInfo').textContent='示範載入失敗，請重新整理再試。'}
