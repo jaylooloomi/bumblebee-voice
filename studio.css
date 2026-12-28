@@ -1,0 +1,22 @@
+#scroll{overflow:auto;margin:18px 0;background:#0b1011}
+#wave{display:block;touch-action:none;cursor:crosshair}
+#desk button:not(#rec):not(#asr){background:#303634;color:#f9f9ed;border:1px solid #53615d}
+#desk button.active{background:#fe7258!important;color:black!important}
+#desk input:not([type=range],[type=checkbox]){color:white;background:#222;border:1px solid #57605b;padding:7px;border-radius:6px}
+#desk input[type=number]{width:105px}
+#tokens{max-height:170px;overflow:auto}
+#tokens button{padding:4px 9px}
+#desk p,#desk label{font-size:14px;color:#bbc6bc}
+#status{color:#ffcf42}
+select{max-width:100%;margin:5px 0}
+#stored{font-size:14px;color:#65e2c2}
+#choices button:disabled{opacity:1;background:#65e2c2}
+[hidden]{display:none!important}
+#draft,#question,textarea,#trim input{background:#252623;border:1px solid #686968;border-radius:6px;padding:10px;color:white;font:inherit;width:100%}
+#trim input{width:96px}section{scroll-margin:15px}header{flex-wrap:wrap;gap:14px}
+.track{display:flex;align-items:center;gap:6px;margin:10px 0;font-size:13px}
+.track input[type=range]{width:12%;accent-color:#ffce40}
+.rail{position:relative;flex:1;background:repeating-linear-gradient(90deg,#262926 0 9.7%,#444 9.7% 10%);min-height:44px}
+.rail button{position:absolute;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px;touch-action:none;border-radius:4px;height:36px;text-align:left;cursor:grab}
+.rail button[aria-pressed=true]{outline:2px solid white}
+#lanes{margin:20px 0}

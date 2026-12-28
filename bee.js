@@ -1,0 +1,107 @@
+const clean = s => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu,"")
+const stamp = /\[(\d+):([0-5]\d(?:\.\d+)?)\]/g
+const seconds = m => +m[1]*60 + +m[2]
+
+function parse(text, file, duration) {
+  const offset = Number(text.match(/\[offset:([+-]?\d+)\]/i)?.[1] || 0)/1000
+  const rows = []
+  for (const line of text.split(/\r?\n/)) {
+    const times = [...line.matchAll(stamp)].map(seconds)
+    const body = line.replace(stamp,'').trim()
+    for (const time of times) {
+      let start = time, label = ''
+      for (const part of body.split(/(<\d+:[0-5]\d(?:\.\d+)?>)/)) {
+        if (!part.startsWith('<')) { label += part; continue }
+        if (label.trim()) rows.push({start,label})
+        start = seconds(part.match(/(\d+):([\d.]+)/)) + time-times[0]
+        label = ''
+      }
+      rows.push({start,label})
+    }
+  }
+  rows.sort((a,b)=>a.start-b.start)
+  return rows.map(({start,label},i)=>({
+    file,label,key:clean(label),start:Math.max(0,start-offset),
+    end:Math.min(duration,rows[i+1] ? rows[i+1].start-offset : duration)
+  })).filter(c=>c.key && c.end>c.start)
+}
+
+// Keep Latin word boundaries while allowing character-level CJK alignment.
+function lookupKey(text){
+  return text.normalize('NFKC').toLowerCase()
+    .replace(/([\p{Script=Latin}\d])[^\p{L}\p{N}\p{M}]+(?=[\p{Script=Latin}\d])/gu,'$1 ')
+    .replace(/[^\p{L}\p{N}\p{M} ]/gu,'').replace(/ +/g,' ').trim()
+    .replace(/(?<=[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}]) | (?=[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}])/gu,'')
+}
+function alternatives(sentence, clips, cadence=0){
+  const s=lookupKey(sentence), index=new Map(), best=[]
+  const latin=x=>!!x && /[\p{Script=Latin}\d]/u.test(x)
+  for(const c of clips){
+    const key=lookupKey(c.label ?? c.key)
+    if(!key)continue
+    if(!index.has(key[0]))index.set(key[0],[])
+    index.get(key[0]).push({c,key})
+  }
+  best[s.length]=[{loss:0,cost:0,path:[]}]
+  for(let i=s.length-1;i>=0;i--){
+    if(s[i]===' '){best[i]=best[i+1];continue}
+    const choices=best[i+1].map(t=>({loss:t.loss+1,cost:t.cost,path:[{missing:s[i]},...t.path]}))
+    for(const {c,key} of index.get(s[i])||[]){
+      const j=i+key.length
+      if(!s.startsWith(key,i))continue
+      if(c.label && ((latin(s[i-1])&&latin(s[i]))||(latin(s[j-1])&&latin(s[j]))))continue
+      for(const t of best[j]){
+        const next=t.path[0]
+        const joined=next && c.file && next.file===c.file && next.start===c.end
+        const cost=t.cost+(joined ? .05 : 1)+(next && next.file!==c.file ? .2 : 0)+(1-(c.confidence??1))*.35
+        choices.push({loss:t.loss,cost,path:[c,...t.path]})
+      }
+    }
+    choices.sort((a,b)=>a.loss-b.loss||a.cost-b.cost)
+    best[i]=choices.slice(0,3)
+  }
+  return best[0].filter(t=>t.loss===best[0][0].loss).map(t=>{
+    const path=[]
+    t.path.forEach((c,i)=>{
+      const last=path.at(-1)
+      if((!cadence||i%cadence) && c.file && last?.file===c.file && last.end===c.start){
+        last.end=c.end
+        last.label+=c.label
+        last.key+=c.key
+      }else path.push({...c})
+    })
+    return path
+  })
+}
+function search(...args){return alternatives(...args)[0]}
+function render(path,radio,mode="clean",mix=1,rate=44100,normalize=true){
+  const gap = radio ? Math.round(rate*.09) : 0
+  const parts = path.map(c=>c.file.buffer.getChannelData(0).subarray(Math.round(c.start*rate),Math.round(c.end*rate)))
+  const tail = mix ? Math.ceil(rate*({hall:.36,tape:.005,chorus:.024,phone:.01,walkie:.01}[path.at(-1).channel||mode]||0)) : 0
+  let seed=314159
+  const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  let effect, current
+  const n = tail + parts.reduce((sum,p)=>sum+p.length,0)+gap*(parts.length-1)
+  const v = new DataView(new ArrayBuffer(44+n*2))
+  const tag = (at,s)=>[...s].forEach((ch,i)=>v.setUint8(at+i,ch.charCodeAt()))
+  const int = (at,x)=>v.setUint32(at,x,true)
+  tag(0,'RIFF'); int(4,36+n*2); tag(8,'WAVEfmt '); int(16,16)
+  int(20,65537); int(24,rate); int(28,rate*2); int(32,16*65536+2)
+  tag(36,'data'); int(40,n*2)
+  let pos=44
+  function write(x){v.setInt16(pos,Math.round(Math.max(-1,Math.min(1,effect(x)))*32767),true);pos+=2}
+  parts.forEach((p,k)=>{
+    const channel=path[k].channel||mode
+    if(channel!==current){
+      current=channel
+      effect=processor(channel,mix,rate,noise)
+    }
+    if(k) for(let j=0;j<gap;j++) write(((noise()-.5)*.23+(current==="tv"?.14*Math.sin(2*Math.PI*940*j/rate):0))*Math.sin(Math.PI*j/gap))
+    let peak=normalize ? .225 : .9
+    for(const x of p) peak=Math.max(peak,Math.abs(x))
+    for(let j=0;j<p.length;j++)
+      write(p[j]*.9/peak*Math.min(1,j/441,(p.length-1-j)/441))
+  })
+  for(let i=0;i<tail;i++) write(0)
+  return v.buffer
+}

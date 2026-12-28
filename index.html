@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice FM Bee — 讓每一句話，都有自己的頻道</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100f0d;color:#fff9ef;font:16px/1.7 system-ui,sans-serif}
+header,footer,nav,aside{display:flex;align-items:center;justify-content:space-between;gap:24px}
+header,footer,article,aside,main{padding-inline:7vw}
+header{height:80px;border-bottom:1px solid #ffffff24}
+strong{font:900 21px Arial;letter-spacing:-1px}strong i,b,small{color:#ffbd31}a{color:inherit;text-decoration:none}
+nav,footer{font-size:14px;color:#dfd9cd}a:hover{color:#ffc43c}
+main{background:linear-gradient(90deg,#090705bb,transparent 70%),url(bee.png) center 44% /cover;min-height:clamp(590px,48vw,830px);display:flex;align-items:center}
+small{font:600 13px monospace;letter-spacing:2px}
+h1{font-size:clamp(52px,5.3vw,94px);line-height:1.16;letter-spacing:-.05em;margin:24px 0}
+p{color:#c9c4bc;max-width:27em;margin:16px 0 32px}
+.cta{background:#ffc139;color:black!important;padding:13px 24px;display:inline-block;border-radius:7px;font-weight:bold}
+.cta:hover{background:#ffe094}aside{border-block:1px solid #ffffff26;padding-block:20px;color:#bdb5a2;font:14px monospace}
+aside div{background:repeating-linear-gradient(90deg,#766f6055 0 1px,transparent 1px 10px);height:22px;flex:1;position:relative}
+aside div:after{content:"";position:absolute;background:#ffc139;left:42%;width:3px;inset-block:-6px}
+article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:64px}h2{margin:12px 0;font-size:24px}footer{border-top:1px solid #ffffff21;padding-block:30px}
+@media(max-width:760px){nav a:first-child{display:none}main{background:linear-gradient(0deg,#090705 48%,transparent 76%),url(bee.png) 86% 0/auto 350px no-repeat;align-items:end;padding-block:290px 42px;min-height:0}h1{font-size:10.5vw}article{grid-template-columns:1fr;padding-block:32px}header{height:68px}strong{font-size:18px}nav{gap:8px}footer{flex-wrap:wrap}}
+</style>
+<header><strong><i>///</i> VOICE FM BEE</strong><nav><a href="#features">功能介紹</a><a href="studio.html">進入工作室 ↗</a></nav></header>
+<main><div><small>●　ON AIR　 /　VOICE FM BEE</small>
+<h1>用聲音碎片，<br><b>拼出你的話。</b></h1>
+<p>把自己的錄音變成一座私人電台。輸入一句話，從不同片段找出合適的詞，讓 FM 主播、電視播報和對講機接力說完。</p>
+<a class="cta" href="studio.html">開始創作　→</a></div></main>
+<aside><b>FM 88</b><div></div>98.5<div></div>108 MHz</aside>
+<article id="features">
+<a href="studio.html#rewrite"><small>01 / REWRITE</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考你的素材提出改寫，先檢查用詞和缺口，再決定要不要採用。</p><b>試試語意改寫 ↗</b></a>
+<a href="studio.html#tracks"><small>02 / MIX</small><h2>四條音軌，一段對白。</h2><p>讓兩個聲音輪流接話，在空隙加上轉場，最後鋪一層環境音。每一軌都能獨立調整。</p><b>開啟混音台 ↗</b></a>
+<a href="studio.html#talk"><small>03 / LIVE</small><h2>讓素材庫開口回答。</h2><p>對著麥克風提問，讓電台從你的片段拼出回覆。隨時打斷，換你說話。</p><b>進入對話 ↗</b></a>
+</article>
+<footer><a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">網頁可剪輯，AI 功能請安裝本機版 ↗</a><a href="https://github.com/jaylooloomi/voice-fm-bee">GitHub ↗</a></footer></html>
