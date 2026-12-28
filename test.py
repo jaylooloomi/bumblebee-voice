@@ -101,7 +101,8 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     page.on('dialog',lambda dialog:dialog.accept())
     for _ in range(3):
         page.click('#remove')
-    assert page.is_disabled('#mix')
+    page.click("#mix")
+    assert page.is_visible("#gaps button")
     page.set_input_files('#loadBackup',backup)
     page.wait_for_function('()=>catalog.size===3')
     page.click('#mix')

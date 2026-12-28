@@ -1,0 +1,70 @@
+"""Check the public browser features with an isolated profile and a fake microphone."""
+import sys
+from playwright.sync_api import sync_playwright
+
+url = sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8000/'
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=[
+        '--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
+    page=browser.new_page(viewport={'width':390,'height':844})
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.set_default_timeout(12000)
+    page.goto(url)
+    page.click('#play')
+    for i in range(3):
+        page.wait_for_function(f"()=>document.querySelectorAll('.stations button')[{i}].classList.contains('on')")
+    page.wait_for_function("()=>document.querySelector('#demo').ended")
+    for i,kind in enumerate(['tv','walkie','fm']):
+        page.locator('.stations button').nth(i).click()
+        page.wait_for_function(f"()=>demo.currentSrc.endsWith('{kind}.wav')&&!demo.paused&&demo.currentTime>.05")
+    page.click('#play')
+    assert page.evaluate('demo.paused && innerWidth>=document.documentElement.scrollWidth')
+    page.click('.try')
+    page.click('#demoLoad')
+    page.wait_for_selector('#result:not([hidden])')
+    assert page.locator('#tokens button').count()==3
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.click('#demoLoad')
+    page.wait_for_selector('#result:not([hidden])')
+    assert page.locator('#assets option').count()==1
+    phrase='I wish to stay with the boy today'
+    page.fill('#phrase',phrase)
+    page.click('#mix')
+    assert page.locator('#gaps button').count()==1
+    assert 'today' in page.inner_text('#gaps')
+    page.click('#gaps button')
+    page.click('#cancelGap')
+    assert page.input_value('#phrase')==phrase
+    page.click('#gaps button')
+    page.wait_for_selector('#finishGap:enabled')
+    page.wait_for_timeout(850)
+    page.click('#finishGap')
+    page.wait_for_selector('#result:not([hidden])')
+    assert page.input_value('#phrase')==phrase
+    assert page.input_value('#route')=='tv,walkie,fm'
+    assert page.locator('#assets option').count()==2
+    page.click('#quickTrack')
+    assert page.locator('.rail button').count()==1
+    page.click('#bounce')
+    page.wait_for_function("()=>el('bus').currentTime>.1")
+    assert page.evaluate("parseFloat(el('lanes').style.getPropertyValue('--head'))>0")
+    assert '成品' in page.inner_text('#clock') and '檢視範圍' in page.inner_text('#trackStatus')
+    page.click('#talk summary')
+    page.fill('#rules','hello=I wish to stay')
+    page.fill('#question','hello')
+    page.click('#ask')
+    page.wait_for_function('()=>responseAudio&&!responseAudio.paused')
+    page.click('#interrupt')
+    assert 'I wish to stay' in page.inner_text('#log')
+    page.reload()
+    page.click('#log button')
+    page.wait_for_function('()=>responseAudio&&!responseAudio.paused')
+    page.on('dialog',lambda d:d.accept())
+    page.click('#wipe')
+    page.reload()
+    page.wait_for_function('()=>!!historyDB')
+    assert page.inner_text('#log')==''
+    assert not errors,errors
+    print('PASS',url)
+    browser.close()

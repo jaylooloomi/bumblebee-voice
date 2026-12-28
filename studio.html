@@ -21,6 +21,8 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <header><a href="./">▰ ▰ ▰　VOICE FM BEE</a><nav><a href="#rewrite">改寫</a>　<a href="#tracks">混音</a>　<a href="#talk">對話</a></nav></header>
 <h1>聲音工作室</h1>
 <p id="offlineNote" hidden>網頁版支援錄音、標記、剪輯和常用問答。AI 辨識、改寫與語音提問需要<a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">啟動本機版</a>。</p>
+<section id="sample"><button id="demoLoad" disabled>載入示範並拼句</button> 英文原聲 · 3 個片段 · 免麥克風
+<output id="demoInfo" role="status">試用會切換目前台詞與頻道，保留你的素材庫。</output></section>
 <section><small>01　音樂庫</small>
 <div><select id="source" aria-label="工作模式"><option value="lyrics">歌詞拼句</option><option value="direct">單檔剪輯與 AI 辨識</option></select></div>
 <p id="instructions">一起選取有權使用的音檔與同名同步歌詞，例如 Bee.mp3 和 Bee.lrc。檔案只在本機處理。追加匯入，音訊與標記自動存於此瀏覽器。</p>
@@ -33,14 +35,14 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <output id="status" role="status"></output>
 <div id="editor" hidden>
 <div id="scroll"><canvas id="wave" height="170"></canvas></div>
-<label>縮放 <input id="zoom" type="range" min="1" max="16" value="1"></label>
+<label>波形放大 <select id="amplitude"><option value="1">1×</option><option selected value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label> <label>縮放 <input id="zoom" type="range" min="1" max="16" value="1"></label>
 <label>起點 <input type="number" id="begin" min="0" step=".001"></label>
 <label>終點 <input type="number" id="end" min="0" step=".001"></label> 秒
 <div><button id="listen">▶ 選區試聽</button><label><input id="loop" type="checkbox">循環</label>
-<button id="cut">匯出選區 WAV</button><button id="undo">復原</button><button id="all">全選</button></div>
+<button id="quickTrack">＋ 選區加入音軌</button><button id="cut">匯出選區 WAV</button><button id="undo">復原</button><button id="all">全選</button></div>
 <p>拖曳波形選取範圍，或輸入秒數。單檔模式只匯出選區。辨識會分析整段錄音。</p>
 <select id="lang" aria-label="語音語言"></select>
-<button id="asr">AI 逐詞辨識</button>
+<span class="localOnly">需本機版 · </span><button id="asr">AI 逐詞辨識</button>
 <div id="tokens"></div>
 <input id="label" placeholder="輸入或修正選區文字" aria-label="選區文字"><button id="keep">加入拼句庫</button>
 <button id="compose">用片段拼句</button>
@@ -58,17 +60,19 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <button id="mix" disabled>搜尋並合成</button>
 
 <div id="choices"></div>
-<output id="plan"></output>
+<output id="plan"></output><div id="gaps"></div>
+<dialog id="punch"><h3 id="promptWord"></h3><p id="punchState" role="status"></p>
+<button id="finishGap" disabled>停止並加入拼句</button><button id="cancelGap">取消</button></dialog>
 <div id="result" hidden><audio id="player" controls></audio><a id="save" download="voice-fm-bee.wav">下載 WAV ↓</a></div></section>
 <p>一般 LRC 以整行剪輯。想拆到單字，請使用帶有逐字時間的增強型 LRC。</p>
 <section id="rewrite"><small>04　AI 語意改寫</small>
 <p>沿用上方台詞或在這裡輸入。首次使用會下載約 1.1 GB 的本機模型。請核對數字、否定詞和語意再採用。</p>
 <input id="draft" maxlength="250" placeholder="換個說法…" aria-label="原句">
-<button id="suggest">產生改寫</button><output id="suggestion"></output><button id="accept" hidden>採用並搜尋</button></section>
+<span class="localOnly">需本機版 · </span><button id="suggest">產生改寫</button><output id="suggestion"></output><button id="accept" hidden>採用並搜尋</button></section>
 <section id="tracks"><small>05　四軌混音台</small>
 <p>選取波形或完成拼句，再加入音軌。拖動色塊調整時間，點選後可修剪。時間單位為秒。</p>
 <select id="lane" aria-label="目標音軌"></select><button id="insert">＋ 波形選區</button><button id="insertMix">＋ 拼句結果</button>
-<div id="lanes"></div><div id="trim" hidden>
+<output id="clock"></output><div id="lanes"></div><div id="trim" hidden>
 <label>位置 <input id="offset" type="number" step=".01" min="0"></label>
 <label>起點 <input id="inPoint" type="number" step=".01" min="0"></label>
 <label>終點 <input id="outPoint" type="number" step=".01" min="0"></label>
@@ -78,8 +82,9 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <section id="talk"><small>06　大黃蜂對話</small>
 <p>先把可用回覆加入素材庫。輸入問題或按一次錄音，再按一次送出。回覆只用你的片段發聲。可設定常用問答，命中時直接播放。</p>
 <input id="question" maxlength="250" placeholder="問我一句話…" aria-label="提問"><button id="ask">送出</button>
-<button id="speak">● 開始說話</button><button id="interrupt">■ 打斷</button>
-<output id="dialogue" role="status"></output>
+<span class="localOnly">語音提問需本機版 · </span><button id="speak">● 開始說話</button><button id="interrupt">■ 打斷</button>
+<output id="dialogue" role="status"></output><div id="replyGaps"></div>
+<button id="wipe">清除對話歷史</button><small id="logNote">最近 20 則 · 保存在此瀏覽器</small><div id="log"></div>
 <details><summary>常用問答設定</summary><label>每行一組，使用半形等號分隔
 <textarea id="rules" rows="4" placeholder="你好=歡迎回來"></textarea></label></details></section>
 <script src="modes.js"></script>
@@ -89,4 +94,5 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <script src="library.js"></script>
 <script src="tracks.js"></script>
 <script src="live.js"></script>
+<script src="extras.js"></script>
 </html>
