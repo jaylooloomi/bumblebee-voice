@@ -108,3 +108,25 @@ details{margin:24px 0;color:#e5dcca}summary{cursor:pointer;color:#ffd176;padding
 #roles svg:first-child{display:block;width:18px;height:18px}
 @media(max-width:380px){#roles svg:first-child{display:none}}
 #takes article:first-child{grid-column:1/-1;border-color:#e9b137;background:linear-gradient(110deg,#38290f,#191713)}
+#remix{display:none}
+.busy #remix{display:flex;align-items:center;gap:18px;padding:14px 20px;margin-bottom:7px;border:1px solid #ae7629;border-radius:14px;background:linear-gradient(110deg,#321e09e6,#100d09ee 58%),repeating-linear-gradient(90deg,#ffb92840 0 1px,transparent 1px 12px);box-shadow:inset 0 0 24px #ff9b0c10,0 6px 40px #08040070;animation:powerOn .28s ease-out}
+#remix .orb{flex:0 0 66px;aspect-ratio:1;display:grid;place-items:center;position:relative;border-radius:50%;box-shadow:0 0 15px #fd9d1433,inset 0 0 18px #f5891333}
+.orb:before,.orb:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #ffb82c;border-color:#ffb82c transparent #ffb82c #ffb82c;animation:orbitScan 1.6s linear infinite}
+.orb:after{inset:6px;border-style:dashed;animation-duration:5s;animation-direction:reverse}
+.orb i{width:25px;height:38px;clip-path:polygon(50% 0,100% 55%,50% 100%,0 55%);background:conic-gradient(from 45deg,#ffac12,#ffdb62,#eb8100,#fff4c5,#ffac12);animation:facet 1.4s ease-in-out infinite}
+.scan{flex:1;min-width:0;color:#ffc043}
+.scan>div:first-child{display:flex;align-items:center;justify-content:space-between;font:700 11px monospace;letter-spacing:2px}
+#phase{letter-spacing:0;color:#ffeecc}
+#spectrum{height:37px;display:flex;align-items:center;gap:2px;position:relative;overflow:hidden;margin:5px 0}
+#spectrum i{flex:1;min-width:1px;background:linear-gradient(#ff9f0e,#fff1a1,#ff9f0e);animation:signalBar var(--beat) infinite alternate ease-in-out}
+#spectrum:after{content:"";position:absolute;inset:0 auto 0 0;width:18%;background:linear-gradient(90deg,transparent,#ffca5444);border-right:2px solid #fff3b7;animation:bandScan 2s infinite ease-in-out alternate}
+#castQueue{display:flex;position:relative;gap:12px;white-space:nowrap;overflow:hidden;color:#beaa90;font-size:12px}
+#castQueue .on{color:#ffcd56;text-shadow:0 0 8px #ffb32077}
+.busy output{font-size:12px;color:#ffe3ac}
+@keyframes signalBar{from{transform:scaleY(.1)}to{transform:scaleY(1)}}
+@keyframes orbitScan{to{transform:rotate(360deg)}}
+@keyframes bandScan{from{left:-18%}to{left:82%}}
+@keyframes facet{50%{transform:translateY(-3px) rotateY(180deg);filter:brightness(1.3)}}
+@keyframes powerOn{from{opacity:0;transform:translateY(-5px)}}
+@media(max-width:480px){.busy #remix{padding:10px;gap:10px}#remix .orb{flex-basis:44px}.orb i{width:15px;height:23px}.scan>div:first-child{letter-spacing:1px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){#remix,#remix *,#remix :before,#remix :after{animation:none!important}}

@@ -152,6 +152,7 @@
         path.push(await synth(tw?taiwan:engine,part,style==='steel'&&i%2===0))
       }
       signal.throwIfAborted()
+      if(style!=='solo')alignRelay(path)
       const wav=render(path,style!=='solo')
       if(result)URL.revokeObjectURL(player.src)
       result={text,audio:new File([wav],first+'-'+style+'.wav',{type:'audio/wav'})}

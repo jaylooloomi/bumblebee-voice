@@ -96,3 +96,10 @@ select{max-width:100%;margin:5px 0}
  .fade{margin:8px}
 }
 @media(prefers-reduced-motion:reduce){.rolling .disc svg{animation:none}}
+.transport{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:12px monospace}
+#tracks .toggle,#tracks #pauseDecks{background:#272522;color:#ffc945;border:1px solid #987527}
+#tracks .disc{user-select:none;-webkit-user-select:none;cursor:grab}
+#tracks .disc:active{cursor:grabbing;box-shadow:0 0 20px #ffbf24}
+.disc svg{pointer-events:none}
+#master{padding:8px 0}
+@media(max-width:550px){.transport{gap:0;font-size:10px}#tracks .toggle{padding:5px}}

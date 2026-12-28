@@ -17,7 +17,7 @@ select{font:inherit;background:#252623;color:white;border:1px solid #666;padding
 input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 #hint{margin:10px 0;font-size:15px}#source{margin:12px 0}
 </style>
-<link rel="stylesheet" href="studio.css?v=5">
+<link rel="stylesheet" href="studio.css?v=6">
 <header><a href="./">▰ ▰ ▰　VOICE FM BEE</a><nav><a href="#rewrite">改寫</a>　<a href="#tracks">混音</a>　<a href="#talk">對話</a></nav></header>
 <h1>聲音工作室</h1>
 <p id="offlineNote" hidden>網頁版支援錄音、標記、剪輯和常用問答。AI 辨識、改寫與語音提問需要<a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">啟動本機版</a>。</p>
@@ -84,15 +84,15 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <div id="console"><div class="deck"></div><div id="panel"><div id="knobs"></div>
 <label class="fade">A <input aria-label="交叉淡化" id="cross" type="range" min="-100" max="100" value="0"> B</label>
 <button id="flat">重設 EQ 與淡化</button></div><div class="deck"></div></div>
-<p>轉盤可拖曳定位，調整後按混音試聽。拖動波形調整時間，點選後可修剪。時間單位為秒。</p>
+<p>拖動唱盤正反搓碟，放手恢復原播放狀態。EQ 與淡化即時生效。拖動波形調整時間，點選後可修剪。時間單位為秒。</p>
 <select id="lane" aria-label="目標音軌"></select><button id="insert">＋ 波形選區</button><button id="insertMix">＋ 拼句結果</button>
 <output id="clock"></output><div id="lanes"></div><div id="trim" hidden>
 <label>位置 <input id="offset" type="number" step=".01" min="0"></label>
 <label>起點 <input id="inPoint" type="number" step=".01" min="0"></label>
 <label>終點 <input id="outPoint" type="number" step=".01" min="0"></label>
 <button id="applyTrim">更新</button><button id="drop">移除</button></div>
-<button id="back">復原編輯</button><button id="bounce">混音試聽</button>
-<output id="trackStatus"></output><div id="master" hidden><audio id="bus" controls></audio><a id="exportMix" download="bee-mix.wav">下載混音 WAV</a></div></section>
+<button id="back">復原編輯</button><button id="bounce">▶ 四軌從頭播放</button><button id="pauseDecks">Ⅱ 全部暫停</button>
+<output id="trackStatus"></output><div id="master" hidden><a id="exportMix" download="bee-mix.wav">下載時間軸 WAV</a>　<small>套用目前設定，不含現場搓碟動作</small></div></section>
 <section id="talk"><small>06　大黃蜂對話</small>
 <p>先把可用回覆加入素材庫。輸入問題或按一次錄音，再按一次送出。回覆只用你的片段發聲。可設定常用問答，命中時直接播放。</p>
 <input id="question" maxlength="250" placeholder="問我一句話…" aria-label="提問"><button id="ask">送出</button>
@@ -101,15 +101,16 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <button id="wipe">清除對話歷史</button><small id="logNote">最近 20 則 · 保存在此瀏覽器</small><div id="log"></div>
 <details><summary>常用問答設定</summary><label>每行一組，使用半形等號分隔
 <textarea id="rules" rows="4" placeholder="你好=歡迎回來"></textarea></label></details></section>
-<script src="stations.js?v=5"></script>
+<script src="stations.js?v=6"></script>
 <script src="modes.js"></script>
-<script src="bee.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="bee.js?v=6"></script>
+<script src="app.js?v=6"></script>
 <script src="studio.js"></script>
 <script src="library.js"></script>
-<script src="tracks.js?v=5"></script>
-<script src="live.js"></script>
-<script src="extras.js"></script>
+<script src="platter.js?v=6"></script>
+<script src="tracks.js?v=6"></script>
+<script src="live.js?v=6"></script>
+<script src="extras.js?v=6"></script>
 <script src="taiwan.js"></script>
-<script src="speech.js?v=5"></script>
+<script src="speech.js?v=6"></script>
 </html>

@@ -65,7 +65,7 @@
   }
   const boxes=[...$('list').querySelectorAll('input')]
   $('roles').onclick=()=>{
-    boxes.forEach(b=>b.checked=selected.includes(b.value))
+    boxes.forEach(b=>b.checked=(selected.length?selected:picks[lang.value]).includes(b.value))
     count()
     dialog.showModal()
     $('list').scrollTop=0
@@ -116,7 +116,19 @@
       return {id,line}
     })
   }
+  for(let i=0;i<64;i++){
+    const bar=document.createElement('i')
+    bar.style.cssText='--beat:'+(.36+.31*Math.sin(i*1.28)**2)+'s;animation-delay:'+(-.13*i)+'s;height:'+(25+72*Math.cos(i*.28)**2)+'%'
+    $('spectrum').append(bar)
+  }
+  function receiving(p){
+    if(!job||job.signal.aborted||p.status!=='progress'||!(p.total>1e6))return
+    const percent=Math.min(100,Math.floor(100*p.loaded/p.total))
+    if(Number.isFinite(percent))$('phase').textContent=percent===100?'初始化中':'下載 '+percent+'%'
+  }
   function state(busy){
+    $('phase').textContent='掃描頻道'
+    $('castQueue').replaceChildren()
     document.body.classList.toggle('busy',busy)
     go.setAttribute('aria-label',busy?'取消合成':'隨機配音並播放')
     for(const el of [line,lang,$('roles')])el.disabled=busy
@@ -138,30 +150,40 @@
     $('result').hidden=true
     try{
       const parts=assign(text,tw)
+      parts.forEach(({id})=>{
+        const chip=document.createElement('span')
+        chip.textContent=names.get(id)
+        $('castQueue').append(chip)
+      })
       if(tw&&!taiwan){
         status.textContent='首次載入台灣華語模型，約 75 MB…'
-        taiwan=await loadTaiwan(signal)
+        taiwan=await loadTaiwan(signal,receiving)
       }else if(!tw&&!engine){
         status.textContent='首次載入英文模型，約 110 MB…'
         const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
         signal.throwIfAborted()
-        engine=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'})
+        engine=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:receiving})
       }
       const path=[]
       for(const part of parts){
         signal.throwIfAborted()
+        $('phase').textContent='REC  '+(path.length+1)+' / '+parts.length
+        const chips=$('castQueue')
+        Array.from(chips.children).forEach((chip,i)=>chip.classList.toggle('on',i===path.length))
+        chips.scrollLeft=chips.children[path.length].offsetLeft
         status.textContent='配音中 '+(path.length+1)+' / '+parts.length+'　'+names.get(part.id)
         path.push(await synth(tw?taiwan:engine,part,false))
       }
       signal.throwIfAborted()
       if(audio.src)URL.revokeObjectURL(audio.src)
       stopSample()
+      alignRelay(path)
       audio.src=$('save').href=URL.createObjectURL(new Blob([render(path,true)],{type:'audio/wav'}))
       $('result').hidden=false
       current=parts
       boundaries=[]
       let at=0
-      for(const p of path){boundaries.push(at);at+=p.end+tuneGap(boundaries.length-1)}
+      for(const p of path){boundaries.push(at);at+=p.end-p.start+tuneGap(boundaries.length-1)}
       status.textContent=parts.map(p=>names.get(p.id)).join(' → ')
       try{await audio.play()}catch{status.textContent+='　請按下方播放鍵'}
     }catch(err){

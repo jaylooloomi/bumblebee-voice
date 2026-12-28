@@ -75,7 +75,7 @@ function alternatives(sentence, clips, cadence=0){
 }
 function search(...args){return alternatives(...args)[0]}
 // Each sweep overlaps both voices by 105 ms. Keep the centre clear of syllables.
-function tuneGap(i){return [.205,.285,.165,.245][i%4]}
+function tuneGap(i){return [.205,.285][i%2]}
 const tuneWing=.105
 function tuneSound(i,rate){
   const n=Math.round((tuneGap(i)+2*tuneWing)*rate)
@@ -165,4 +165,21 @@ function render(path,radio,mode="clean",mix=1,rate=44100,normalize=true){
     edge+=gap
   })
   return v.buffer
+}
+
+// Anchor the original encore sweeps to speech, not to the TTS model's padding.
+function alignRelay(path){
+  if(path.length<2)return
+  for(const c of path){
+    const data=c.file.buffer.getChannelData(0)
+    let peak=0
+    for(const x of data)peak=Math.max(peak,Math.abs(x))
+    const threshold=Math.max(.001,peak*.009)
+    const first=data.findIndex(x=>Math.abs(x)>threshold)
+    if(first<0)continue
+    let last=data.length-1
+    while(last>first&&Math.abs(data[last])<=threshold)last--
+    c.start=Math.max(0,first-882)/44100
+    c.end=Math.min(data.length,last+1103)/44100
+  }
 }
