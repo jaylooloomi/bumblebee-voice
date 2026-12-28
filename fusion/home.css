@@ -151,3 +151,11 @@ details{margin:24px 0;color:#e5dcca}summary{cursor:pointer;color:#ffd176;padding
 #examples .portrait{width:24px;height:24px;margin-right:4px}
 #examples article div button{display:inline-flex;align-items:center;padding:4px 6px}
 @media(max-width:600px){#list label{font-size:12px;padding:4px;gap:4px}#list .portrait{width:29px;height:29px}#ranking{grid-template-columns:repeat(2,minmax(0,1fr))}#ranking button{font-size:12px;gap:5px;flex-direction:column;text-align:center}#ranking svg{position:absolute;left:8px;top:8px}#ranking .portrait{width:70px;height:70px}}
+header nav a{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+header nav svg{width:18px;height:18px;color:#ffc33d;stroke-width:1.8}
+header nav .cta{padding:8px 14px;border:1px solid #ffbf394d;background:#ffc2360d;color:#ffd375;border-radius:10px}
+header nav .cta svg{width:29px;height:22px}
+header nav .cta:hover{background:#ffc33d;color:#17110b}
+header nav .cta:hover svg{color:inherit}
+@media(max-width:520px){header nav a{gap:4px}header nav .cta{padding:6px 8px}header nav .cta svg{width:23px}header nav svg{width:15px}}
+@media(max-width:360px){header nav{gap:7px}header nav a:first-child svg{display:none}header nav .cta{padding:5px}header strong{font-size:11px}}
