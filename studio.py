@@ -15,6 +15,7 @@ assets.update('tw-'+name for name in list(assets) if name.endswith('.wav') and P
 
 assets.update({'classic.html','fusion/index.html','fusion/home.css','fusion/home.js','fusion/taiwan.js',
                'fusion/snap.wav','fusion/sweep.wav','fusion/drift.wav','fusion/tuning.wav','fusion/ranking.csv'})
+assets.update('fusion/icons/'+f.name for f in (Path(__file__).parent/'fusion/icons').glob('*.png'))
 class Studio(SimpleHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()

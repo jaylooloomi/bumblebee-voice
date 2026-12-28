@@ -142,3 +142,12 @@ details{margin:24px 0;color:#e5dcca}summary{cursor:pointer;color:#ffd176;padding
  .lead{margin-bottom:10px}
  .feedback{padding-top:10px;min-height:48px}
 }
+.portrait{display:block;flex:none;width:36px;height:36px;border-radius:17%;object-fit:cover;pointer-events:none}
+#ranking button{padding:6px;gap:7px;font-size:13px;position:relative;border:1px solid #ffffff12}
+#ranking .portrait{width:52px;height:52px}
+#ranking button:hover,#ranking button.lit{border-color:#ffbe36;background:#382a14;color:#ffdb86}
+#ranking button.lit .portrait{box-shadow:0 0 12px #ffbc4277}
+#list label{padding:6px;gap:6px;min-width:0;font-size:13px}
+#examples .portrait{width:24px;height:24px;margin-right:4px}
+#examples article div button{display:inline-flex;align-items:center;padding:4px 6px}
+@media(max-width:600px){#list label{font-size:12px;padding:4px;gap:4px}#list .portrait{width:29px;height:29px}#ranking{grid-template-columns:repeat(2,minmax(0,1fr))}#ranking button{font-size:12px;gap:5px;flex-direction:column;text-align:center}#ranking svg{position:absolute;left:8px;top:8px}#ranking .portrait{width:70px;height:70px}}

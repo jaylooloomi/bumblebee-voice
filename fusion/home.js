@@ -53,6 +53,13 @@
   const line=$('line'),lang=$('lang'),go=$('go'),audio=document.querySelector('audio')
   const status=document.querySelector('output'),dialog=document.querySelector('dialog')
   const names=new Map(stationsData.map(([id,name])=>[id,name]))
+  function portrait(id){
+    const img=new Image()
+    img.className='portrait'
+    img.alt=''
+    img.src='icons/'+id+'.png'
+    return img
+  }
   let selected=[],previous,engine,taiwan,job
   for(const [id,name] of names){
     const label=document.createElement('label'),box=document.createElement('input')
@@ -60,7 +67,7 @@
     box.value=id
     const mark=document.createElement('span')
     mark.innerHTML='<svg viewBox="0 0 24 24"><path d="m5 12 5 5L19 7"/></svg>'
-    label.append(box,mark,name)
+    label.append(box,mark,portrait(id),name)
     $('list').append(label)
   }
   const boxes=[...$('list').querySelectorAll('input')]
@@ -250,6 +257,7 @@
     ranks[lang.value].forEach((id,index)=>{
       const button=document.createElement('button')
       button.innerHTML=icon+String(index+1).padStart(2,'0')+'　'+names.get(id)+(picks[lang.value].includes(id)?' ★':'')
+      button.prepend(portrait(id))
       button.onclick=()=>sample(button,(tw?'tw-':'')+id+'.wav',[button],[0])
       $('ranking').append(button)
     })
@@ -260,7 +268,7 @@
       card.innerHTML='<button class="sample">'+icon+p.name+'</button><p>'+quote+'</p><div></div>'
       const buttons=p.cast.map(([id,name])=>{
         const b=document.createElement('button')
-        b.textContent=name
+        b.append(portrait(id),name)
         b.onclick=()=>sample(b,(tw?'tw-':'')+id+'.wav',[b],[0])
         card.querySelector('div').append(b)
         return b
