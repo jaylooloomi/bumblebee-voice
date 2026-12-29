@@ -4,6 +4,12 @@
 
 **[首頁試聽 30 種人聲](https://jaylooloomi.github.io/voice-fm-bee/)** · [開啟工作室](https://jaylooloomi.github.io/voice-fm-bee/studio.html) · [下載示範 WAV](https://jaylooloomi.github.io/voice-fm-bee/demo.wav) · [本機安裝](#開始使用)
 
+## 自訂台詞的喊聲
+
+在首頁改寫台詞，或到工作室選「配音」。可以用「小心後面！」「台灣加油！」「全員撤退！」或 “Watch out!”, “We did it!”, “Move out!” 試聽。以標點分隔情緒不同的短句。工作室選單人朗讀可用同一個角色比較語氣。
+
+瀏覽器會依中英文短句規則辨識警告、歡呼及命令，調整語速、音高曲線、諧波和重音，並沿用台灣華語模型與注音詞典。辨識到的喊聲可用驚嘆號加強。未命中的句子、一般問句和日常對話保留原本的朗讀處理。規則無法涵蓋所有用語或反諷。指定球場主播以獨立的「出發！」收尾時，電影、復古、瘋狂和單人模式優先使用特製喊聲。
+
 ## 四種演出模式
 
 [首頁](https://jaylooloomi.github.io/voice-fm-bee/fusion/?v=20) 預設電影切台。保留預設台詞可立即試聽預錄版，修改台詞或按重抽會在瀏覽器合成。工作室配音也支援四種演出。
