@@ -186,7 +186,8 @@
         chip.textContent=names.get(id)
         $('castQueue').append(chip)
       })
-      if(tw&&!taiwan){
+      const finale=await stadiumFinale(parts,tw,playMode,signal)
+      if(tw&&!taiwan&&(!finale||parts.length>1)){
         showStatus(()=>tr('loadTw'))
         taiwan=await loadTaiwan(signal,receiving)
       }else if(!tw&&!engine){
@@ -205,7 +206,7 @@
         chips.scrollLeft=chips.children[path.length].offsetLeft
         const index=path.length+1,total=parts.length,id=part.id
         showStatus(()=>tr('speaking')+index+' / '+total+'　'+names.get(id))
-        path.push(await synth(tw?taiwan:engine,part,false))
+        path.push(finale&&part===parts.at(-1)?finale:await synth(tw?taiwan:engine,part,false))
       }
       signal.throwIfAborted()
       if(audio.src)URL.revokeObjectURL(audio.src)

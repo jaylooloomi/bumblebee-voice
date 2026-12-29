@@ -192,3 +192,21 @@ const directPerformance = (() => {
     return {parts,mood}
   }
 })()
+
+// Resolve relative to this shared script on both Pages and the local studio.
+const stadiumTakeURL=typeof document!=='undefined'&&new URL('demo-src/stadium.wav?v=22',document.currentScript.src)
+async function stadiumFinale(parts,tw,mode,signal){
+  const last=parts.at(-1)
+  if(!tw||last?.id!=='stadium'||!/^出\s*發[！!]+$/u.test(last.line.trim())||
+     !['cinematic','chaos','vintage','solo'].includes(mode))return null
+  try{
+    const response=await fetch(stadiumTakeURL,{signal})
+    if(!response.ok)return null
+    const buffer=await new OfflineAudioContext(1,1,44100).decodeAudioData(await response.arrayBuffer())
+    signal.throwIfAborted()
+    return {id:last.id,tw,file:{buffer},start:0,end:buffer.duration,channel:'stadium',wet:1}
+  }catch{
+    signal.throwIfAborted()
+    return null // Use normal synthesis if the take could not be loaded.
+  }
+}

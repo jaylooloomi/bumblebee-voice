@@ -143,7 +143,8 @@
     el('generateVoice').disabled=true
     el('abortVoice').disabled=false
     try{
-      if(tw&&!taiwan){
+      const finale=await stadiumFinale(parts,tw,style,signal)
+      if(tw&&!taiwan&&(!finale||parts.length>1)){
         status.textContent='載入台灣華語模型與注音詞典…'
         taiwan=await loadTaiwan(signal)
       }else if(!tw&&!engine){
@@ -161,7 +162,7 @@
       for(const [i,part] of parts.entries()){
         signal.throwIfAborted()
         status.textContent='合成 '+(i+1)+' / '+parts.length+'　'+names.get(part.id)
-        path.push(await synth(tw?taiwan:engine,part,style==='steel'&&i%2===0))
+        path.push(finale&&part===parts.at(-1)?finale:await synth(tw?taiwan:engine,part,style==='steel'&&i%2===0))
       }
       signal.throwIfAborted()
       if(style!=='solo')alignRelay(path)
