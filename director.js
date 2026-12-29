@@ -160,12 +160,18 @@ const directPerformance = (() => {
   }
   return function direct(text,tw,pool,previous,mode='cinematic'){
     const mood=classify(text)
-    const lines=split(text,tw,pool.length>1,mode)
+    // Classify before automatic cuts so a partial phrase cannot reverse a negation.
+    const clauses=text.trim().split(/(?<=[。！？、，；!?;])\s*|(?<=[.,])\s+|\n+/u)
+      .map(s=>s.trim()).filter(s=>/[\p{L}\p{N}]/u.test(s))
+    const single=clauses.length===1?shoutIntent(text,tw):null
+    const lines=single?.strength&&(tw?text.length<=12:text.split(/\s+/).length<=6)
+      ?[text.trim()]:split(text,tw,pool.length>1,mode)
     if(!lines.length||lines.length>12||!pool.length)throw new RangeError('length')
     let bag=[]
     const parts=lines.map((line,i)=>{
       if(!bag.length)bag=[...new Set(pool)]
       const last=i===lines.length-1
+      const intent=single||shoutIntent(line,tw)
       const preferred=roles[mood][last?2:i===0?0:1].split(' ')
       const style=mode==='core'&&!last?'':styles[mode]||''
       let best=-Infinity,id
@@ -173,6 +179,8 @@ const directPerformance = (() => {
         if(bag.length>1&&candidate===previous)continue
         let score=contrast(previous,candidate,tw)
         if(preferred.includes(candidate))score+=8
+        if(intent.kind==='cheer'&&['stadium','hero','rock'].includes(candidate))score+=9*intent.strength
+        if(intent.kind==='command'&&['chief','walkie','pilot'].includes(candidate))score+=3*intent.strength
         if((mood==='tender'||mood==='heroic')&&['toon','panic','ad','lab','shop','stadium'].includes(candidate))score-=6
         if(style.split(' ').includes(candidate))score+=mode==='core'?8:3
         if(!last&&roles[mood][2].split(' ').includes(candidate))score-=2
@@ -187,7 +195,7 @@ const directPerformance = (() => {
       if(mode==='vintage')speed-=.04
       if(last&&(mode==='core'||mood==='heroic'||mood==='military'))speed-=.08
       if(/[！!]$/.test(line))speed+=.025
-      return {line,id,speed:Math.min(1.15,Math.max(.84,speed))}
+      return {line,id,intent,speed:Math.min(1.15,Math.max(.84,speed))}
     })
     return {parts,mood}
   }
