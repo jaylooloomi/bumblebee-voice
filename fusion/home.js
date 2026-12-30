@@ -40,6 +40,7 @@
     selected=boxes.filter(b=>b.checked).map(b=>b.value)
     if(selected.length===10&&selected.every(id=>picks[lang.value].includes(id)))selected=[]
     updateRoles()
+    updatePanel()
     updateGo()
   }
   function updateRoles(){
@@ -101,9 +102,9 @@
   const inputKey=()=>JSON.stringify([line.value.trim(),lang.value,mode.value,selected])
   function action(){
     if(job)return 'stop'
-    if(!reroll&&!$('result').hidden&&recordedKey===inputKey()&&!audio.ended){
+    if(!reroll&&!$('result').hidden&&recordedKey===inputKey()){
       if(!audio.paused)return 'pause'
-      return 'resume'
+      return audio.ended?'replay':'resume'
     }
     return 'play'
   }
@@ -113,7 +114,7 @@
     go.dataset.action=key
     go.querySelector('use').setAttribute('href',key==='pause'?'#pausePlayback':'#play')
   }
-  line.addEventListener('input',updateGo)
+  line.addEventListener('input',()=>{updateGo();updatePanel()})
   function state(busy){
     showPhase(()=>tr('scan'))
     $('castQueue').replaceChildren()
@@ -153,7 +154,7 @@
     if(job){clearReceiver();job.abort();showStatus(()=>tr('stopping'));return}
     const control=action()
     if(control==='pause'){audio.pause();return}
-    if(control==='resume'){
+    if(control==='resume'||control==='replay'){
       try{await audio.play()}catch{clearReceiver();showStatus(()=>tr('playback'))}
       return
     }
@@ -165,7 +166,11 @@
       showStatus(()=>tw?tr('useTw'):tr('useEn'))
       return
     }
-    recordedKey=inputKey()
+    // Keep the existing take intact until synthesis and mixing both succeed.
+    const restore=!$('result').hidden&&recordedKey===inputKey()
+    const wasPreview=previewing
+    markSolo()
+    panel.hidden=true
     job=new AbortController()
     const {signal}=job
     clearReceiver()
@@ -176,7 +181,14 @@
     try{
       playMode=mode.value
       previewing=!reroll&&!selected.length&&text===line.placeholder
-      if(previewing)return await quickListen(tw,signal)
+      if(previewing){
+        resetPanel()
+        recordedKey=inputKey()
+        fromDemo=true
+        sessionMood=tw?'military':'neutral'
+        sessionSeed=playMode==='chaos'?9:playMode==='vintage'?900:42
+        return await quickListen(tw,signal)
+      }
       const {parts,mood}=directPerformance(text,tw,selected.length?selected:picks[lang.value],previous,playMode)
       previous=parts.at(-1).id
       parts.forEach(({id})=>{
@@ -203,21 +215,21 @@
         chips.scrollLeft=chips.children[path.length].offsetLeft
         const index=path.length+1,total=parts.length,id=part.id
         showStatus(()=>tr('speaking')+index+' / '+total+'　'+names.get(id))
-        path.push(finale&&part===parts.at(-1)?finale:await performLine(tw?taiwan:engine,part,tw))
+        path.push(finale&&part===parts.at(-1)?finale:await interruptible(performLine(tw?taiwan:engine,part,tw),signal))
       }
       signal.throwIfAborted()
-      if(audio.src)URL.revokeObjectURL(audio.src)
       stopSample()
-      alignRelay(path)
-      const mix=cinema(path,{mode:playMode,mood})
-      audio.src=$('save').href=URL.createObjectURL(new Blob([mix.wav],{type:'audio/wav'}))
-      $('result').hidden=false
-      current=parts
-      boundaries=mix.boundaries
-      liveTransitions=mix.transitions
-      showStatus(()=>parts.map(p=>names.get(p.id)).join(' → '))
+      installMix(parts,path,mood,Math.floor(Math.random()*4294967296))
+      recordedKey=inputKey()
+      locked.clear()
+      list.replaceChildren()
+      fromDemo=false
       try{await audio.play()}catch{showStatus(()=>parts.map(p=>names.get(p.id)).join(' → ')+'　'+tr('press'))}
     }catch(err){
+      if(restore&&!previewing){
+        $('result').hidden=false
+        previewing=wasPreview
+      }
       const reason=err instanceof RangeError?err.message:''
       showStatus(()=>{
         if(signal.aborted)return tr('prompt')
@@ -225,13 +237,172 @@
         if(tw&&reason)return document.documentElement.lang==='zh-TW'?reason:tr('useTw')
         return tr('failed')
       })
-    }finally{job=null;state(false)}
+    }finally{job=null;state(false);updatePanel()}
   }
   let current=[],boundaries=[]
   const example=new Audio()
   let target,cast=[],cuts=[],sampleParts=[]
   const icon='<svg viewBox="0 0 24 24"><use href="#play"/></svg>'
   const pause='<svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="4"/></svg>'
+  // One editing session belongs to the exact text, voice pool and mode.
+  const panel=$('segments'),list=$('segmentList')
+  const locked=new Set()
+  let stems=null,sessionMood,sessionSeed,fromDemo=false,solo=-1,stopAt=Infinity
+  const lockIcon=open=>'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0'+(open?'':'v3')+'M12 14v3"/></svg>'
+  let cutTimer
+  function markSolo(index=-1){
+    clearTimeout(cutTimer)
+    solo=index
+    stopAt=index<0?Infinity:(boundaries[index+1]??Infinity)-.035
+    Array.from(list.children).forEach((row,i)=>row.querySelector('.listen').setAttribute('aria-pressed',i===solo))
+  }
+  function stopAtCut(){
+    if(solo>=0&&audio.currentTime>=stopAt){
+      audio.pause()
+      markSolo()
+    }
+  }
+  // Animation frames can stall while a model is compiling or the tab is hidden.
+  function scheduleCut(){
+    clearTimeout(cutTimer)
+    if(audio.paused||solo<0||!Number.isFinite(stopAt))return
+    stopAtCut()
+    if(solo>=0)cutTimer=setTimeout(scheduleCut,Math.max(8,(stopAt-audio.currentTime)*1000/audio.playbackRate))
+  }
+  for(const event of ['playing','seeked','ratechange'])audio.addEventListener(event,scheduleCut)
+  audio.addEventListener('timeupdate',stopAtCut)
+  audio.addEventListener('pause',()=>{if(audio.paused)markSolo()})
+  async function listenTo(i){
+    if(job)return
+    if(solo===i&&!audio.paused){audio.pause();return}
+    stopSample()
+    markSolo(i)
+    audio.currentTime=boundaries[i]
+    try{await audio.play()}catch(err){
+      if(err.name==='AbortError')return
+      markSolo()
+      clearReceiver()
+      showStatus(()=>tr('playback'))
+    }
+  }
+  function labelButton(button,key,part){
+    button.title=tr(key)+' · '+names.get(part.id)
+    button.setAttribute('aria-label',button.title+' · '+part.line)
+  }
+  function updatePanel(){
+    panel.hidden=$('result').hidden||recordedKey!==inputKey()
+    if(panel.hidden){$('again').disabled=false;return}
+    panel.querySelector('summary').textContent=tr('segments')
+    const all=locked.size===current.length
+    $('again').disabled=all
+    $('again').title=all?tr('lockedAll'):''
+    current.forEach((part,i)=>{
+      let row=list.children[i]
+      if(!row){
+        row=document.createElement('div')
+        row.className='segment'
+        row.innerHTML='<button type="button" class="listen"><span><b></b><small></small></span></button><button type="button" class="lock"></button><button type="button" class="replace"><svg viewBox="0 0 24 24"><use href="#shuffle"/></svg></button>'
+        row.querySelector('.listen').onclick=()=>listenTo(i)
+        row.querySelector('.lock').onclick=()=>{
+          if(locked.has(i))locked.delete(i)
+          else locked.add(i)
+          updatePanel()
+        }
+        row.querySelector('.replace').onclick=()=>remix([i])
+        list.append(row)
+      }
+      const [listen,lock,replace]=row.children
+      if(row.dataset.role!==part.id){
+        row.dataset.role=part.id
+        listen.querySelector('img')?.remove()
+        listen.prepend(portrait(part.id))
+      }
+      listen.querySelector('b').textContent=names.get(part.id)
+      listen.querySelector('small').textContent=part.line
+      listen.setAttribute('aria-pressed',solo===i)
+      lock.setAttribute('aria-pressed',locked.has(i))
+      lock.innerHTML=lockIcon(!locked.has(i))
+      replace.disabled=locked.has(i)||selected.length===1
+      labelButton(listen,'listen',part)
+      labelButton(lock,locked.has(i)?'unlock':'lock',part)
+      labelButton(replace,selected.length===1?'noAlternative':'replace',part)
+    })
+  }
+  function resetPanel(){
+    locked.clear()
+    stems=null
+    panel.open=false
+    panel.hidden=true
+    list.replaceChildren()
+    $('again').disabled=false
+    markSolo()
+  }
+  function installMix(parts,path,mood,seed=sessionSeed){
+    const clips=path.map(c=>({...c}))
+    alignRelay(clips)
+    const mix=cinema(clips,{mode:playMode,mood,seed})
+    sessionSeed=seed
+    const url=URL.createObjectURL(new Blob([mix.wav],{type:'audio/wav'}))
+    if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src)
+    audio.src=$('save').href=url
+    stems=path
+    sessionMood=mood
+    current=parts
+    boundaries=mix.boundaries
+    liveTransitions=mix.transitions
+    $('result').hidden=false
+    showStatus(()=>parts.map(p=>names.get(p.id)).join(' → '))
+  }
+  async function remix(indices){
+    if(job||recordedKey!==inputKey()||!indices.length)return
+    const tw=lang.value==='tw'
+    job=new AbortController()
+    const {signal}=job
+    audio.pause()
+    stopSample()
+    clearReceiver()
+    markSolo()
+    state(true)
+    $('result').hidden=panel.hidden=true
+    const parts=current.slice()
+    try{
+      const next=(stems||await demoStems(lang.value,playMode,signal)).slice()
+      for(const i of indices){
+        signal.throwIfAborted()
+        if(locked.has(i))continue
+        const old=parts[i]
+        showStatus(()=>tr('speaking')+(i+1)+' / '+parts.length)
+        if(fromDemo){
+          const clip=await alternateStem(lang.value,i,old.id,null,signal)
+          if(!clip)throw new RangeError('noAlternative')
+          next[i]=clip
+          parts[i]={...old,id:clip.id}
+        }else{
+          const pool=(selected.length?selected:picks[lang.value]).filter(id=>id!==old.id)
+          const other=pool.filter(id=>!parts.some(p=>p.id===id))
+          const choices=other.length?other:pool
+          if(!choices.length)throw new RangeError('noAlternative')
+          const id=choices[Math.floor(Math.random()*choices.length)]
+          const part=parts[i]={...old,id}
+          const finale=i===parts.length-1&&await stadiumFinale([part],tw,playMode,signal)
+          if(!finale&&tw&&!taiwan)taiwan=await loadTaiwan(signal,receiving)
+          signal.throwIfAborted()
+          next[i]=finale||await interruptible(performLine(tw?taiwan:engine,part,tw),signal)
+        }
+      }
+      signal.throwIfAborted()
+      stopSample()
+      installMix(parts,next,sessionMood)
+      try{await audio.play()}catch{showStatus(()=>tr('press'))}
+    }catch(err){
+      showStatus(()=>tr(signal.aborted?'prompt':err.message==='noAlternative'?'noAlternative':'failed'))
+    }finally{
+      job=null
+      $('result').hidden=false
+      state(false)
+      updatePanel()
+    }
+  }
   function stopSample(){
     if(sourcePlayer===example)clearReceiver()
     example.pause()
@@ -310,6 +481,7 @@
     }
   }
   mode.onchange=lang.onchange=()=>{
+    resetPanel()
     audio.pause()
     clearReceiver()
     $('result').hidden=true
@@ -419,6 +591,7 @@
   }
   function syncReceiver(player){
     if(player!==sourcePlayer)return
+    if(player===audio)stopAtCut()
     cancelAnimationFrame(frame)
     const demo=player===example
     const starts=demo?cuts:boundaries
@@ -465,6 +638,7 @@
     boxes.forEach(box=>box.parentNode.lastChild.data=names.get(box.value))
     updateRoles()
     count()
+    updatePanel()
     updateGo()
     $('takes').querySelectorAll('article').forEach(card=>{
       const key=card.dataset.effect
@@ -491,7 +665,13 @@
   examples()
   refreshLanguage()
   document.addEventListener('landinglocale',refreshLanguage)
-  $('again').onclick=()=>{reroll=true;try{line.form.requestSubmit()}finally{reroll=false}}
+  $('again').onclick=()=>{
+    if(locked.size&&recordedKey===inputKey()){
+      return remix(current.map((_,i)=>i).filter(i=>!locked.has(i)))
+    }
+    reroll=true
+    try{line.form.requestSubmit()}finally{reroll=false}
+  }
   $('share').onclick=async()=>{
     const src=audio.src
     try{
