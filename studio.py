@@ -14,7 +14,7 @@ assets.update({'rock.wav', 'auto.wav', 'chief.wav', 'nature.wav', 'hero.wav', 't
 assets.update('tw-'+name for name in list(assets) if name.endswith('.wav') and Path('tw-'+name).is_file())
 
 assets.update('fusion/'+f.name for f in Path(__file__).parent.joinpath('fusion').glob('v2-*.wav'))
-assets.update({'demo-src/stadium.wav','intent.js','projection.js','performance.js','director.js','cinema.js','fusion/demos.js','studio-i18n.js','roles.js','fusion/i18n.js','classic.html','fusion/index.html','fusion/home.css','fusion/home.js','fusion/taiwan.js',
+assets.update({'airwaves.js','demo-src/am.wav','demo-src/orbit.wav','fusion/exports.js','fusion/stems.js','demo-src/stadium.wav','intent.js','projection.js','performance.js','director.js','cinema.js','fusion/demos.js','studio-i18n.js','roles.js','fusion/i18n.js','classic.html','fusion/index.html','fusion/home.css','fusion/home.js','fusion/taiwan.js',
                'fusion/snap.wav','fusion/sweep.wav','fusion/drift.wav','fusion/tuning.wav','fusion/ranking.csv'})
 assets.update('fusion/icons/'+f.name for f in (Path(__file__).parent/'fusion/icons').glob('*.png'))
 class Studio(SimpleHTTPRequestHandler):

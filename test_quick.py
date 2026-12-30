@@ -15,7 +15,7 @@ with sync_playwright() as p:
   t.click('#go')
   t.wait_for_selector('#result:visible')
   t.wait_for_function("()=>document.querySelector('audio').currentTime>0")
-  name='fusion/v2-'+lang+'-cinematic.wav'
+  name='fusion/v2-'+lang+'-cinematic.wav?v=30'
   assert t.get_attribute('#save','href')=='../'+name
   assert t.locator('audio').get_attribute('src')=='../'+name
   assert not any('jsdelivr' in x or 'huggingface' in x for x in requests)

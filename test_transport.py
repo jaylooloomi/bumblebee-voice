@@ -30,7 +30,7 @@ with sync_playwright() as p:
         page.click('#go')
         page.wait_for_selector('output:visible')
         assert player.evaluate('a=>a.paused') and page.is_hidden('#receiver')
-        page.route('**/*.wav',lambda r:r.fulfill(status=503))
+        page.route('**/*.wav*',lambda r:r.fulfill(status=503))
         page.click('#share')
         page.wait_for_function("document.querySelector('output').textContent.includes('WAV')")
         assert not errors,errors

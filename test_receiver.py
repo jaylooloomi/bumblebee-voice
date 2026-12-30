@@ -21,7 +21,7 @@ with sync_playwright() as p:
   t.evaluate("document.querySelector('audio').pause()")
   t.wait_for_selector('#receiver.paused')
   t.locator('main').screenshot(path='/tmp/receiver.png')
-  for sec,id in [(2.65,'stadium'),(.1,'am')]:
+  for sec,id in [(t.evaluate('lang=>radioDemos[lang].cinematic.cuts[2]+.1',lang),'stadium'),(.1,'am')]:
    t.evaluate("s=>document.querySelector('audio').currentTime=s",sec)
    t.wait_for_selector('#rxFace img[src$="'+id+'.png"]')
   t.evaluate("document.querySelector('audio').play()")

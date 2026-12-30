@@ -18,7 +18,7 @@ with sync_playwright() as p:
             t.click('#go')
             t.wait_for_selector('#receiver:visible')
             t.wait_for_selector('#result:visible')
-            assert t.get_attribute('#save','href')=='../fusion/v2-'+lang+'-'+mode+'.wav'
+            assert t.get_attribute('#save','href')=='../fusion/v2-'+lang+'-'+mode+'.wav?v=30'
             assert t.eval_on_selector('#line','e=>e.getBoundingClientRect().top+scrollY')==pos
             t.wait_for_function("()=>document.querySelector('audio').currentTime>.2")
             t.locator('#examples .sample').nth(i).click()

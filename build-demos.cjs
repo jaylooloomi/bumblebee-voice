@@ -1,7 +1,7 @@
 // Run from repository root with Node. No network or speech model needed.
 const fs=require('node:fs'), vm=require('node:vm')
 const run=file=>vm.runInThisContext(fs.readFileSync(file,'utf8'))
-for(const file of ['stations.js','modes.js','bee.js','cinema.js'])run(file)
+for(const file of ['stations.js','modes.js','bee.js','airwaves.js','cinema.js'])run(file)
 function read(name){
   const b=fs.readFileSync(name)
   if(b.readUInt32LE(24)!==44100||b.readUInt16LE(22)!==1||b.readUInt16LE(34)!==16)throw Error(name)
@@ -20,10 +20,10 @@ for(const lang in demos){
       return {id,channel:id,wet:id==='orbit'?.91:1,tw,start:0,end:data.length/44100,file:{buffer:{getChannelData:()=>data}}}
     })
     alignRelay(path)
-    const {wav,boundaries,transitions}=cinema(path,{mode,mood:tw?'military':'neutral',seed:mode==='chaos'?9:mode==='vintage'?900:42,ghost:dry[0]})
+    const {wav,boundaries,transitions}=cinema(path,{mode,mood:tw?'military':'neutral',seed:mode==='chaos'?9:mode==='vintage'?900:42})
     const preview='fusion/v2-'+lang+'-'+mode+'.wav'
     fs.writeFileSync(preview,Buffer.from(wav))
-    demos[lang][mode]={name:mode,preview,cuts:boundaries,transitions,ids:path.map(c=>c.id)}
+    demos[lang][mode]={name:mode,preview:preview+"?v=30",cuts:boundaries,transitions,ids:path.map(c=>c.id)}
     console.log(preview,transitions.map(t=>t.kind))
   }
 }

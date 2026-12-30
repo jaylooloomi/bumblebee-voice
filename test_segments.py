@@ -40,7 +40,7 @@ def exercise(browser, language, width):
     player.evaluate('a => a.defaultPlaybackRate = .5')
     page.click('#go')
     page.wait_for_function("document.querySelector('audio').currentTime > 0")
-    expect(player).to_have_attribute('src', f'../fusion/v2-{language}-cinematic.wav')
+    expect(player).to_have_attribute('src', f'../fusion/v2-{language}-cinematic.wav?v=30')
     page.click('#go')
     expect(player).to_have_js_property('paused', True)
     player.evaluate('a => a.playbackRate = a.defaultPlaybackRate = 1')

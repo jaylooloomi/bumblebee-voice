@@ -46,7 +46,7 @@ with sync_playwright() as p:
         page.wait_for_selector('#result:visible')
         page.wait_for_function("() => document.querySelector('audio').currentTime > 0")
         player = page.locator('audio')
-        src = '../fusion/v2-en-cinematic.wav'
+        src = '../fusion/v2-en-cinematic.wav?v=30'
         assert player.get_attribute('src') == src
         status = page.locator('output').text_content()
         start = player.evaluate('a => a.currentTime')
