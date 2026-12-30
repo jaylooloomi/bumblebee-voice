@@ -277,3 +277,11 @@ h1{white-space:nowrap}
 }
 @media(max-width:380px){.feedback{min-height:58px}}
 .hero main>small{width:164px;white-space:nowrap}@media(max-width:390px){.hero main>small{width:136px}}
+
+/* Keep names below the portrait when the inline layout would split words. */
+@media(max-width:420px){
+ #list label{flex-direction:column;justify-content:center;height:84px;font-size:13px;line-height:16px;text-align:center;word-break:keep-all}
+ #list label>span{position:absolute;top:7px;left:7px;pointer-events:none}
+ :lang(ja) #list label{font-size:12px}
+ #list .portrait{width:34px;height:34px}
+}
