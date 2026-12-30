@@ -45,6 +45,14 @@ const landingText=(()=>{
     '.repo':['GitHub 專案（另開分頁）','GitHub project (new tab)','GitHub（新しいタブ）','GitHub 프로젝트 (새 탭)']
   }
   const messages={
+    undo:['復原','Undo','元に戻す','실행 취소'],
+    redo:['重做','Redo','やり直す','다시 실행'],
+    resetMix:['重設','Reset','リセット','초기화'],
+    edit:['編輯','Edit','編集','편집'],
+    loop:['循環','Loop','ループ','반복'],
+    gain:['音量','Volume','音量','음량'],
+    gap:['停頓','Pause','間隔','간격'],
+    voiceChoice:['指定角色','Choose a voice','声を選ぶ','목소리 선택'],
     segments:['逐段試聽與換角','Preview & swap voices','区間ごとに試聴・変更','구간별 듣기 및 목소리 변경'],
     listen:['試聽這一段','Preview segment','この区間を試聴','이 구간 듣기'],
     lock:['鎖定這段配音','Lock this voice','この声を固定','이 목소리 고정'],
