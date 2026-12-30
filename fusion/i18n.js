@@ -60,6 +60,8 @@ const landingText=(()=>{
     init:['初始化中','Starting','準備中','준비 중'],
     loading:['下載 ','Loading ','読込中 ','로딩 중 '],
     scan:['掃描頻道','Scanning','選局中','탐색 중'],
+    pause:['暫停播放','Pause','一時停止','일시 정지'],
+    resume:['繼續播放','Resume','再生を再開','이어서 재생'],
     stop:['取消合成','Cancel synthesis','合成を中止','합성 취소'],
     play:['隨機配音並播放','Remix and play','声を選んで再生','무작위 음성 재생'],
     '跨時空切台':['跨時空切台','Time Warp','時空ラジオ','시간 여행'],
