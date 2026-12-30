@@ -30,7 +30,7 @@ function cinema(path,{mode='cinematic',mood='neutral',seed,ghost}={}){
     const pcm=new Int16Array(render([p],false),44)
     const at=size
     boundaries.push(at/rate)
-    size+=raw.length+(gaps[i]?.length||0)
+    size+=raw.length+(i===last?0:frames(p.gap??0))+(gaps[i]?.length||0)
     if(i===last)size+=Math.max(pcm.length-raw.length,frames(core?.16:.045))
     return {at,pcm,raw}
   })
@@ -58,7 +58,7 @@ function cinema(path,{mode='cinematic',mood='neutral',seed,ghost}={}){
       if(bold)x=(x+.36*body(x)+.17*edge(x))*(1.15+.22*clamp(t))
       if(tender)x*=.92
       if(chaos&&i>0&&t<.15)x*=.72+.28*Math.cos(j*tau*25/rate)
-      mix[at+j]+=x*Math.min(1,(n-j)/440)
+      mix[at+j]+=x*(path[i].gain??1)*Math.min(1,(n-j)/440)
     }
   })
 
