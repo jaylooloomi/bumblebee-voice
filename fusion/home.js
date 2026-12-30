@@ -40,6 +40,7 @@
     selected=boxes.filter(b=>b.checked).map(b=>b.value)
     if(selected.length===10&&selected.every(id=>picks[lang.value].includes(id)))selected=[]
     updateRoles()
+    updateGo()
   }
   function updateRoles(){
     $('roles').querySelector('span').textContent=selected.length===1?names.get(selected[0]):selected.length?tr('chosen',selected.length):$('shortlist').textContent
@@ -73,11 +74,51 @@
     const percent=Math.min(100,Math.floor(100*p.loaded/p.total))
     if(Number.isFinite(percent))showPhase(()=>percent===100?tr('init'):tr('loading')+percent+'%')
   }
+  // Kokoro's importer and model loader cannot be aborted. Share the pending
+  // load, detach cancelled consumers, and only report to the active waiter.
+  let englishLoad,waitingForEnglish
+  async function loadEnglish(signal){
+    const mod=await interruptible(import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm'),signal)
+    signal.throwIfAborted()
+    waitingForEnglish=signal
+    try{
+      englishLoad??=mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
+        dtype:'q8',device:'wasm',
+        progress_callback:p=>{if(waitingForEnglish===job?.signal&&job)receiving(p)}
+      }).catch(err=>{englishLoad=null;throw err})
+      return await interruptible(englishLoad,signal)
+    }finally{waitingForEnglish=null}
+  }
+  function interruptible(task,signal){
+    signal.throwIfAborted()
+    return new Promise((resolve,reject)=>{
+      const cancel=()=>reject(signal.reason)
+      signal.addEventListener('abort',cancel,{once:true})
+      task.then(resolve,reject).finally(()=>signal.removeEventListener('abort',cancel))
+    })
+  }
+  let recordedKey
+  const inputKey=()=>JSON.stringify([line.value.trim(),lang.value,mode.value,selected])
+  function action(){
+    if(job)return 'stop'
+    if(!reroll&&!$('result').hidden&&recordedKey===inputKey()&&!audio.ended){
+      if(!audio.paused)return 'pause'
+      return 'resume'
+    }
+    return 'play'
+  }
+  function updateGo(){
+    const key=action()
+    go.setAttribute('aria-label',tr(key))
+    go.dataset.action=key
+    go.querySelector('use').setAttribute('href',key==='pause'?'#pausePlayback':'#play')
+  }
+  line.addEventListener('input',updateGo)
   function state(busy){
     showPhase(()=>tr('scan'))
     $('castQueue').replaceChildren()
     document.body.classList.toggle('busy',busy)
-    go.setAttribute('aria-label',busy?tr('stop'):tr('play'))
+    updateGo()
     for(const el of [line,lang,mode,$('roles')])el.disabled=busy
   }
   let reroll=false,previewing=false
@@ -100,7 +141,6 @@
     // Start within the click gesture. The short animation runs over playback.
     try{
       await audio.play()
-      await new Promise(resolve=>setTimeout(resolve,520))
     }catch(err){
       if(err.name!=='NotAllowedError')throw err
       showStatus(()=>tr(playMode)+' · '+tr('press'))
@@ -111,12 +151,21 @@
   document.querySelector('main form').onsubmit=async e=>{
     e.preventDefault()
     if(job){clearReceiver();job.abort();showStatus(()=>tr('stopping'));return}
+    const control=action()
+    if(control==='pause'){audio.pause();return}
+    if(control==='resume'){
+      try{await audio.play()}catch{clearReceiver();showStatus(()=>tr('playback'))}
+      return
+    }
     const tw=lang.value==='tw'
     const text=line.value.trim()||(tw?'全員注意，鎖定目標，出發！':'I wish to stay with the boy.')
     if(tw?/[a-z]/i.test(text):/[^\x20-\x7e’‘“”–—…]/.test(text)){
+      audio.pause()
+      clearReceiver()
       showStatus(()=>tw?tr('useTw'):tr('useEn'))
       return
     }
+    recordedKey=inputKey()
     job=new AbortController()
     const {signal}=job
     clearReceiver()
@@ -142,9 +191,7 @@
         taiwan=await loadTaiwan(signal,receiving)
       }else if(!tw&&!engine){
         showStatus(()=>tr('loadEn'))
-        const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
-        signal.throwIfAborted()
-        engine=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:receiving})
+        engine=await loadEnglish(signal)
       }
       const path=[]
       for(const part of parts){
@@ -266,6 +313,7 @@
     audio.pause()
     clearReceiver()
     $('result').hidden=true
+    updateGo()
     showStatus(()=>tr('prompt'))
     examples()
   }
@@ -403,10 +451,11 @@
     }
     syncReceiver(player)
   }
-  audio.onplay=()=>{stopSample();document.body.classList.add('speaking');showReceiver(audio)}
-  audio.onpause=()=>{document.body.classList.remove('speaking');syncReceiver(audio)}
-  audio.onseeked=()=>syncReceiver(audio)
+  audio.onplay=()=>{updateGo();stopSample();document.body.classList.add('speaking');showReceiver(audio)}
+  audio.onpause=()=>{updateGo();document.body.classList.remove('speaking');syncReceiver(audio)}
+  audio.onseeked=()=>{updateGo();syncReceiver(audio)}
   audio.onended=()=>{
+    updateGo()
     if(sourcePlayer===audio)clearReceiver()
     showStatus(()=>(previewing?tr(playMode)+' · ':'')+current.map(p=>names.get(p.id)).join(' → '))
   }
@@ -416,7 +465,7 @@
     boxes.forEach(box=>box.parentNode.lastChild.data=names.get(box.value))
     updateRoles()
     count()
-    go.setAttribute('aria-label',tr(job?'stop':'play'))
+    updateGo()
     $('takes').querySelectorAll('article').forEach(card=>{
       const key=card.dataset.effect
       const button=card.querySelector('button')
@@ -444,11 +493,15 @@
   document.addEventListener('landinglocale',refreshLanguage)
   $('again').onclick=()=>{reroll=true;try{line.form.requestSubmit()}finally{reroll=false}}
   $('share').onclick=async()=>{
-    const file=new File([await (await fetch(audio.src)).blob()],'voice-fm-bee.wav',{type:'audio/wav'})
+    const src=audio.src
     try{
+      const response=await fetch(src)
+      if(!response.ok)throw new Error('audio unavailable')
+      const file=new File([await response.blob()],'voice-fm-bee.wav',{type:'audio/wav'})
+      if(src!==audio.src)return
       if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]})
       else{ $('save').click();showStatus(()=>tr('downloaded') )}
-    }catch(e){if(e.name!=='AbortError')showStatus(()=>tr('share'))}
+    }catch(e){if(e.name!=='AbortError'&&src===audio.src){audio.pause();clearReceiver();showStatus(()=>tr('share'))}}
   }
 // Follow the selected station while playing and return to hunting when idle.
 ;(()=>{

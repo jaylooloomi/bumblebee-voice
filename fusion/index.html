@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>Voice FM Bee · 隨機配音電台</title><link rel="stylesheet" href="home.css?v=20"></head>
+<link rel="icon" href="data:,"><title>Voice FM Bee · 隨機配音電台</title><link rel="stylesheet" href="home.css?v=24"></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 5.2Q6 2.7 8.3 4L20 10.6Q22.3 12 20 13.4L8.3 20Q6 21.3 6 18.8Z"/></symbol>
@@ -22,7 +22,7 @@
 <div class="field"><svg viewBox="0 0 32 24"><use href="#wave"/></svg><input id="line" aria-label="台詞" maxlength="240" value="I wish to stay with the boy." autocomplete="off" enterkeyhint="go"></div>
 <div class="options"><div class="language"><svg viewBox="0 0 24 24"><use href="#globe"/></svg><span id="language">English</span><svg viewBox="0 0 24 24" class="chevron"><use href="#down"/></svg><select id="lang" aria-label="配音語言"><option value="en">English</option><option value="tw">台灣華語</option></select></div>
 <button type="button" id="roles" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><use href="#sliders"/></svg><span>前 10 名</span><svg viewBox="0 0 24 24" class="chevron"><use href="#down"/></svg></button></div>
-<button id="go" aria-label="隨機配音並播放"><svg viewBox="0 0 24 24"><use href="#play"/></svg><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/></svg></button>
+<button id="go" aria-label="隨機配音並播放"><svg viewBox="0 0 24 24"><defs><path id="pausePlayback" fill="currentColor" stroke="none" d="M5 4h5v16H5zM14 4h5v16h-5z"/></defs><use href="#play"/></svg><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/></svg></button>
 </form>
 <div class="feedback"><div id="remix" aria-hidden="true"><div class="orb"><i></i></div><div class="scan"><div><b>VOICE REMIX</b><span id="phase"></span></div><div id="spectrum"></div><div id="castQueue"></div></div></div><div id="receiver" hidden><div id="rxFace"></div><div class="rxText"><div><b id="rxState"></b>　<span id="rxChannel"></span></div><strong id="rxName" aria-live="polite"></strong><div id="rxLine"></div></div><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><output aria-live="polite"></output><div hidden id="result"><audio controls></audio><button id="again"><svg viewBox="0 0 24 24"><use href="#shuffle"/></svg>重抽</button><a id="save" download="Voice-FM-Bee.wav">下載</a><button id="share">分享</button></div></div>
 </main></div>
@@ -38,5 +38,5 @@
 <a id="ai" href="https://github.com/jaylooloomi/voice-fm-bee#開始使用"><small>03 / REWRITE　需本機版</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考素材提出改寫。先核對原意與缺詞，再決定是否採用。首次使用需下載模型。</p><b>查看安裝步驟 ↗</b></a>
 </section><footer><span>VOICE FM BEE　/　FM 98.0</span><a href="https://huggingface.co/evan1liu/bopomo-taiwanese-vits-onnx">中文模型 Bopomo · 限非商用 ↗</a></footer>
 <dialog aria-labelledby="castTitle"><form method="dialog"><div class="bar"><h2 id="castTitle">選擇配音角色</h2><button id="dismiss" type="button" aria-label="取消"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="counter" aria-live="polite"></p><div id="list"></div><div class="end"><button type="button" id="all">全員隨機</button><button type="button" id="shortlist">前 10 名</button><button id="ok">套用</button></div></form></dialog>
-<script src="../stations.js?v=6"></script><script src="../modes.js"></script><script src="../bee.js?v=6"></script><script src="taiwan.js?v=20"></script><script src="../roles.js?v=14"></script><script src="i18n.js?v=20"></script><script src="../intent.js?v=23"></script><script src="../projection.js?v=23"></script><script src="../performance.js?v=23"></script><script src="../director.js?v=23"></script><script src="../cinema.js?v=20"></script><script src="demos.js?v=20"></script><script src="home.js?v=23"></script>
+<script src="../stations.js?v=6"></script><script src="../modes.js"></script><script src="../bee.js?v=6"></script><script src="taiwan.js?v=20"></script><script src="../roles.js?v=14"></script><script src="i18n.js?v=24"></script><script src="../intent.js?v=23"></script><script src="../projection.js?v=23"></script><script src="../performance.js?v=23"></script><script src="../director.js?v=23"></script><script src="../cinema.js?v=20"></script><script src="demos.js?v=20"></script><script src="home.js?v=24"></script>
 </body></html>

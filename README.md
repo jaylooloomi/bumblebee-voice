@@ -4,6 +4,8 @@
 
 **[首頁試聽 30 種人聲](https://jaylooloomi.github.io/voice-fm-bee/)** · [開啟工作室](https://jaylooloomi.github.io/voice-fm-bee/studio.html) · [下載示範 WAV](https://jaylooloomi.github.io/voice-fm-bee/demo.wav) · [本機安裝](#開始使用)
 
+播放中再按黃色主鍵可以暫停，下一次從原處繼續。要換一組聲音請按「重抽」。英文模型載入中按停止可先退出等待，背景下載可能繼續。[播放與選角改版、測試方式及前後截圖](docs/playback/README.md)
+
 ## 自訂台詞的喊聲
 
 在首頁改寫台詞，或到工作室選「配音」。可以用「小心後面！」「台灣加油！」「全員撤退！」或 “Watch out!”, “We did it!”, “Move out!” 試聽。以標點分隔情緒不同的短句。工作室選單人朗讀可用同一個角色比較語氣。
