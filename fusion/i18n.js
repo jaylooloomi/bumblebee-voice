@@ -45,6 +45,13 @@ const landingText=(()=>{
     '.repo':['GitHub 專案（另開分頁）','GitHub project (new tab)','GitHub（新しいタブ）','GitHub 프로젝트 (새 탭)']
   }
   const messages={
+    segments:['逐段試聽與換角','Preview & swap voices','区間ごとに試聴・変更','구간별 듣기 및 목소리 변경'],
+    listen:['試聽這一段','Preview segment','この区間を試聴','이 구간 듣기'],
+    lock:['鎖定這段配音','Lock this voice','この声を固定','이 목소리 고정'],
+    unlock:['解除鎖定','Unlock this voice','固定を解除','고정 해제'],
+    replace:['這段換個角色','Swap this voice','この声を変更','이 목소리 바꾸기'],
+    lockedAll:['所有片段都已鎖定，請先解鎖要重抽的片段。','All segments are locked. Unlock a segment to remix it.','すべての区間が固定されています。変更したい区間の固定を解除してください。','모든 구간이 고정됐어요. 다시 뽑을 구간의 고정을 해제하세요.'],
+    noAlternative:['沒有其他角色可換，請在角色選單多選幾位。','No other voice available. Select more voices to swap.','ほかに使える声がありません。声の選択画面で候補を追加してください。','다른 목소리가 없어요. 목소리 선택에서 후보를 더 추가하세요.'],
     en:['English','English','英語','영어'],
     tw:['台灣華語','Mandarin','台湾華語','대만 화어'],
     mandarin:['台灣華語','Taiwanese Mandarin','台湾華語','대만 중국어'],
@@ -61,6 +68,7 @@ const landingText=(()=>{
     loading:['下載 ','Loading ','読込中 ','로딩 중 '],
     scan:['掃描頻道','Scanning','選局中','탐색 중'],
     pause:['暫停播放','Pause','一時停止','일시 정지'],
+    replay:['重播','Replay','もう一度再生','다시 재생'],
     resume:['繼續播放','Resume','再生を再開','이어서 재생'],
     stop:['取消合成','Cancel synthesis','合成を中止','합성 취소'],
     play:['隨機配音並播放','Remix and play','声を選んで再生','무작위 음성 재생'],
