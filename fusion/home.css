@@ -285,3 +285,63 @@ h1{white-space:nowrap}
  :lang(ja) #list label{font-size:12px}
  #list .portrait{width:34px;height:34px}
 }
+
+/* Keep the segment editor in flow so it never covers the tuner or form. */
+#segments{
+ flex:0 0 100%;min-width:0;width:100%;margin:8px 0;
+ border:1px solid #ffc35052;border-radius:14px;
+ background:linear-gradient(115deg,#2b2014f7,#15120ff7 65%);
+ color:#fff3dc;font-size:14px;text-shadow:none
+}
+#segments summary{
+ display:flex;align-items:center;gap:10px;min-height:44px;
+ padding:6px 16px;list-style:none;font-weight:600;color:#ffd173
+}
+#segments summary::-webkit-details-marker{display:none}
+#segments summary:before{
+ content:"";width:18px;height:16px;
+ background:linear-gradient(currentColor 0 0) left center/3px 6px,
+ linear-gradient(currentColor 0 0) 5px center/3px 16px,
+ linear-gradient(currentColor 0 0) 10px center/3px 11px,
+ linear-gradient(currentColor 0 0) right center/3px 5px;
+ background-repeat:no-repeat
+}
+#segments summary:after{
+ content:"";width:7px;height:7px;margin-left:auto;
+ border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)
+}
+#segments[open] summary:after{transform:rotate(225deg)}
+#segmentList{
+ max-height:clamp(202px,32svh,262px);overflow:auto;scrollbar-color:#926834 transparent;
+ padding:0 8px 7px;scroll-padding-block:6px
+}
+.segment{
+ display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;
+ gap:4px;padding:5px 0;border-top:1px solid #ffdea51f
+}
+.segment button{height:44px;border-radius:9px;padding:0;color:#ffce68}
+.segment svg{width:18px;height:18px;pointer-events:none}
+.segment .listen{height:auto;min-height:54px;padding:5px 8px;gap:10px;justify-content:start;text-align:left;color:#fff5e0}
+.segment .listen span{min-width:0;flex:1}
+.segment .listen small{display:block;font:13px/1.45 Arial,"Noto Sans CJK TC",sans-serif;letter-spacing:0;color:#d4c3ab}
+.segment .listen b,.segment .listen small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segment .listen:after{
+ content:"";flex:none;width:10px;height:12px;background:var(--gold);
+ clip-path:polygon(0 0,100% 50%,0 100%)
+}
+.segment .listen[aria-pressed=true]{color:#ffd477;background:#ffbb3421}
+.segment .listen[aria-pressed=true]:after{clip-path:none;background:linear-gradient(to right,var(--gold) 35%,transparent 35% 65%,var(--gold) 65%)}
+.segment .lock,.segment .replace{background:#fff1;border:1px solid #ffffff12}
+.segment .lock[aria-pressed=true]{background:var(--gold);color:#291808}
+#segments button:disabled{opacity:.45;cursor:not-allowed}
+#segments :focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(hover:hover){
+ #segments summary:hover{color:#ffe4ad}
+ .segment button:enabled:hover{box-shadow:inset 0 0 0 1px #ffcf69}
+}
+@media(max-width:420px){
+ #segments{font-size:13px}
+ .segment .listen{gap:6px;padding-inline:3px}
+ .segment .portrait{width:30px;height:30px}
+ .segment .listen small{font-size:12px}
+}
