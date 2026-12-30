@@ -3,11 +3,11 @@ const radioDemos={
   "en": {
     "cinematic": {
       "name": "cinematic",
-      "preview": "fusion/v2-en-cinematic.wav",
+      "preview": "fusion/v2-en-cinematic.wav?v=30",
       "cuts": [
         0,
         0.8275963718820861,
-        1.8514512471655329
+        1.8773242630385487
       ],
       "transitions": [
         {
@@ -18,7 +18,10 @@ const radioDemos={
         {
           "kind": "search",
           "start": 1.386281179138322,
-          "end": 1.9454421768707484
+          "end": 1.9713151927437642,
+          "station": "metro",
+          "inAt": 1.4152607709750566,
+          "outAt": 1.7373242630385488
         }
       ],
       "ids": [
@@ -29,22 +32,25 @@ const radioDemos={
     },
     "chaos": {
       "name": "chaos",
-      "preview": "fusion/v2-en-chaos.wav",
+      "preview": "fusion/v2-en-chaos.wav?v=30",
       "cuts": [
         0,
-        0.6757142857142857,
-        1.368390022675737
+        0.9013378684807256,
+        1.594013605442177
       ],
       "transitions": [
         {
           "kind": "jump",
           "start": 0.6072562358276644,
-          "end": 0.703718820861678
+          "end": 0.9293424036281179,
+          "station": "shop",
+          "inAt": 0.6072562358276644,
+          "outAt": 0.7983219954648526
         },
         {
           "kind": "jump",
-          "start": 1.3003854875283447,
-          "end": 1.3963945578231292
+          "start": 1.5260090702947846,
+          "end": 1.622018140589569
         }
       ],
       "ids": [
@@ -55,7 +61,7 @@ const radioDemos={
     },
     "vintage": {
       "name": "vintage",
-      "preview": "fusion/v2-en-vintage.wav",
+      "preview": "fusion/v2-en-vintage.wav?v=30",
       "cuts": [
         0,
         1.1650113378684808,
@@ -65,7 +71,10 @@ const radioDemos={
         {
           "kind": "search",
           "start": 0.5412698412698412,
-          "end": 1.259002267573696
+          "end": 1.259002267573696,
+          "station": "walkie",
+          "inAt": 0.5702494331065759,
+          "outAt": 0.9351700680272109
         },
         {
           "kind": "sweep",
@@ -81,22 +90,25 @@ const radioDemos={
     },
     "core": {
       "name": "core",
-      "preview": "fusion/v2-en-core.wav",
+      "preview": "fusion/v2-en-core.wav?v=30",
       "cuts": [
         0,
-        0.9755328798185942,
-        1.754920634920635
+        1.032312925170068,
+        1.811700680272109
       ],
       "transitions": [
         {
           "kind": "search",
           "start": 0.5412698412698412,
-          "end": 1.0695238095238095
+          "end": 1.1263038548752835,
+          "station": "weather",
+          "inAt": 0.5702494331065759,
+          "outAt": 0.892312925170068
         },
         {
           "kind": "glide",
-          "start": 1.5342176870748299,
-          "end": 1.8489115646258503
+          "start": 1.5909977324263038,
+          "end": 1.9056916099773242
         }
       ],
       "ids": [
@@ -109,11 +121,11 @@ const radioDemos={
   "tw": {
     "cinematic": {
       "name": "cinematic",
-      "preview": "fusion/v2-tw-cinematic.wav",
+      "preview": "fusion/v2-tw-cinematic.wav?v=30",
       "cuts": [
         0,
         1.1535827664399092,
-        2.569160997732426
+        2.595034013605442
       ],
       "transitions": [
         {
@@ -124,7 +136,10 @@ const radioDemos={
         {
           "kind": "search",
           "start": 2.1039909297052155,
-          "end": 2.663151927437642
+          "end": 2.6890249433106574,
+          "station": "walkie",
+          "inAt": 2.1329705215419503,
+          "outAt": 2.455034013605442
         }
       ],
       "ids": [
@@ -135,22 +150,25 @@ const radioDemos={
     },
     "chaos": {
       "name": "chaos",
-      "preview": "fusion/v2-tw-chaos.wav",
+      "preview": "fusion/v2-tw-chaos.wav?v=30",
       "cuts": [
         0,
-        1.001700680272109,
-        2.0860997732426303
+        1.2273242630385488,
+        2.3117233560090704
       ],
       "transitions": [
         {
           "kind": "jump",
           "start": 0.9332426303854875,
-          "end": 1.0297052154195012
+          "end": 1.2553287981859411,
+          "station": "weather",
+          "inAt": 0.9332426303854875,
+          "outAt": 1.1243083900226758
         },
         {
           "kind": "jump",
-          "start": 2.018095238095238,
-          "end": 2.1141043083900226
+          "start": 2.243718820861678,
+          "end": 2.3397278911564627
         }
       ],
       "ids": [
@@ -161,7 +179,7 @@ const radioDemos={
     },
     "vintage": {
       "name": "vintage",
-      "preview": "fusion/v2-tw-vintage.wav",
+      "preview": "fusion/v2-tw-vintage.wav?v=30",
       "cuts": [
         0,
         1.490997732426304,
@@ -171,7 +189,10 @@ const radioDemos={
         {
           "kind": "search",
           "start": 0.8672562358276644,
-          "end": 1.5849886621315192
+          "end": 1.5849886621315192,
+          "station": "fm",
+          "inAt": 0.8962358276643991,
+          "outAt": 1.261156462585034
         },
         {
           "kind": "sweep",
@@ -187,22 +208,25 @@ const radioDemos={
     },
     "core": {
       "name": "core",
-      "preview": "fusion/v2-tw-core.wav",
+      "preview": "fusion/v2-tw-core.wav?v=30",
       "cuts": [
         0,
-        1.3015192743764172,
-        2.4726303854875282
+        1.3582993197278912,
+        2.529410430839002
       ],
       "transitions": [
         {
           "kind": "search",
           "start": 0.8672562358276644,
-          "end": 1.3955102040816327
+          "end": 1.4522902494331065,
+          "station": "metro",
+          "inAt": 0.8962358276643991,
+          "outAt": 1.218299319727891
         },
         {
           "kind": "glide",
-          "start": 2.2519274376417235,
-          "end": 2.566621315192744
+          "start": 2.308707482993197,
+          "end": 2.623401360544218
         }
       ],
       "ids": [

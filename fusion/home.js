@@ -680,7 +680,11 @@
           const u=(t-start)/(cut-start)
           const from=station(parts[i].id)
           frequency=from+(station(parts[i+1].id)-from)*u*u*(3-2*u)
-          ghost=channels[(Math.floor((t-start)*16)+i*7+3)%channels.length]
+          const hit=transitions[i]
+          if(hit?.station&&t>=hit.inAt&&t<hit.outAt){
+            ghost=hit.station
+            frequency=station(ghost)
+          }
         }
         break
       }
