@@ -11,12 +11,12 @@ with sync_playwright() as p:
  for w in [1040,320,390,768,1440]:
   t.set_viewport_size({'width':w,'height':1050})
   assert t.locator(".vu-plate").count()==2
-  assert t.locator("#scriptText").bounding_box()["y"]>=t.locator("header").bounding_box()["height"]
+  assert t.locator("#scriptText").is_hidden()
   t.screenshot(path=f'/tmp/st{w}.png')
   for l in ['en','ja','ko','zh-TW']:
    t.select_option('#uiLang',l)
    assert t.evaluate('document.documentElement.scrollWidth')<=w,(w,l)
- for a in ['sample','desk','effects','rewrite','labs','talk','tracks','sample']:
+ for a in ['sample','desk','effects','labs','speech','rewrite','labs','talk','tracks','sample']:
   t.click('a[href="#'+a+'"]:visible')
   print(a,t.locator('#toolName').inner_text())
  t.click('#tryDJ')

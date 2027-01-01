@@ -253,14 +253,14 @@ function apply(code){
   locale=Math.max(0,locales.indexOf(code))
   ui.value=locales[locale]
   document.documentElement.lang=ui.value
-  document.title=(dock.classList.contains('conversation')?'LABS':tr('DJ 混音台'))+' · Bumblebee Voice'
+  document.title=(dock.classList.contains('conversation')||!el('speech').hidden?'LABS':tr('DJ 混音台'))+' · Bumblebee Voice'
   scan(document.body)
   for(const [e,k,v] of attrs)e.setAttribute(k,tr(v))
   for(const sel of [el('preset'),el('speaker')])for(const opt of sel.options)
     if(stationsData.some(([id])=>id===opt.value))opt.text=roleName(opt.value)
   for(const opt of el('ambience').options)opt.text=tr(opt.dataset.source)
   for(const clip of document.querySelectorAll('.rail button[data-bed]'))clip.firstChild.data=tr(clip.dataset.bed)
-  if(!dock.hidden)el('toolName').textContent=document.querySelector('#tracks a[aria-current],footer a[href="#labs"][aria-current]').textContent
+  if(!dock.hidden)el('toolName').textContent=document.querySelector('#speech a[aria-current],#tracks a[aria-current],footer a[href="#labs"][aria-current]').textContent
 }
 for(const opt of el('ambience').options)opt.dataset.source=opt.text
 let initial
