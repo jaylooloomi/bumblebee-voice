@@ -395,3 +395,17 @@ h1{white-space:nowrap}
  .editBar button:enabled:hover,.tools select:enabled:hover{border-color:#ffd36d}
  #segments .tools summary:hover{color:#ffd27a;background:#ffbf381a}
 }
+
+/* Keep the native language picker with fixed, decorative controls. */
+header .locale{position:relative;display:flex;align-items:center}
+.locale #uiLang{appearance:none;cursor:pointer;width:110px;height:40px;padding:0 25px 0 35px;text-align:center;text-align-last:center;border:1px solid #ffbf394d;border-radius:10px;background:#ffc2360d;color:#ffd375;outline-offset:3px}
+.locale #uiLang option{background:#211c14}
+.locale #uiLang:hover,.locale #uiLang:focus-visible{border-color:#ffc33d;background:#ffc2361a;outline-color:#ffc33d}
+header .locale svg{display:block;position:absolute;left:10px;pointer-events:none}
+header .locale svg:last-child{left:auto;right:8px;width:14px;height:14px}
+@media(max-width:720px){
+ .locale #uiLang{width:85px;height:36px;padding:0 17px 0 22px}
+ header .locale svg{left:5px;width:14px;height:14px}
+ header .locale svg:last-child{right:3px;width:12px}
+}
+@media(max-width:360px){header strong{font-size:9px}}
