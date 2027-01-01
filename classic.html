@@ -19,7 +19,7 @@ p{color:#c9c4bc;max-width:27em;margin:16px 0 32px}
 .cta:hover{background:#ffe094}aside{border-block:1px solid #ffffff26;padding-block:20px;color:#bdb5a2;font:14px monospace}
 aside div{background:repeating-linear-gradient(90deg,#766f6055 0 1px,transparent 1px 10px);height:22px;flex:1;position:relative}
 aside div:after{content:"";position:absolute;background:#ffc139;left:42%;width:3px;inset-block:-6px}
-article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:64px}h2{margin:12px 0;font-size:24px}footer{border-top:1px solid #ffffff21;padding-block:30px}
+article{display:grid;grid-template-columns:repeat(2,1fr);gap:5vw;padding-block:64px}h2{margin:12px 0;font-size:24px}footer{border-top:1px solid #ffffff21;padding-block:30px}
 @media(max-width:760px){nav a:first-child{display:none}main{background:linear-gradient(0deg,#090705 48%,transparent 76%),url(assets/images/bee.png) 86% 0/auto 350px no-repeat;align-items:end;padding-block:290px 42px;min-height:0}h1{font-size:10.5vw}article{grid-template-columns:1fr;padding-block:32px}header{height:68px}strong{font-size:18px}nav{gap:8px}footer{flex-wrap:wrap}}
 
 .actions,.stations{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -41,8 +41,8 @@ article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:6
 #caption{padding-top:6px}
 main{padding-block:30px}
 @media(max-width:760px){main{padding-block:203px 32px}}
-@media(max-width:540px){header{padding-inline:3vw;gap:6px}header strong{font-size:15px}header nav{font-size:12px;gap:8px}}</style>
-<header><strong><i>///</i> Bumblebee Voice</strong><nav><a href="#features">功能介紹</a><a href="studio.html">DJ 混音台 ↗</a><a href="studio.html#labs">LABS</a></nav></header>
+@media(max-width:540px){header{padding-inline:3vw;gap:6px}header strong{font-size:15px}header nav{font-size:12px;gap:8px}}footer{flex-wrap:wrap}.labFoot{font:12px monospace;color:#aaa398}</style>
+<header><strong><i>///</i> Bumblebee Voice</strong><nav><a href="#features">功能介紹</a><a href="studio.html">DJ 混音台 ↗</a></nav></header>
 <main><div><small>●　ON AIR　 /　Bumblebee Voice</small>
 <h1>用聲音碎片，<br><b>拼出你的話。</b></h1>
 <p>用台灣華語或英文，讓 30 個角色接力說話。先聽同一句台詞，再試六種切台風格。</p>
@@ -57,8 +57,8 @@ main{padding-block:30px}
 <aside><b>FM 88</b><div></div>98.5<div></div>108 MHz</aside>
 <article id="features">
 <a href="studio.html#tracks"><small>01 / MIX　網頁可用</small><h2>四條音軌，一段對白。</h2><p>讓兩個聲音輪流接話，在空隙加上轉場，最後鋪一層環境音。調整各軌音量，再下載 WAV。</p><b>開啟混音台 ↗</b></a>
-<a href="studio.html#labs"><small>02 / LABS　BETA</small><h2>讓素材庫開口回答。</h2><p>在網頁設定常用問答，輸入問題就能播放自己的回覆。麥克風提問與 AI 回答需安裝本機版。</p><b>LABS ↗</b></a>
-<a id="ai" href="https://github.com/jaylooloomi/bumblebee-voice#開始使用"><small>03 / REWRITE　需本機版</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考素材提出改寫。先核對原意與缺詞，再決定是否採用。首次使用需下載模型。</p><b>查看安裝步驟 ↗</b></a>
+
+<a id="ai" href="https://github.com/jaylooloomi/bumblebee-voice#開始使用"><small>02 / REWRITE　需本機版</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考素材提出改寫。先核對原意與缺詞，再決定是否採用。首次使用需下載模型。</p><b>查看安裝步驟 ↗</b></a>
 </article>
 <script src="engine/radio/stations.js"></script>
 <script>
@@ -152,4 +152,4 @@ highlight()
 buttons.forEach((b,i)=>b.onclick=()=>listen(i))
 demo.onplaying=demo.ontimeupdate=demo.onpause=demo.onended=highlight
 </script>
-<footer><a href="https://github.com/jaylooloomi/bumblebee-voice#開始使用">網頁可剪輯，AI 功能請安裝本機版 ↗</a><a href="https://github.com/jaylooloomi/bumblebee-voice">GitHub ↗</a></footer></html>
+<footer><a href="https://github.com/jaylooloomi/bumblebee-voice#開始使用">網頁可剪輯，AI 功能請安裝本機版 ↗</a><a href="https://github.com/jaylooloomi/bumblebee-voice">GitHub ↗</a><a class="labFoot" href="studio.html#labs">LABS</a></footer></html>
