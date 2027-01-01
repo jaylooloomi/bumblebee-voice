@@ -260,7 +260,7 @@ function apply(code){
     if(stationsData.some(([id])=>id===opt.value))opt.text=roleName(opt.value)
   for(const opt of el('ambience').options)opt.text=tr(opt.dataset.source)
   for(const clip of document.querySelectorAll('.rail button[data-bed]'))clip.firstChild.data=tr(clip.dataset.bed)
-  if(!dock.hidden)el('toolName').textContent=document.querySelector('#speech a[aria-current],#tracks a[aria-current],footer a[href="#labs"][aria-current]').textContent
+  if(!dock.hidden)el('toolName').textContent=document.querySelector('#speech a[aria-current],#tracks a[aria-current]').textContent
 }
 for(const opt of el('ambience').options)opt.dataset.source=opt.text
 let initial

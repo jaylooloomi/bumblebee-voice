@@ -144,7 +144,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     page.click('#drop')
     page.click('#back')
     assert page.evaluate('timeline.at(-1).offset')==1
-    page.click('footer a[href="#labs"]')
+    page.evaluate("location.hash='labs'")
     page.click('#labs a')
     page.fill('#rules','hello=你好世界')
     page.fill('#question','Hello!')
@@ -163,7 +163,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     page.click('#suggest')
     page.click('#accept')
     assert page.input_value('#phrase')=='你好世界'
-    page.click('footer a[href="#labs"]')
+    page.evaluate("location.hash='labs'")
     page.click('#labs a')
     page.fill('#question','test')
     page.click('#ask')
