@@ -1,0 +1,39 @@
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:#110c07;color:#fff9ea;font:16px Arial,"Noto Sans CJK TC",sans-serif;--gold:#ffbd35;display:grid;grid-template-rows:auto 1fr auto}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0d070342,#0e080448 24%,#0d0806c9 63%,#0c0704bb),url(../assets/images/bee.png) 60% 38%/cover}
+header,footer,nav,.field,.options,.end,button,main>form,.dial{display:flex;align-items:center}
+header,footer{padding:clamp(18px,3vw,46px) 5vw;justify-content:space-between}
+strong{letter-spacing:1.4px;font-size:17px}i{color:var(--gold);margin-right:5px;font-weight:900}a{color:inherit;text-decoration:none}
+nav{background:#140f0ac9;border:1px solid #fff3;border-radius:30px;padding:4px;font:13px monospace}
+nav a{padding:7px 13px;border-radius:30px}nav a[aria-current]{background:var(--gold);color:#241401}
+footer{font:12px monospace;color:#e3d3be;gap:12px;flex-wrap:wrap}
+main{width:min(780px,91vw);margin:auto;text-align:center;padding-top:9vh}
+.eyebrow{color:var(--gold);letter-spacing:4px;font:bold 12px monospace}
+h1{font-size:clamp(32px,4.3vw,64px);margin:14px 0 32px;line-height:1.28;letter-spacing:.02em;text-shadow:0 3px 28px #000}
+button,input,select{font:inherit;border:none;background:transparent;color:inherit;min-width:0}button,select{cursor:pointer}option{color:#19130c;background:#fff}button{justify-content:center}
+main>form{background:#fffcf4;color:#231b11;padding:9px;border-radius:60px;box-shadow:0 16px 60px #0007;gap:12px}
+main>form:focus-within{outline:2px solid var(--gold);outline-offset:4px}
+.field{flex:1;min-width:0;gap:12px;padding-left:14px}.field svg{flex:none;color:#bf7900}input{width:100%;height:48px;font-size:18px;outline:none}input::placeholder{color:inherit;opacity:.62}
+.options{gap:8px;font-size:14px;white-space:nowrap}.options>*{height:40px}#roles{border-left:1px solid #998c7f66;padding:0 10px 0 15px}#roles:after{content:'⌄';margin-left:7px}
+#go,#ok{background:var(--gold);color:#221506;font-weight:bold;height:54px;padding:0 20px;border-radius:40px;gap:8px}#go:hover,#ok:hover{background:#ffd777}
+#go span{font-size:18px}#go b,.dial{display:none}#go{min-width:54px;padding:0 14px}
+.feedback{min-height:112px;padding-top:20px;color:#ffebc6;font-size:14px;line-height:1.6;overflow-wrap:anywhere;text-shadow:0 1px 5px #000}
+audio{width:min(100%,420px);height:38px;margin-top:12px}output{display:block}
+body.B:before{background:linear-gradient(90deg,#080706a1,transparent 85%),linear-gradient(transparent 30%,#080604ee 92%),url(../assets/images/bee.png) 61% 30%/cover}
+.B main{padding-top:22vh;width:min(860px,91vw);text-align:left}
+.B h1{font-size:clamp(32px,4vw,56px);margin:10px 0 22px}
+.B main>form{border-radius:21px;background:#15120ed9;color:white;border:1px solid #ffda8f75;backdrop-filter:blur(18px);display:grid;grid-template-columns:1fr auto;padding:14px 20px}
+.B .field{grid-column:1/-1;padding:0 0 10px;border-bottom:1px solid #ffffff24}
+.B input{font-size:22px}.B .field svg{color:var(--gold)}.B #go b,.C #go b{display:inline}
+.B #go{height:44px;font-size:14px;padding-inline:18px}
+.C:before{background:linear-gradient(#08050045,#100a04aa 28%,#100a04cc 63%,#080502a3),url(../assets/images/bee.png) 60% 42%/cover}
+.C main{max-width:670px}.C .dial{display:flex;justify-content:space-between;font:12px monospace;color:#ffe0ab;position:relative;padding-bottom:40px;margin-bottom:22px}
+.dial:before,.dial:after{content:"";position:absolute;bottom:6px;left:0;width:100%;height:20px;background:repeating-linear-gradient(90deg,#ffca7277 0 1px,transparent 1px 2%);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.dial:after{left:50%;width:3px;height:33px;background:#ffb42e;box-shadow:0 0 15px #ff9300;mask:none}
+.C h1{font:bold clamp(36px,5vw,62px) "Noto Serif CJK TC",serif;margin:12px 0 18px}
+.C main>form{background:none;box-shadow:none;color:#fff7e4;flex-direction:column;padding:0;border-radius:0;outline:none}
+.C .field{width:100%;border-bottom:2px solid var(--gold);padding:0 8px 8px}.C input{text-align:center;font-size:23px}.C svg{display:none}
+.C #go{padding:0 36px;border-radius:8px;min-width:190px}
+dialog{width:min(580px,94vw);border:1px solid #ffc56366;color:#fff5e1;background:#201a13;border-radius:18px;padding:24px}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}dialog p{font-size:14px;color:#e7cfad}
+#list{display:grid;grid-template-columns:repeat(3,1fr);max-height:52svh;overflow:auto;font-size:14px}
+label{padding:9px 0;cursor:pointer}label input{width:auto;height:auto;accent-color:orange;margin-right:6px}.end{justify-content:space-between;margin-top:16px}#all{font-size:14px;color:var(--gold)}#ok{height:40px}
+@media(max-width:680px){strong{font-size:13px}nav a{padding:6px 10px}footer{font-size:10px}main{padding-top:16vh}body:before,.B:before,.C:before{background-position:69% top;background-size:cover}h1{margin-bottom:20px}.A main>form{border-radius:23px;display:grid;grid-template-columns:1fr auto;padding:10px 15px;gap:4px}.A .field{grid-column:1/-1;border-bottom:1px solid #30200021;padding-left:0}.B main>form{padding:12px}.B input,.C input,input{font-size:16px}.options{font-size:13px;gap:2px}#roles{padding:0 6px}#go,.B #go{min-width:42px;height:42px;padding:0 12px}.B #go b{display:none}#list{grid-template-columns:1fr 1fr}dialog{padding:17px}.eyebrow{letter-spacing:2px}.C main{padding-top:6vh}.feedback{min-height:124px}}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="ui/bee-menu.css?v=34"><script defer src="ui/bee-menu.js?v=34"></script>
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex"><title>Bumblebee Voice ・ 首頁試用</title>
+<link rel="stylesheet" href="preview/demo.css"></head>
+<body>
+<header><strong><i>///</i> Bumblebee Voice</strong><nav aria-label="預覽版本"><a href="preview/#A">A</a><a href="preview/#B">B</a><a href="preview/#C">C</a></nav></header>
+<main>
+<div class="dial" aria-hidden="true"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+<div class="eyebrow"></div>
+<h1></h1>
+<form>
+<div class="field"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 10v4m5-9v14M12 2v20m5-15v10m5-7v4"/></svg><input id="line" maxlength="240" aria-label="台詞" placeholder="輸入一句話，聽聽誰來接力" autocomplete="off" enterkeyhint="go"></div>
+<div class="options"><select id="lang" aria-label="朗讀語言"><option value="tw">台灣華語</option><option value="en">English</option></select>
+<button type="button" id="roles" aria-haspopup="dialog">隨機 30 人</button></div>
+<button id="go" aria-label="隨機配音並播放"><span>▶</span><b>隨機播放</b></button>
+</form>
+<div class="feedback"><output aria-live="polite"></output><audio controls hidden></audio></div>
+</main>
+<footer><span>DEMO　/　<span id="variant"></span></span><a href="https://huggingface.co/evan1liu/bopomo-taiwanese-vits-onnx" target="_blank" rel="noopener">中文模型 Bopomo · 限非商用 ↗</a></footer>
+<dialog><form method="dialog"><strong>誰來接力？</strong><p>預設從全部角色抽選。勾選後只用你指定的人。</p><div id="list"></div><div class="end"><button type="button" id="all">恢復全員隨機</button><button id="ok">完成</button></div></form></dialog>
+<script src="engine/radio/stations.js"></script><script src="engine/radio/modes.js"></script><script src="engine/radio/bee.js"></script><script src="engine/speech/taiwan.js"></script><script src="preview/demo.js"></script>
+</body></html>

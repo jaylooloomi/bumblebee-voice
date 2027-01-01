@@ -26,5 +26,5 @@
 ## 重現方式
 
 - 在專案根目錄啟動支援 HTTP Range 的靜態伺服器。確認 WAV 範圍請求回應 206。簡易伺服器若只回 200，Chromium 的原生拖曳定位可能失敗。
-- 執行 `python3 test_transport.py http://127.0.0.1:8944/`，依實際連接埠調整。同樣方式可執行 test_cancel.py、test_receiver.py、test_quick.py、test_v2.py、test_locales.py 和 test_decks.py。
+- 執行 `python3 tests/browser/test_transport.py http://127.0.0.1:8944/`，依實際連接埠調整。同樣方式可執行 tests/browser/test_cancel.py、test_receiver.py、test_quick.py、test_v2.py、test_locales.py 和 tests/browser/test_decks.py。
 - 取消測試刻意延後模組與模型回應，使用真正的預錄音檔驗證播放。取消會停止等待，不能保證第三方已開始的下載停止。
