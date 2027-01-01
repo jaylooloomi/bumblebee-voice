@@ -399,7 +399,8 @@ h1{white-space:nowrap}
 /* Keep the native language picker with fixed, decorative controls. */
 header .locale{position:relative;display:flex;align-items:center}
 .locale #uiLang{appearance:none;cursor:pointer;width:110px;height:40px;padding:0 25px 0 35px;text-align:center;text-align-last:center;border:1px solid #ffbf394d;border-radius:10px;background:#ffc2360d;color:#ffd375;outline-offset:3px}
-.locale #uiLang option{background:#211c14}
+.locale #uiLang{color-scheme:dark}
+.locale #uiLang option{background:#211c14;color:#fff1ca}
 .locale #uiLang:hover,.locale #uiLang:focus-visible{border-color:#ffc33d;background:#ffc2361a;outline-color:#ffc33d}
 header .locale svg{display:block;position:absolute;left:10px;pointer-events:none}
 header .locale svg:last-child{left:auto;right:8px;width:14px;height:14px}
