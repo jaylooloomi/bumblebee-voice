@@ -12,6 +12,8 @@
   <a href="README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="English"></a>
 </p>
 
+<p align="center"><img src="docs/images/hero.webp" alt="一隻黃黑相間、帶銅線圈與玻璃翅膀的機械大黃蜂站在復古收音機的調頻旋鈕上，後方是發出琥珀色光的刻度盤和錄音室麥克風，左側深色背景上延伸著柔和的琥珀色音波。" width="100%"></p>
+
 **[首頁試聽 30 種人聲](https://jaylooloomi.github.io/bumblebee-voice/)** · [LABS 實驗室](https://jaylooloomi.github.io/bumblebee-voice/studio.html#labs) · [DJ 混音台](https://jaylooloomi.github.io/bumblebee-voice/studio.html) · [下載示範 WAV](https://jaylooloomi.github.io/bumblebee-voice/demo.wav) · [本機安裝](#開始使用)
 
 播放中再按黃色主鍵可以暫停，下一次從原處繼續。要換一組聲音請按「重抽」。英文模型載入中按停止可先退出等待，背景下載可能繼續。[播放與選角改版、測試方式及前後截圖](docs/playback/README.md)
@@ -65,8 +67,6 @@
 執行 `node scripts/build-demos.cjs` 可重建八段試聽與切台時間。新增的 `web/assets/audio/demos/demo-src/` 是以本文所列 Bopomo 模型合成並調整語速、音高的華語素材，同樣採 CC BY-NC-SA 4.0。
 
 [雙轉盤混音台](https://jaylooloomi.github.io/bumblebee-voice/studio.html#tracks) 預設開啟混音台，在「素材庫」按「雙台示範」即可試聽。從上方工具列打開配音、素材、錄音剪輯、音效拼句、改寫或對話，按 Esc 收起面板。合成後可直接送到 A 或 B 盤。A、B 各有獨立播放鍵。按住盤面拖動即可正反搓碟，放開後恢復原來的播放狀態。C1–C4 跳到該軌前四個片段。按「四軌從頭播放」重新同步。各軌 EQ、音量、靜音及 A/B 交叉淡化會即時生效。按「現場錄製」即可錄下四軌輸出，包括搓碟、EQ、靜音、交叉淡化及停頓。停止後可切換 TAKE、重播並下載現場 WAV（44.1 kHz、16 位元、單聲道）。停止後自動儲存在同一瀏覽器的 IndexedDB，可重新命名、刪除或送回 A、B 盤。刪除原錄音會保留已送盤的素材。清除網站資料或離開無痕模式可能失去錄音，重要版本請下載備份。環境軌提供窗邊雨聲、車內引擎及電台底噪，每段 6 秒，可試聽後加入。「下載時間軸 WAV」則套用目前參數到整條時間軸。請使用支援 AudioWorklet 的瀏覽器，透過 HTTPS 或 localhost 開啟。EQ 和交叉淡化重整後復原。
-
-![Bumblebee Voice 機械蜂與收音機](web/assets/images/bee.png)
 
 ## 先選使用方式
 
@@ -145,7 +145,6 @@
 先錄製幾個回答，在波形下方標字並加入拼句庫。到「LABS」按「進入實驗」，輸入問題或按「開始說話」再按一次送出，單回合錄音上限 30 秒。對話錄音不會加入素材庫。常用問答每行填寫一組，例如 `聽得到嗎=收到`，右側要有相符素材。匹配後直接播放，無需文字模型。
 
 其他問題交由本機 AI 回答。有素材時模型從文字庫挑選最多三個短語，也可放棄回答。素材不足只顯示文字或缺詞提示。可按「打斷」或開始下一句，已送出的本機推論仍可能在背景結束，過期結果不會播放。這是按鍵式輪流對話，沒有持續監聽或同步口譯。常用問答存在瀏覽器。對話歷史最多儲存最近 20 則回答及可播放的混音，重整後仍可重播。打斷不會清除紀錄。移除原始素材不會刪除已存的回覆音訊，請使用「清除對話歷史」獨立刪除。歷史不含在 .bee 備份。首次模型下載需要網路，提問與音訊僅送往本機服務。
-
 
 ## 素材庫與跨頻道拼句
 

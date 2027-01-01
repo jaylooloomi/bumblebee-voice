@@ -12,7 +12,7 @@
   <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/lang-繁體中文-green" alt="繁體中文"></a>
 </p>
 
-<p align="center"><img src="web/assets/images/bee.png" alt="Bumblebee Voice mechanical bee with a radio" width="480"></p>
+<p align="center"><img src="docs/images/hero.webp" alt="A yellow-and-black mechanical bumblebee with copper coils and glass wings stands on the tuning knob of a vintage radio, with a glowing amber dial and a studio microphone behind it; a soft amber sound wave stretches across the dark background to the left." width="100%"></p>
 
 <p align="center">
   <b><a href="https://jaylooloomi.github.io/bumblebee-voice/">Try it in the browser</a></b> ·
