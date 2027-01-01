@@ -12,7 +12,7 @@
   <a href="README.md"><img src="https://img.shields.io/badge/lang-English-green" alt="English"></a>
 </p>
 
-<p align="center"><img src="docs/images/hero.webp" alt="一隻黃黑相間、帶銅線圈與玻璃翅膀的機械大黃蜂站在復古收音機的調頻旋鈕上，後方是發出琥珀色光的刻度盤和錄音室麥克風，左側深色背景上延伸著柔和的琥珀色音波。" width="100%"></p>
+<p align="center"><a href="https://jaylooloomi.github.io/bumblebee-voice/fusion/"><img src="docs/images/landing-zh-TW.jpg" alt="Bumblebee Voice 首頁，左側是台詞輸入框，右側是機械大黃蜂，下方為 FM 調頻刻度" width="100%"></a></p>
 
 **[首頁試聽 30 種人聲](https://jaylooloomi.github.io/bumblebee-voice/)** · [LABS 實驗室](https://jaylooloomi.github.io/bumblebee-voice/studio.html#labs) · [DJ 混音台](https://jaylooloomi.github.io/bumblebee-voice/studio.html) · [下載示範 WAV](https://jaylooloomi.github.io/bumblebee-voice/demo.wav) · [本機安裝](#開始使用)
 
