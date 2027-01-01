@@ -132,7 +132,6 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <button id="applyTrim">更新</button><button id="drop">移除</button></div>
 <output id="trackStatus"></output><div id="master" hidden><a id="exportMix" download="bee-mix.wav">下載時間軸 WAV</a>　<small>套用目前設定，不含現場搓碟動作</small></div></div></section>
 </main>
-<footer><a href="#labs">LABS</a></footer>
 <dialog id="punch"><h3 id="promptWord"></h3><p id="punchState" role="status"></p>
 <button id="finishGap" disabled>停止並加入拼句</button><button id="cancelGap">取消</button></dialog>
 <script src="engine/radio/stations.js?v=7"></script>
@@ -151,7 +150,7 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <script src="engine/speech/intent.js?v=23"></script><script src="engine/speech/projection.js?v=23"></script><script src="engine/speech/performance.js?v=23"></script><script src="engine/speech/director.js?v=23"></script><script src="engine/radio/airwaves.js?v=30"></script><script src="engine/radio/cinema.js?v=30"></script><script src="engine/speech/speech.js?v=31"></script>
 <script>
 const dock=el('tools')
-const toolLinks=[...document.querySelectorAll('header nav a,footer a,#labs a,#speech a[href^="#"],.chatHead a,#tracks a[href^="#"]')]
+const toolLinks=[...document.querySelectorAll('header nav a,#labs a,#speech a[href^="#"],.chatHead a,#tracks a[href^="#"]')]
 const sections=[...dock.querySelectorAll('section')]
 const group=id=>['speech','talk','labs','rewrite','tracks'].includes(id)?id:'sample'
 function showTool(id){
@@ -186,7 +185,7 @@ function openTool(id){
   history.replaceState(null,'','#'+id)
   showTool(id)
 }
-document.querySelectorAll('header nav a,footer a,#labs a,#speech a[href^="#"],.chatHead a,#tracks a[href^="#"],.toolTitle a').forEach(a=>a.onclick=e=>{
+document.querySelectorAll('header nav a,#labs a,#speech a[href^="#"],.chatHead a,#tracks a[href^="#"],.toolTitle a').forEach(a=>a.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey)return
   e.preventDefault()
   if(a.hash==='#rewrite'){
@@ -206,7 +205,7 @@ el('accept').addEventListener('click',()=>openTool('effects'))
 el('quickTrack').addEventListener('click',()=>openTool('tracks'))
 el('compose').addEventListener('click',()=>{if(clips.length||bank.length)openTool('effects')})
 </script>
-<script src="studio/shell/studio-i18n.js?v=38"></script>
+<script src="studio/shell/studio-i18n.js?v=39"></script>
 </html>
 
 <script src="studio/mixer/meters.js"></script>

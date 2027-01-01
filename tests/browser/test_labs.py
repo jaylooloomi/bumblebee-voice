@@ -11,7 +11,11 @@ with sync_playwright() as p:
         for w in (320,390,768,1060,1440):
             t.set_viewport_size(dict(width=w,height=810))
             assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),(route,w)
-        t.click('footer a[href$="#labs"]')
+        if route != 'fusion/':
+            assert not t.locator('a[href$="#labs"]:visible').count()
+            continue
+        assert t.locator('a[href$="#labs"]').count()==1
+        t.click('footer a:last-child[href$="#labs"]')
         t.wait_for_selector('#labs')
         t.click('#labs a')
         t.wait_for_selector('#question')
