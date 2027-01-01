@@ -785,7 +785,7 @@
     try{
       const response=await fetch(src)
       if(!response.ok)throw new Error('audio unavailable')
-      const file=new File([await response.blob()],'voice-fm-bee.wav',{type:'audio/wav'})
+      const file=new File([await response.blob()],'bumblebee-voice.wav',{type:'audio/wav'})
       if(src!==audio.src)return
       if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]})
       else{ $('save').click();showStatus(()=>tr('downloaded') )}

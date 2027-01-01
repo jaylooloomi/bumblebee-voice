@@ -120,6 +120,8 @@ AI 語意改寫|AI rewrite|AI 書き換え|AI 재작성
 先把回覆片段加入素材庫，再設定常用問答。送出相符的問題，就能播放你的片段。|Add clips to the library and set up quick replies. Send a matching question to play your clips.|素材を追加し、定型応答を設定します。登録した質問を送ると音声が流れます。|클립을 추가하고 빠른 답변을 설정하세요. 등록한 질문을 보내면 클립이 재생됩니다.
 語音與 AI|Voice & AI|音声と AI|음성 및 AI
 語音提問與 AI 自動回覆需要本機版。|Voice input and AI replies require the local app.|音声入力と AI 応答にはローカル版が必要です。|음성 입력과 AI 답변에는 로컬 버전이 필요합니다.
+進入實驗|Try it|試してみる|체험하기
+在網頁設定常用問答，輸入問題就能播放自己的回覆。麥克風提問與 AI 回答需安裝本機版。|Set up quick replies and play your own clips. Voice input and AI replies require the local app.|定型応答を設定して自分の音声を再生。音声入力と AI 応答にはローカル版が必要です。|빠른 답변을 설정해 내 클립을 재생하세요. 음성 입력과 AI 답변은 로컬 앱이 필요합니다.
 大黃蜂對話|Radio chat|ラジオ対話|라디오 대화
 先把可用回覆加入素材庫。輸入問題或按一次錄音，再按一次送出。回覆只用你的片段發聲。可設定常用問答，命中時直接播放。|Add replies to the library. Type a question or tap to record and tap again to send. Replies use your clips. Save common replies below.|素材を追加し、質問を入力するか、タップで録音・再タップで送信。素材で返答します。定型応答も設定できます。|소스에 답변을 추가하세요. 질문을 입력하거나 한 번 눌러 녹음하고 다시 눌러 전송하세요. 저장한 클립으로 답변합니다. 자주 쓰는 답변을 설정할 수 있습니다.
 問我一句話…|Ask a question…|質問を入力…|질문 입력…
@@ -251,14 +253,14 @@ function apply(code){
   locale=Math.max(0,locales.indexOf(code))
   ui.value=locales[locale]
   document.documentElement.lang=ui.value
-  document.title=tr('DJ 混音台')+' · Voice FM Bee'
+  document.title=(dock.classList.contains('conversation')?'LABS':tr('DJ 混音台'))+' · Bumblebee Voice'
   scan(document.body)
   for(const [e,k,v] of attrs)e.setAttribute(k,tr(v))
   for(const sel of [el('preset'),el('speaker')])for(const opt of sel.options)
     if(stationsData.some(([id])=>id===opt.value))opt.text=roleName(opt.value)
   for(const opt of el('ambience').options)opt.text=tr(opt.dataset.source)
   for(const clip of document.querySelectorAll('.rail button[data-bed]'))clip.firstChild.data=tr(clip.dataset.bed)
-  if(!dock.hidden)el('toolName').textContent=document.querySelector('#tracks a[aria-current],header nav a[href="#talk"][aria-current]').textContent
+  if(!dock.hidden)el('toolName').textContent=document.querySelector('#tracks a[aria-current],header nav a[href="#labs"][aria-current]').textContent
 }
 for(const opt of el('ambience').options)opt.dataset.source=opt.text
 let initial
