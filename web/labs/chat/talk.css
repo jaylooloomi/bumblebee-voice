@@ -1,0 +1,56 @@
+#workspace:has(#tools.conversation){max-width:1180px}
+#tools.conversation{padding:0;border:0;background:none;overflow:visible}
+.conversation .toolTitle{display:none}
+#tools #talk{display:grid;grid-template-columns:minmax(0,1fr) clamp(278px,29%,350px);gap:16px;padding:0;border:0}
+.chatMain,.chatSide>div,.chatSide details{background:#1c1c1e;border:1px solid #474138;border-radius:16px;min-width:0}
+.chatMain{display:flex;flex-direction:column;overflow:hidden;min-height:clamp(520px,75dvh,740px)}
+.chatHead,.chatControls,.chatEntry{display:flex;align-items:center;gap:10px}
+.chatHead{padding:16px 20px;border-bottom:1px solid #403b34}
+.chatHead h1{margin:0;font-size:20px;line-height:26px}
+#talk button{width:auto;margin:0;border-radius:9px;padding:8px 15px;font-size:13px}
+#talk #wipe{margin-left:auto;background:none;color:#c0b7a9;font-weight:500;padding:6px}
+#talk #wipe:hover{color:#ff9381}
+.messages{flex:1;display:grid;min-height:172px;background:#121213}
+.welcome{display:flex;flex-direction:column;justify-content:center;align-items:start;padding:7%;background:linear-gradient(90deg,#100e0bee 0%,#100e0b99 45%,#100e0b16),url(../../assets/images/bee.png) 70% center/cover}
+.welcome div{font:700 12px monospace;color:#ffca41;letter-spacing:2px}
+.welcome strong{font-size:clamp(20px,3vw,38px);line-height:1.4;margin-top:12px;text-shadow:0 2px 8px #000}
+#log:empty,#log:not(:empty)+.welcome,.chatMain:not(:has(#log>div)) #wipe{display:none}
+#talk #log{padding:14px;max-height:clamp(260px,48dvh,500px);scrollbar-width:thin}
+#talk #log>div{border:1px solid #40382a;background:#25221d;padding:12px 16px;margin-bottom:10px;border-radius:12px;flex-wrap:wrap}
+#tools #talk p{height:auto;margin:0;overflow:visible;font-size:14px;line-height:1.75}
+#talk #log p::first-line{color:#ffcf65}
+.chatFoot{padding:16px 20px;border-top:1px solid #413d34}
+#talk #question{background:#101012;border-color:#5c5342;min-width:0;height:46px;font-size:16px}
+#talk :is(input,textarea):focus{outline:2px solid #ffc437}
+#talk #ask{flex:0 0 94px;height:46px}
+.chatControls{margin-top:12px;flex-wrap:wrap}
+#talk :is(#interrupt,#speak,#log button){color:#ffda83;border:1px solid #655331;background:#30291e}
+#talk #interrupt{color:#ddd;background:#272729;border-color:#49494a}
+#talk #logNote{margin-left:auto;color:#b9b4ab}
+#talk #dialogue{margin:0 0 12px;max-height:130px;overflow:auto;color:#ffdc94}
+#dialogue:empty{display:none}
+.chatSide{display:grid;gap:12px;align-content:start;min-width:0}
+.chatSide>div,.chatSide details{padding:18px}
+.chatSide b,.chatSide summary{font-size:16px;color:#ffda80;font-weight:700}
+.chatSide summary{cursor:pointer}
+#tools #talk .chatSide p,.chatSide label{display:block;color:#c8c5be;margin:10px 0}
+.chatSide a{display:inline-block;color:#ffcb50;text-decoration:none;font-weight:700}
+.chatSide a::after{content:" ↗"}
+#rules{display:block;margin-top:10px;resize:vertical;background:#121214}
+@media(max-width:760px){
+ #tools #talk{grid-template-columns:100%}
+ .chatMain{min-height:435px}
+ .chatHead,.chatFoot{padding:12px}
+ #talk #logNote{width:100%}
+ #talk #ask{flex-basis:72px}
+ .chatHead h1{font-size:16px}
+ #talk #wipe{font-size:12px}
+}
+#tools #labs{background:linear-gradient(90deg,#0d0a08 5%,#110d09bc 49%,transparent),url(../../assets/images/bee.png) center/cover;border:1px solid #70532d;border-radius:18px;padding:clamp(24px,6vw,82px)}
+#labs small{letter-spacing:2px;font:bold 13px monospace}
+#labs h1{margin:28px 0 18px;line-height:1.2}
+#tools #labs p{font-size:16px;max-width:420px;line-height:1.8;color:#fff3dc;text-shadow:0 1px 4px #000}
+#labs a{display:inline-block;background:#ffc634;color:#19130c;border-radius:9px;padding:12px 20px;text-decoration:none;font-weight:bold;margin-top:16px}
+.chatHead a{font:bold 12px monospace;text-decoration:none}
+.chatHead{flex-wrap:wrap}
+@media(max-width:620px){#tools #labs{background-position:70% center;background-blend-mode:multiply}}

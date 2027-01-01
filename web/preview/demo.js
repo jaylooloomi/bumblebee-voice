@@ -1,0 +1,168 @@
+;(()=>{
+  // Kokoro voice, speech speed, playback pitch ratio, studio filter, wet mix.
+  const voices={
+    tv:['af_sarah',1,1,'tv',.8], walkie:['am_eric',1.16,.94,'walkie',1],
+    fm:['am_michael',.92,.93,'fm',1], am:['bm_george',1.03,1.05,'am',1],
+    orbit:['bf_alice',.92,1.05,'orbit',.92], stadium:['am_puck',1.14,1,'stadium',1],
+    shop:['af_bella',1.27,1.08,'fm',.65], weather:['af_nova',1.03,1.06,'clean',0],
+    night:['af_nicole',.81,.96,'fm',.66], nature:['bf_emma',.86,.95,'clean',0],
+    trailer:['am_onyx',.8,.83,'hall',.62], ad:['am_liam',1.18,1.15,'am',.65],
+    pilot:['af_kore',1.25,.98,'walkie',.85], chief:['am_fenrir',1.08,.88,'stadium',.7],
+    rescue:['am_echo',1.29,1.03,'phone',.88], tower:['af_alloy',.98,.97,'phone',.96],
+    cab:['am_adam',1.18,.94,'tape',.69], sub:['bm_daniel',.88,.89,'orbit',.87],
+    west:['am_santa',.84,.97,'tape',.93], boss:['bm_lewis',.86,.82,'fm',.97],
+    sir:['bf_isabella',.93,1,'clean',0], panic:['af_jessica',1.3,1.16,'tremolo',.33],
+    hero:['bm_fable',1.01,.95,'hall',.58], lab:['bf_lily',1.09,1.1,'chorus',.93],
+    toon:['af_sky',1.1,1.32,'pixel',.22], rock:['am_fenrir',1.16,1.09,'chorus',.79],
+    rap:['am_puck',1.28,.92,'fm',.92], market:['af_heart',.89,1.05,'tv',.93],
+    metro:['af_aoede',.92,.96,'stadium',.75], auto:['af_river',1,1,'robot',.35]
+  }
+  async function synth(model,{line,id},steel){
+    const tw=model===taiwan
+    const [voice,speed,pitch,channel,wet,gain]=tw?twProfiles[id]:voices[id]
+    const raw=await model.generate(line,{voice,speed,id})
+    const rate=44100
+    const frames=Math.ceil(raw.audio.length*rate/raw.sampling_rate/pitch*(tw?1.05:1))
+    const ctx=new OfflineAudioContext(1,frames,rate)
+    const node=ctx.createBufferSource()
+    node.buffer=ctx.createBuffer(1,raw.audio.length,raw.sampling_rate)
+    node.buffer.copyToChannel(raw.audio,0)
+    node.playbackRate.value=pitch
+    if(gain){
+      const eq=ctx.createBiquadFilter()
+      eq.type='highshelf'
+      eq.frequency.value=1800
+      eq.gain.value=gain
+      node.connect(eq).connect(ctx.destination)
+    }else node.connect(ctx.destination)
+    if(tw){
+      // Small pitch contours distinguish delivery without flattening lexical tones.
+      const contour={
+        stadium:[-90,70,155,90,-55],am:[45,15,-60],orbit:[65,0,30],
+        rock:[-55,45,-35,80,-80],rap:[30,-55,45,-70,55,-45,20],panic:[0,80,-50,85,125],
+        shop:[-40,30,85,20,90],lab:[-80,110,-90,75],sir:[50,10,-15,-70],
+        west:[-50,30,-100],boss:[20,-30,-80],chief:[65,10,-110],hero:[-65,65,90,-25]
+      }[id]
+      if(contour)node.detune.setValueCurveAtTime(Float32Array.from(contour),0,frames/rate)
+    }
+    node.start()
+    const buffer=await ctx.startRendering()
+    return {tw,file:{buffer},start:0,end:buffer.duration,channel:steel?'steel':channel,wet:steel?1:wet}
+  }
+  const $=id=>document.getElementById(id)
+  const line=$('line'),lang=$('lang'),go=$('go'),audio=document.querySelector('audio')
+  const status=document.querySelector('output'),dialog=document.querySelector('dialog')
+  const layouts={
+    A:['極簡搜尋','VOICE  /  SHUFFLE','這句話，誰來說？'],
+    B:['雙層輸入','●  ON AIR   /   FM BEE','一句話，輪流說。'],
+    C:['復古電台','FM  98.0   •   STEREO','轉到你的頻率']
+  }
+  function layout(){
+    const id=Object.hasOwn(layouts,location.hash.slice(1))?location.hash.slice(1):'A'
+    document.body.className=id
+    const [name,kicker,title]=layouts[id]
+    $('variant').textContent=id+'　'+name
+    document.querySelector('.eyebrow').textContent=kicker
+    document.querySelector('h1').textContent=title
+    document.querySelectorAll('nav a').forEach(a=>{
+      if(a.textContent===id)a.setAttribute('aria-current','page')
+      else a.removeAttribute('aria-current')
+    })
+  }
+  window.onhashchange=layout
+  layout()
+  const names=new Map(stationsData.map(([id,name])=>[id,name]))
+  let selected=[],previous,engine,taiwan,job
+  for(const [id,name] of names){
+    const label=document.createElement('label'),box=document.createElement('input')
+    box.type='checkbox'
+    box.value=id
+    label.append(box,name)
+    $('list').append(label)
+  }
+  const boxes=[...$('list').querySelectorAll('input')]
+  $('roles').onclick=()=>{
+    boxes.forEach(b=>b.checked=selected.includes(b.value))
+    dialog.showModal()
+  }
+  $('all').onclick=()=>boxes.forEach(b=>b.checked=false)
+  dialog.querySelector('form').onsubmit=()=>{
+    selected=boxes.filter(b=>b.checked).map(b=>b.value)
+    $('roles').textContent=selected.length===1?names.get(selected[0]):selected.length?'自選 '+selected.length+' 人':'隨機 30 人'
+  }
+  const prompt='輸入台詞後按 Enter，或留白試聽範例'
+  status.textContent=prompt
+  lang.onchange=()=>line.placeholder=lang.value==='tw'?'輸入一句話，聽聽誰來接力':'Type a line to hear it remixed'
+  function assign(text,tw){
+    const pool=selected.length?[...selected]:[...names.keys()]
+    let chunks=text.split(/(?<=[。！？、，；!?;])\s*|(?<=[.,])\s+/u).map(s=>s.trim()).filter(clean)
+    if(tw)chunks=chunks.flatMap(s=>s.match(/.{1,36}/gu)).filter(clean)
+    if(chunks.length===1&&pool.length>1){
+      const tokens=tw?[...new Intl.Segmenter('zh-TW',{granularity:'word'}).segment(text)].map(x=>x.segment):text.split(/\s+/)
+      const count=Math.min(3,Math.max(1,Math.round(tokens.length/2)))
+      chunks=[]
+      for(let i=count;i;i--){
+        const piece=tokens.splice(0,Math.ceil(tokens.length/i)).join(tw?'':' ')
+        if(clean(piece))chunks.push(piece)
+        else if(chunks.length)chunks[chunks.length-1]+=piece
+      }
+    }
+    if(!chunks.length||chunks.length>12)throw new RangeError('請輸入 1 至 12 段台詞。')
+    let bag=[]
+    return chunks.map(line=>{
+      if(!bag.length)bag=pool.slice()
+      const choices=bag.length>1?bag.filter(id=>id!==previous):bag
+      const id=choices[Math.floor(Math.random()*choices.length)]
+      previous=id
+      bag.splice(bag.indexOf(id),1)
+      return {id,line}
+    })
+  }
+  function state(busy){
+    go.querySelector('span').textContent=busy?'■':'▶'
+    go.querySelector('b').textContent=busy?'取消合成':'隨機播放'
+    go.setAttribute('aria-label',busy?'取消合成':'隨機配音並播放')
+    for(const el of [line,lang,$('roles')])el.disabled=busy
+  }
+  document.querySelector('main form').onsubmit=async e=>{
+    e.preventDefault()
+    if(job){job.abort();status.textContent='正在取消…';return}
+    const tw=lang.value==='tw'
+    const text=line.value.trim()||(tw?'全員注意，鎖定目標，出發！':'Stay close. I hear you. Let’s go!')
+    if(tw?/[a-z]/i.test(text):/[^\x20-\x7e’‘“”–—…]/.test(text)){
+      status.textContent=tw?'請輸入繁體中文，或切換至 English。':'請輸入英文，或切換至台灣華語。'
+      return
+    }
+    job=new AbortController()
+    const {signal}=job
+    state(true)
+    audio.pause()
+    audio.hidden=true
+    try{
+      const parts=assign(text,tw)
+      if(tw&&!taiwan){
+        status.textContent='首次載入台灣華語模型，約 75 MB…'
+        taiwan=await loadTaiwan(signal)
+      }else if(!tw&&!engine){
+        status.textContent='首次載入英文模型，約 110 MB…'
+        const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
+        signal.throwIfAborted()
+        engine=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'})
+      }
+      const path=[]
+      for(const part of parts){
+        signal.throwIfAborted()
+        status.textContent='配音中 '+(path.length+1)+' / '+parts.length+'　'+names.get(part.id)
+        path.push(await synth(tw?taiwan:engine,part,false))
+      }
+      signal.throwIfAborted()
+      if(audio.src)URL.revokeObjectURL(audio.src)
+      audio.src=URL.createObjectURL(new Blob([render(path,true)],{type:'audio/wav'}))
+      audio.hidden=false
+      status.textContent=parts.map(p=>names.get(p.id)).join(' → ')
+      try{await audio.play()}catch{status.textContent+='　請按下方播放鍵'}
+    }catch(err){
+      status.textContent=signal.aborted?prompt:err instanceof RangeError?err.message:'合成失敗，請檢查連線後再試。'
+    }finally{job=null;state(false)}
+  }
+})()

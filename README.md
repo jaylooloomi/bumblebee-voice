@@ -14,7 +14,7 @@
 
 預錄範例每句有兩種錄音可切換，局部換角不下載模型。自訂台詞從所選角色中換人，未指定時使用該語言前十名。只選一人時無法換角。更換配音語言、模式或合成新台詞會開始新的編輯，切換介面語言保留鎖定。編輯狀態僅保留在當前頁面，請在離開前下載。
 
-使用支援 HTTP Range 的本機伺服器，執行 `python3 test_segments.py http://127.0.0.1:8944/` 測試中英範例與下載，`python3 test_custom_segments.py http://127.0.0.1:8944/` 測試模擬模型的推理次數、原聲保留及失敗回復。
+使用支援 HTTP Range 的本機伺服器，執行 `python3 tests/browser/test_segments.py http://127.0.0.1:8944/` 測試中英範例與下載，`python3 tests/browser/test_custom_segments.py http://127.0.0.1:8944/` 測試模擬模型的推理次數、原聲保留及失敗回復。
 
 ### 編輯時間與匯出
 
@@ -23,7 +23,7 @@
 - 單句 WAV 擷取成品中從這句起點到下一句起點的聲音，包含停頓及轉場。SRT 使用相同切點，涵蓋整份成品。修改時間後請重新匯出字幕。
 - [手機編輯介面](docs/playback/segment-edit.png) · [English](docs/playback/en.md) · [日本語](docs/playback/ja.md) · [한국어](docs/playback/ko.md)
 
-用支援 HTTP Range 的靜態伺服器執行 `python3 test_edit.py http://127.0.0.1:8944/`，驗證逐句編輯、四語版面、音訊樣本與字幕時間。
+用支援 HTTP Range 的靜態伺服器執行 `python3 tests/browser/test_edit.py http://127.0.0.1:8944/`，驗證逐句編輯、四語版面、音訊樣本與字幕時間。
 
 ## 自訂台詞的喊聲
 
@@ -37,7 +37,7 @@
 
 - 內建五種原創廣播短句，由現有 Kokoro 英語和 Bopomo 台灣華語模型合成，沿用下方模型授權與非商用限制。音訊隨程式提供，不會連線收聽電台。
 - 天氣「今天台北多雲」／Cloudy skies today、警用「各單位請注意」／All units respond、購物「限時特價」／Only today、電台「歡迎收聽」／Welcome back、交通「下一站，台北」／Next stop, downtown。
-- `airwaves.js` 是各段開頭約一秒的 12 kHz 單聲道有符號 8-bit PCM。用 Node 22 執行 `node build-demos.cjs` 重建八組試聽，再執行 `node test-hunting.cjs` 驗證避開相鄰角色、插播間隔和字幕切點。
+- `airwaves.js` 是各段開頭約一秒的 12 kHz 單聲道有符號 8-bit PCM。用 Node 22 執行 `node scripts/build-demos.cjs` 重建八組試聽，再執行 `node tests/engine/test-hunting.cjs` 驗證避開相鄰角色、插播間隔和字幕切點。
 
 ## 四種演出模式
 
@@ -45,18 +45,18 @@
 
 | 模式 | 聽感 | 英文 | 台灣華語 |
 |---|---|---|---|
-| 電影切台 | 手轉調頻與錯台人聲 | [播放](fusion/v2-en-cinematic.wav) | [播放](fusion/v2-tw-cinematic.wav) |
-| 瘋狂搜台 | 快速跳台、碎片與顫音 | [播放](fusion/v2-en-chaos.wav) | [播放](fusion/v2-tw-chaos.wav) |
-| 復古電波 | 窄頻、底噪與轉速漂移 | [播放](fusion/v2-en-vintage.wav) | [播放](fusion/v2-tw-vintage.wav) |
-| 機械覺醒 | 逐步轉為金屬共鳴的機械人聲 | [播放](fusion/v2-en-core.wav) | [播放](fusion/v2-tw-core.wav) |
+| 電影切台 | 手轉調頻與錯台人聲 | [播放](web/assets/audio/demos/v2-en-cinematic.wav) | [播放](web/assets/audio/demos/v2-tw-cinematic.wav) |
+| 瘋狂搜台 | 快速跳台、碎片與顫音 | [播放](web/assets/audio/demos/v2-en-chaos.wav) | [播放](web/assets/audio/demos/v2-tw-chaos.wav) |
+| 復古電波 | 窄頻、底噪與轉速漂移 | [播放](web/assets/audio/demos/v2-en-vintage.wav) | [播放](web/assets/audio/demos/v2-tw-vintage.wav) |
+| 機械覺醒 | 逐步轉為金屬共鳴的機械人聲 | [播放](web/assets/audio/demos/v2-en-core.wav) | [播放](web/assets/audio/demos/v2-tw-core.wav) |
 
 自訂合成預設從各語言辨識度前十名挑選，也可自選角色。瀏覽器用英文單字和中文相鄰字詞判斷緊急、軍事、喜劇、溫柔、英雄或中性語氣，搭配 60 段樣本的音高及頻譜決定角色順序。這個輕量分類器可能誤判反諷。五種轉場包含跳台、掃頻、搜台、電子滑音和斷訊。指針跟隨模擬頻率，音量條讀取實際音訊的五段頻帶。
 
-執行 `node build-demos.cjs` 可重建八段試聽與切台時間。新增的 `demo-src/` 是以本文所列 Bopomo 模型合成並調整語速、音高的華語素材，同樣採 CC BY-NC-SA 4.0。
+執行 `node scripts/build-demos.cjs` 可重建八段試聽與切台時間。新增的 `web/assets/audio/demos/demo-src/` 是以本文所列 Bopomo 模型合成並調整語速、音高的華語素材，同樣採 CC BY-NC-SA 4.0。
 
 [雙轉盤混音台](https://jaylooloomi.github.io/bumblebee-voice/studio.html#tracks) 預設開啟混音台，在「素材庫」按「雙台示範」即可試聽。從上方工具列打開配音、素材、錄音剪輯、音效拼句、改寫或對話，按 Esc 收起面板。合成後可直接送到 A 或 B 盤。A、B 各有獨立播放鍵。按住盤面拖動即可正反搓碟，放開後恢復原來的播放狀態。C1–C4 跳到該軌前四個片段。按「四軌從頭播放」重新同步。各軌 EQ、音量、靜音及 A/B 交叉淡化會即時生效。按「現場錄製」即可錄下四軌輸出，包括搓碟、EQ、靜音、交叉淡化及停頓。停止後可切換 TAKE、重播並下載現場 WAV（44.1 kHz、16 位元、單聲道）。停止後自動儲存在同一瀏覽器的 IndexedDB，可重新命名、刪除或送回 A、B 盤。刪除原錄音會保留已送盤的素材。清除網站資料或離開無痕模式可能失去錄音，重要版本請下載備份。環境軌提供窗邊雨聲、車內引擎及電台底噪，每段 6 秒，可試聽後加入。「下載時間軸 WAV」則套用目前參數到整條時間軸。請使用支援 AudioWorklet 的瀏覽器，透過 HTTPS 或 localhost 開啟。EQ 和交叉淡化重整後復原。
 
-![Bumblebee Voice 機械蜂與收音機](bee.png)
+![Bumblebee Voice 機械蜂與收音機](web/assets/images/bee.png)
 
 ## 先選使用方式
 
@@ -75,15 +75,15 @@
 2. 語言預設自動偵測。輸入「大家好，我是大黃蜂。我們一起出發吧！」或 `Stay close. I can hear you. Let’s go!`。每次最多 240 字元、12 段。中文標點或換行可以分段，英文標點後請加空白。切台模式遇到單句會依字數拆為最多三段。
 3. 按「合成語音」，完成後可播放、下載 WAV 或整段加入素材庫，繼續剪輯與混音。取消時仍需等當前下載或推論結束。
 
-英文首次合成從 jsDelivr 和 Hugging Face 下載約 110 MB 的程式與語音模型，需支援 WebAssembly，建議使用近期桌面 Chromium。文字與音訊在瀏覽器處理。使用 [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) 的 28 個英語聲線搭配語速、音高與頻道效果，形成 30 個角色設定。合成聲音與預錄示範不同。測試可在啟動本機服務後執行 `python test_speech.py`，需要網路。
+英文首次合成從 jsDelivr 和 Hugging Face 下載約 110 MB 的程式與語音模型，需支援 WebAssembly，建議使用近期桌面 Chromium。文字與音訊在瀏覽器處理。使用 [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) 的 28 個英語聲線搭配語速、音高與頻道效果，形成 30 個角色設定。合成聲音與預錄示範不同。測試可在啟動本機服務後執行 `python tests/integration/test_speech.py`，需要網路。
 
 ### 台灣華語
 
-直接點首頁角色即可試聽中文成品，無須下載模型。工作室初次合成中文會從 Hugging Face 和 jsDelivr 下載約 75 MB，使用 ONNX Runtime Web 在瀏覽器內推論。台詞請用繁體中文，數字逐位念，中英請分開合成。多音字、人名和地名仍可能誤讀。測試指令為 `python test_speech.py --tw`。
+直接點首頁角色即可試聽中文成品，無須下載模型。工作室初次合成中文會從 Hugging Face 和 jsDelivr 下載約 75 MB，使用 ONNX Runtime Web 在瀏覽器內推論。台詞請用繁體中文，數字逐位念，中英請分開合成。多音字、人名和地名仍可能誤讀。測試指令為 `python tests/integration/test_speech.py --tw`。
 
 - 使用 [evan1liu 的 Bopomo Taiwanese VITS](https://huggingface.co/evan1liu/bopomo-taiwanese-vits-onnx/tree/197e66a1a4b512e955850b99c17cc6f57a56527d)，模型採 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，限非商用。模型權重未修改，按需載入。首頁 `tw-*.wav` 使用本模型合成後調整節奏、音高、等化與頻道效果，這批試聽檔亦以 CC BY-NC-SA 4.0 提供。
 - 30 個角色共享明朗女聲、沉穩男聲、自然女聲三個基礎聲線。角色效果會改變聽感，部分仍可聽出同一人。六種切台風格沿用英文版的輪播順序。
-- 繁體中文注音詞典整理自 [小麥注音](https://github.com/openvanilla/McBopomofo/tree/master/Source/Data) 的 BPMFBase、BPMFMappings 和 heterophony1，詳見 [MIT 授權](McBopomofo.txt)。
+- 繁體中文注音詞典整理自 [小麥注音](https://github.com/openvanilla/McBopomofo/tree/master/Source/Data) 的 BPMFBase、BPMFMappings 和 heterophony1，詳見 [MIT 授權](web/assets/dictionaries/McBopomofo.txt)。
 
 ## 免錄音試用
 
@@ -99,9 +99,9 @@
 
 另有三種示範可直接比較。
 
-- [城市切台](demo.wav)　電視新聞女主播說「I wish」，巡警透過對講機接「to stay」，最後由 FM 男 DJ 說完「with the boy」。
-- [中文跨時空切台](tw-encore.wav) · [英文版](encore.wav)　復古 AM 播報員、太空女領航員、球場主播依序接話。
-- [鋼芯真聲](steel.wav)　用同一位 [男 DJ](fm.wav) 的乾聲疊加降調約三個半音的副聲、雙頻金屬振動與短反射。沒有取用電影音軌。工作室選「固定音色」和「鋼芯真聲」即可用自己的錄音調整強度。
+- [城市切台](web/assets/audio/demos/demo.wav)　電視新聞女主播說「I wish」，巡警透過對講機接「to stay」，最後由 FM 男 DJ 說完「with the boy」。
+- [中文跨時空切台](web/assets/audio/demos/tw-encore.wav) · [英文版](web/assets/audio/demos/encore.wav)　復古 AM 播報員、太空女領航員、球場主播依序接話。
+- [鋼芯真聲](web/assets/audio/demos/steel.wav)　用同一位 [男 DJ](web/assets/audio/roles/en/fm.wav) 的乾聲疊加降調約三個半音的副聲、雙頻金屬振動與短反射。沒有取用電影音軌。工作室選「固定音色」和「鋼芯真聲」即可用自己的錄音調整強度。
 
 兩組切台使用不同配音素材。套用音效會保留你原本的聲線。網頁渲染和耳機監聽共用 JavaScript DSP。
 
@@ -145,7 +145,7 @@
 4. 使用同一瀏覽器、網址和連接埠重開。單聲道素材及標記寫入 IndexedDB，台詞、全域音色和頻道設定使用 localStorage。清除網站資料、無痕模式結束或空間不足可能遺失資料。共用電腦請注意錄音隱私。
 5. 定期下載 .bee 備份，包含解碼後音訊、標記及全域設定，不含原始立體聲、選區、候選序號和逐段暫時覆寫。還原會略過已存在的音檔並套用備份設定。請保留原始音檔。開啟時整庫載入記憶體，建議先用小型素材庫。
 
-[詳細開發計畫與後續目標](STUDIO-PLAN.md)
+[詳細開發計畫與後續目標](docs/STUDIO-PLAN.md)
 
 ## 聲音工作台
 
@@ -153,7 +153,7 @@
 - **歌詞拼句**　合成時可套用相同的音色，片段間切台聲可獨立開關。
 - **十五種模式**　鋼芯真聲、復古 AM、太空通訊、球場廣播、FM 收音機、映像管電視、原音、老電話、對講機、機械蜂、像素遊戲、舊磁帶、地下隧道、雙人合聲、脈衝訊號。原音仍會經單聲道混合、峰值調整與淡化。效果強度控制原音和處理訊號的混合比例。改動後請重新合成。
 
-完整功能優先順序、驗收目標與下一批 24 種預設見 [產品藍圖](ROADMAP.md)。
+完整功能優先順序、驗收目標與下一批 24 種預設見 [產品藍圖](docs/ROADMAP.md)。
 
 ## 開始使用
 
@@ -203,12 +203,12 @@ b.lrc（逐字）
 
 ## 測試
 
-Linux 環境安裝 Chromium（/usr/bin/chromium）與 Python playwright 後執行 `python3 test.py`。測試使用暫存純音檔，檢查跨檔剪輯、相鄰區間合併、WAV 長度、順序、缺字與非貪婪搜尋。
+Linux 環境安裝 Chromium（/usr/bin/chromium）與 Python playwright 後執行 `python3 tests/browser/test.py`。測試使用暫存純音檔，檢查跨檔剪輯、相鄰區間合併、WAV 長度、順序、缺字與非貪婪搜尋。
 
-主測試亦驗證備份還原、四軌剪輯、回覆中斷、首頁導航及模擬模型回應。使用真實模型時，另外啟動 studio.py 後執行 `python3 test_live.py /path/to/speech.wav "Exact English transcript"`。請用自備的 1 至 25 秒清晰英文 PCM WAV，測試會透過 Chromium 模擬麥克風並比對逐字稿。
+主測試亦驗證備份還原、四軌剪輯、回覆中斷、首頁導航及模擬模型回應。使用真實模型時，另外啟動 studio.py 後執行 `python3 tests/integration/test_live.py /path/to/speech.wav "Exact English transcript"`。請用自備的 1 至 25 秒清晰英文 PCM WAV，測試會透過 Chromium 模擬麥克風並比對逐字稿。
 
-在本機服務啟動後執行 `python3 test_experience.py`，測試首頁頻道試聽、示範匯入、模擬麥克風補錄、混音游標及歷史重播。若調整音效，在專案目錄以 `node build-demo.cjs` 從六個 voice-*.wav 乾聲檔與 stations.js 切點重建原始六台與三種示範。新增的 24 段 WAV 是獨立成品。
+在本機服務啟動後執行 `python3 tests/browser/test_experience.py`，測試首頁頻道試聽、示範匯入、模擬麥克風補錄、混音游標及歷史重播。若調整音效，在專案目錄以 `node scripts/build-demo.cjs` 從六個 voice-*.wav 乾聲檔與 stations.js 切點重建原始六台與三種示範。新增的 24 段 WAV 是獨立成品。
 
 ## 開發文件
 
-- [專案目錄重構提案與分階段驗收](docs/repository-layout.md)
+- [專案目錄結構、測試與發布](docs/repository-layout.md)
