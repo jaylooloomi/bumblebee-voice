@@ -1,4 +1,4 @@
-# Voice FM Bee ｜ 多語電台工作室開發計畫
+# Bumblebee Voice ｜ 多語電台工作室開發計畫
 
 > 實作更新：素材儲存採用瀏覽器 IndexedDB 與 .bee 備份。下方 SQLite 是預計擴大容量時評估的方案。已加入多候選、跨頻道輪播與手動逐段調整。
 

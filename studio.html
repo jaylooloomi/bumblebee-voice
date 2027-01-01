@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="bee-menu.css?v=34"><script defer src="bee-menu.js?v=34"></script>
-<title>DJ 混音台 · Voice FM Bee</title>
+<title>DJ 混音台 · Bumblebee Voice</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{background:#151615;color:#f5f3ea;font:16px/1.6 system-ui;margin:6vh auto;padding:0 5%;max-width:960px}
@@ -22,14 +22,14 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <link rel="stylesheet" href="layout31.css">
 <link rel="stylesheet" href="meters.css">
 <link rel="stylesheet" href="transport31.css">
-<link rel="stylesheet" href="talk.css?v=32">
-<header><a href="./fusion/"><i>///</i> VOICE FM BEE</a><nav aria-label="工作室工具">
-<a href="#tracks">混音台</a><a href="#talk">對話</a>
+<link rel="stylesheet" href="talk.css?v=35">
+<header><a href="./fusion/"><i>///</i> Bumblebee Voice</a><nav aria-label="工作室工具">
+<a href="#tracks">DJ 混音台</a><a href="#labs">LABS</a>
 </nav><select id="uiLang" aria-label="UI language"><option value="zh-TW">繁中</option><option value="en">EN</option><option value="ja">日本語</option><option value="ko">한국어</option></select></header>
 <main id="workspace">
 <aside id="tools" hidden aria-label="工作室工具面板">
 <div class="toolTitle"><b id="toolName"></b><a href="#tracks" aria-label="關閉工具面板">返回混音台　×</a></div>
-<p id="offlineNote" hidden>網頁版支援錄音、標記、剪輯和常用問答。AI 辨識、改寫與語音提問需要<a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">啟動本機版</a>。</p>
+<p id="offlineNote" hidden>網頁版支援錄音、標記、剪輯和常用問答。AI 辨識、改寫與語音提問需要<a href="https://github.com/jaylooloomi/bumblebee-voice#開始使用">啟動本機版</a>。</p>
 
 <section id="sample"><button id="tryDJ">▶ 雙台示範</button><div id="takes" hidden><select id="takeList" aria-label="選擇現場錄音"></select><audio id="takePlayer" controls aria-label="重播現場錄音"></audio><a id="takeSave" download>下載 WAV ↓</a>
 <div class="takeActions"><button id="renameTake">重新命名</button><button id="sendA">＋ A 盤</button><button id="sendB">＋ B 盤</button><button id="deleteTake">刪除</button></div></div><select id="preset" aria-label="示範組合"><option>城市切台</option><option>跨時空切台</option><option>中文城市切台</option><option>中文跨時空切台</option></select> <button id="demoLoad" disabled>載入示範並拼句</button><span class="description">中英切台 · 30 位角色 · 免麥克風</span>
@@ -73,15 +73,21 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <div id="choices"></div>
 <output id="plan"></output><div id="gaps"></div>
 
-<div id="result" hidden><audio id="player" controls></audio><button id="toMix">＋ 加入時間軸</button><a id="save" download="voice-fm-bee.wav">下載 WAV ↓</a></div></section>
+<div id="result" hidden><audio id="player" controls></audio><button id="toMix">＋ 加入時間軸</button><a id="save" download="bumblebee-voice.wav">下載 WAV ↓</a></div></section>
 <p id="lyricsHelp">一般 LRC 以整行剪輯。想拆到單字，請使用帶有逐字時間的增強型 LRC。</p>
 <section id="rewrite"><small>AI 語意改寫</small>
 <p>沿用拼句台詞或在這裡輸入。首次使用會下載約 1.1 GB 的本機模型。請核對數字、否定詞和語意再採用。</p>
 <input id="draft" maxlength="250" placeholder="換個說法…" aria-label="原句">
 <span class="localOnly">需本機版 · </span><button id="suggest">產生改寫</button><output id="suggestion"></output><button id="accept" hidden>採用並搜尋</button></section>
+<section id="labs">
+<small>01　 /　 BEE LABS　　 BETA</small>
+<h1>大黃蜂對話</h1>
+<p>在網頁設定常用問答，輸入問題就能播放自己的回覆。麥克風提問與 AI 回答需安裝本機版。</p>
+<a href="#talk"><span>進入實驗</span>　→</a>
+</section>
 <section id="talk">
 <div class="chatMain">
-<div class="chatHead"><svg viewBox="0 0 32 32" width="29" height="29" aria-hidden="true" fill="none" stroke="#ffc433" stroke-width="2.6" stroke-linecap="round"><path d="M3 14v4m5-9v14m5-19v24m5-18v12m5-15v18m5-12v6"/></svg><h1>大黃蜂對話</h1><button id="wipe">清除對話歷史</button></div>
+<div class="chatHead"><svg viewBox="0 0 32 32" width="29" height="29" aria-hidden="true" fill="none" stroke="#ffc433" stroke-width="2.6" stroke-linecap="round"><path d="M3 14v4m5-9v14m5-19v24m5-18v12m5-15v18m5-12v6"/></svg><h1>大黃蜂對話</h1><a href="#labs">LABS</a><button id="wipe">清除對話歷史</button></div>
 <div class="messages"><div id="log"></div><div class="welcome"><div>FM　98.5　/　BEE</div><strong>問我一句話…</strong></div></div>
 <div class="chatFoot">
 <output id="dialogue" role="status"></output><div id="replyGaps"></div>
@@ -91,7 +97,7 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <p>先把回覆片段加入素材庫，再設定常用問答。送出相符的問題，就能播放你的片段。</p>
 <a href="#sample">素材庫</a></div>
 <details open><summary>常用問答設定</summary><label>每行一組，使用半形等號分隔<textarea id="rules" rows="4" placeholder="你好=歡迎回來"></textarea></label></details>
-<div class="localOnly"><b>語音與 AI</b><p>語音提問與 AI 自動回覆需要本機版。</p><a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">啟動本機版</a></div>
+<div class="localOnly"><b>語音與 AI</b><p>語音提問與 AI 自動回覆需要本機版。</p><a href="https://github.com/jaylooloomi/bumblebee-voice#開始使用">啟動本機版</a></div>
 </div></section>
 </aside>
 <section id="tracks">
@@ -131,9 +137,9 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <script src="roles.js?v=14"></script>
 <script src="modes.js"></script>
 <script src="bee.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=35"></script>
 <script src="studio.js"></script>
-<script src="library.js"></script>
+<script src="library.js?v=35"></script>
 <script src="platter.js?v=8"></script>
 <script src="tracks.js?v=31"></script>
 <script src="live.js?v=7"></script>
@@ -142,9 +148,9 @@ input[type=range]{accent-color:#ffcf42;vertical-align:middle}
 <script src="intent.js?v=23"></script><script src="projection.js?v=23"></script><script src="performance.js?v=23"></script><script src="director.js?v=23"></script><script src="airwaves.js?v=30"></script><script src="cinema.js?v=30"></script><script src="speech.js?v=31"></script>
 <script>
 const dock=el('tools')
-const toolLinks=[...document.querySelectorAll('header nav a,#tracks a[href^="#"]')]
+const toolLinks=[...document.querySelectorAll('header nav a,#labs a,.chatHead a,#tracks a[href^="#"]')]
 const sections=[...dock.querySelectorAll('section')]
-const group=id=>['speech','talk','rewrite','tracks'].includes(id)?id:'sample'
+const group=id=>['speech','talk','labs','rewrite','tracks'].includes(id)?id:'sample'
 function showTool(id){
   if(id==='speech')id='tracks'
   if(['search','libraryTools'].includes(id))id='sample'
@@ -152,10 +158,11 @@ function showTool(id){
   if(!link)id='tracks'
   const key=group(id)
   dock.hidden=key==='tracks'
-  el('tracks').hidden=key==='talk'
-  dock.classList.toggle('conversation',key==='talk')
+  const lab=key==='talk'||key==='labs'
+  el('tracks').hidden=lab
+  dock.classList.toggle('conversation',lab)
   for(const a of toolLinks){
-    if(a.hash==='#'+id||a.hash==='#tracks'&&key!=='talk')a.setAttribute('aria-current','page')
+    if(a.hash==='#'+id||a.hash==='#tracks'&&!lab||a.hash==='#labs'&&lab)a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   }
   if(!dock.hidden){
@@ -166,14 +173,15 @@ function showTool(id){
     if(key==='sample')redraw()
     dock.scrollTop=el(id).offsetTop-el('toolName').parentElement.offsetHeight
   }
-  if(key==='talk')dock.scrollTop=0
+  if(lab)dock.scrollTop=0
+  document.title=(lab?'LABS':el('tracks').querySelector('h1').textContent)+' · Bumblebee Voice'
   window.scrollTo(0,0)
 }
 function openTool(id){
   history.replaceState(null,'','#'+id)
   showTool(id)
 }
-document.querySelectorAll('header nav a,#tracks a[href^="#"],.toolTitle a').forEach(a=>a.onclick=e=>{
+document.querySelectorAll('header nav a,#labs a,.chatHead a,#tracks a[href^="#"],.toolTitle a').forEach(a=>a.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey)return
   e.preventDefault()
   if(a.hash==='#rewrite'){
@@ -193,7 +201,7 @@ el('accept').addEventListener('click',()=>openTool('effects'))
 el('quickTrack').addEventListener('click',()=>openTool('tracks'))
 el('compose').addEventListener('click',()=>{if(clips.length||bank.length)openTool('effects')})
 </script>
-<script src="studio-i18n.js?v=32"></script>
+<script src="studio-i18n.js?v=35"></script>
 </html>
 
 <script src="meters.js"></script>

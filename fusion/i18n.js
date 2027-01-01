@@ -3,9 +3,9 @@ const landingText=(()=>{
   const locales=['zh-TW','en','ja','ko']
   const menu=document.getElementById('uiLang')
   const strings={
-    'title':['Voice FM Bee · Radio Remix','Voice FM Bee · ラジオミックス','Voice FM Bee · 라디오 리믹스'],
+    'title':['Bumblebee Voice · Radio Remix','Bumblebee Voice · ラジオミックス','Bumblebee Voice · 라디오 리믹스'],
     'nav a[href="#features"]':['Features','機能紹介','기능 소개'],
-    'nav .cta':['Studio','スタジオ','스튜디오'],
+    'nav .cta':['DJ Mixer','DJミキサー','DJ 믹서'],
     'h1':['Your line,','声をつないで','목소리를 모아'],
     'h1 em':['remixed.','君の言葉に。','한마디로.'],
     '.lead':['Type in English or Taiwanese Mandarin. The top 10 voices take turns.','英語か台湾華語で入力。上位10人がランダムに読み上げます。','영어나 대만 중국어로 입력하세요. 상위 10명이 무작위로 돌아가며 읽어요.'],
@@ -22,10 +22,10 @@ const landingText=(()=>{
     '#features a:first-child h2':['Four tracks, one scene.','4トラックで会話を作る','네 트랙으로 만드는 대화'],
     '#features a:first-child p':['Alternate two voices, add transitions and ambience, adjust each track and export a WAV.','2人の声を交互に並べて、切替音と環境音を追加。各音量を調整し、WAVで保存できます。','두 목소리 사이에 전환 효과를 넣고 배경음을 추가하세요. 각 트랙의 음량을 조절해 WAV로 저장할 수 있어요.'],
     '#features a:first-child b':['Open mixer ↗','ミキサーを開く ↗','믹서 열기 ↗'],
-    '#features a:nth-child(2) small':['02 / LIVE　WEB','02 / LIVE　ウェブ版','02 / LIVE　웹'],
+    '#features a:nth-child(2) small':['02 / LABS　BETA','02 / LABS　BETA','02 / LABS　BETA'],
     '#features a:nth-child(2) h2':['Reply with your clips.','音声素材で答える','내 녹음으로 답하기'],
     '#features a:nth-child(2) p':['Set up replies in your browser and type a question to play one. Voice input and AI replies require local installation.','ブラウザで質問と回答を登録し、質問を入力すると音声で再生。音声入力とAI回答にはローカル版が必要です。','브라우저에 질문과 답을 등록하고 질문을 입력해 답을 들으세요. 음성 입력과 AI 답변은 로컬 설치가 필요해요.'],
-    '#features a:nth-child(2) b':['Set up replies ↗','回答を設定 ↗','답변 설정 ↗'],
+    '#features a:nth-child(2) b':['LABS ↗','LABS ↗','LABS ↗'],
     '#ai small':['03 / REWRITE　LOCAL','03 / REWRITE　ローカル版','03 / REWRITE　로컬'],
     '#ai h2':['Missing a word?','足りない言葉を言い換える','빠진 단어가 있나요?'],
     '#ai p':['Local AI suggests wording based on your clips. Check the meaning and missing words before using it. The first run downloads a model.','ローカルAIが素材に合わせて別の表現を提案します。意味と不足語を確認してから採用してください。初回はモデルをダウンロードします。','로컬 AI가 보유한 음성에 맞춰 다른 표현을 제안해요. 적용 전에 의미와 빠진 단어를 확인하세요. 처음에는 모델을 내려받아요.'],

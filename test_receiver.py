@@ -8,7 +8,7 @@ with sync_playwright() as p:
  t.on('pageerror',lambda e:errors.append(str(e)))
  t.set_default_timeout(9000)
  t.goto(root+'fusion/index.html?v=14')
- assert t.get_attribute('.repo','href')=='https://github.com/jaylooloomi/voice-fm-bee'
+ assert t.get_attribute('.repo','href')=='https://github.com/jaylooloomi/bumblebee-voice'
  for w in (320,390,1440):
   t.set_viewport_size(dict(width=w,height=900))
   assert t.evaluate("document.querySelector('.repo').getBoundingClientRect().right<=innerWidth"),w

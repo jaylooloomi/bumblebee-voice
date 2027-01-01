@@ -1,4 +1,4 @@
-"""Voice FM Bee landing page 4 locales x 5 widths. Outputs layout deviations ≥1px."""
+"""Bumblebee Voice landing page 4 locales x 5 widths. Outputs layout deviations ≥1px."""
 import sys,json
 from playwright.sync_api import sync_playwright
 url=(sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8798/').rstrip('/')+'/fusion/?v=14'

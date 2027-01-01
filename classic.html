@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="bee-menu.css?v=34"><script defer src="bee-menu.js?v=34"></script>
-<title>Voice FM Bee — 讓每一句話，都有自己的頻道</title>
+<title>Bumblebee Voice — 讓每一句話，都有自己的頻道</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#100f0d;color:#fff9ef;font:16px/1.7 system-ui,sans-serif}
@@ -41,9 +41,9 @@ article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:6
 #caption{padding-top:6px}
 main{padding-block:30px}
 @media(max-width:760px){main{padding-block:203px 32px}}
-</style>
-<header><strong><i>///</i> VOICE FM BEE</strong><nav><a href="#features">功能介紹</a><a href="studio.html">進入工作室 ↗</a></nav></header>
-<main><div><small>●　ON AIR　 /　VOICE FM BEE</small>
+@media(max-width:540px){header{padding-inline:3vw;gap:6px}header strong{font-size:15px}header nav{font-size:12px;gap:8px}}</style>
+<header><strong><i>///</i> Bumblebee Voice</strong><nav><a href="#features">功能介紹</a><a href="studio.html">DJ 混音台 ↗</a><a href="studio.html#labs">LABS</a></nav></header>
+<main><div><small>●　ON AIR　 /　Bumblebee Voice</small>
 <h1>用聲音碎片，<br><b>拼出你的話。</b></h1>
 <p>用台灣華語或英文，讓 30 個角色接力說話。先聽同一句台詞，再試六種切台風格。</p>
 <div class="actions"><button id="play">▶ 城市切台</button>
@@ -57,8 +57,8 @@ main{padding-block:30px}
 <aside><b>FM 88</b><div></div>98.5<div></div>108 MHz</aside>
 <article id="features">
 <a href="studio.html#tracks"><small>01 / MIX　網頁可用</small><h2>四條音軌，一段對白。</h2><p>讓兩個聲音輪流接話，在空隙加上轉場，最後鋪一層環境音。調整各軌音量，再下載 WAV。</p><b>開啟混音台 ↗</b></a>
-<a href="studio.html#talk"><small>02 / LIVE　網頁可用</small><h2>讓素材庫開口回答。</h2><p>在網頁設定常用問答，輸入問題就能播放自己的回覆。麥克風提問與 AI 回答需安裝本機版。</p><b>設定常用問答 ↗</b></a>
-<a id="ai" href="https://github.com/jaylooloomi/voice-fm-bee#開始使用"><small>03 / REWRITE　需本機版</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考素材提出改寫。先核對原意與缺詞，再決定是否採用。首次使用需下載模型。</p><b>查看安裝步驟 ↗</b></a>
+<a href="studio.html#labs"><small>02 / LABS　BETA</small><h2>讓素材庫開口回答。</h2><p>在網頁設定常用問答，輸入問題就能播放自己的回覆。麥克風提問與 AI 回答需安裝本機版。</p><b>LABS ↗</b></a>
+<a id="ai" href="https://github.com/jaylooloomi/bumblebee-voice#開始使用"><small>03 / REWRITE　需本機版</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考素材提出改寫。先核對原意與缺詞，再決定是否採用。首次使用需下載模型。</p><b>查看安裝步驟 ↗</b></a>
 </article>
 <script src="stations.js"></script>
 <script>
@@ -152,4 +152,4 @@ highlight()
 buttons.forEach((b,i)=>b.onclick=()=>listen(i))
 demo.onplaying=demo.ontimeupdate=demo.onpause=demo.onended=highlight
 </script>
-<footer><a href="https://github.com/jaylooloomi/voice-fm-bee#開始使用">網頁可剪輯，AI 功能請安裝本機版 ↗</a><a href="https://github.com/jaylooloomi/voice-fm-bee">GitHub ↗</a></footer></html>
+<footer><a href="https://github.com/jaylooloomi/bumblebee-voice#開始使用">網頁可剪輯，AI 功能請安裝本機版 ↗</a><a href="https://github.com/jaylooloomi/bumblebee-voice">GitHub ↗</a></footer></html>

@@ -107,7 +107,7 @@ el('backup').onclick=()=>{
   const header=new TextEncoder().encode(JSON.stringify({version:1,rows,state:snapshot()}))
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([new Uint32Array([header.length]),header,...blocks]))
-  link.download='voice-fm-bee.bee'
+  link.download='bumblebee-voice.bee'
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
