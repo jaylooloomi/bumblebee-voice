@@ -10,12 +10,15 @@ function add(table){
   }
 }
 add(`
+素材庫|Library|素材庫|라이브러리
+配音說明與授權|Voice guide & license|音声ガイドと利用条件|음성 안내 및 라이선스
 混音台|Mixer|ミキサー|믹서
 配音|Voice|音声|보이스
 素材|Library|素材|소스
 錄音剪輯|Editor|録音編集|녹음 편집
 音效拼句|Effects|効果音|효과
 改寫|Rewrite|書き換え|재작성
+✧ AI 改寫|✧ Rewrite|✧ 書き換え|✧ 재작성
 對話|Chat|会話|대화
 返回混音台　×|Mixer ×|ミキサーへ ×|믹서로 ×
 網頁版支援錄音、標記、剪輯和常用問答。AI 辨識、改寫與語音提問需要|For AI transcription, rewriting or voice input, |AI 文字起こし、書き換え、音声入力には |AI 받아쓰기, 재작성, 음성 질문은
@@ -251,7 +254,7 @@ function apply(code){
     if(stationsData.some(([id])=>id===opt.value))opt.text=roleName(opt.value)
   for(const opt of el('ambience').options)opt.text=tr(opt.dataset.source)
   for(const clip of document.querySelectorAll('.rail button[data-bed]'))clip.firstChild.data=tr(clip.dataset.bed)
-  if(!dock.hidden)el('toolName').textContent=document.querySelector('header nav [aria-current]').textContent
+  if(!dock.hidden)el('toolName').textContent=document.querySelector('#tracks a[aria-current],header nav a[href="#talk"][aria-current]').textContent
 }
 for(const opt of el('ambience').options)opt.dataset.source=opt.text
 let initial
