@@ -9,7 +9,7 @@
     img.className='portrait'
     img.alt=''
     img.dataset.role=id
-    img.src='icons/'+id+'.png'
+    img.src='../assets/images/icons/'+id+'.png'
     return img
   }
   let selected=[],previous,engine,taiwan,job
@@ -548,7 +548,7 @@
     card.innerHTML='<button class="sample">'+icon+'</button><p></p><small></small>'
     card.dataset.effect=file==='tuning'?'dial':file
     const button=card.querySelector('button')
-    button.onclick=()=>sample(button,'fusion/'+file+'.wav',[],times,presets[0].cast.map(c=>c[0]),words)
+    button.onclick=()=>sample(button,'assets/audio/effects/'+file+'.wav',[],times,presets[0].cast.map(c=>c[0]),words)
     $('takes').append(card)
   }
   function examples(){
@@ -564,7 +564,7 @@
       const button=document.createElement('button')
       button.innerHTML=icon+String(index+1).padStart(2,'0')+'　'+names.get(id)+(picks[lang.value].includes(id)?' ★':'')
       button.prepend(portrait(id))
-      button.onclick=()=>sample(button,(tw?'tw-':'')+id+'.wav',[button],[0],[id],[quote])
+      button.onclick=()=>sample(button,'assets/audio/roles/'+(tw?'tw/':'en/')+id+'.wav',[button],[0],[id],[quote])
       $('ranking').append(button)
     })
     $('examples').replaceChildren()
@@ -574,7 +574,7 @@
       const buttons=p.ids.map(id=>{
         const b=document.createElement('button')
         b.append(portrait(id),names.get(id))
-        b.onclick=()=>sample(b,(tw?'tw-':'')+id+'.wav',[b],[0],[id],[quote])
+        b.onclick=()=>sample(b,'assets/audio/roles/'+(tw?'tw/':'en/')+id+'.wav',[b],[0],[id],[quote])
         card.querySelector('div').append(b)
         return b
       })
@@ -689,7 +689,7 @@
         break
       }
     }
-    $('rxFace').style.setProperty('--scan',ghost?'url("icons/'+ghost+'.png")':'')
+    $('rxFace').style.setProperty('--scan',ghost?'url("../assets/images/icons/'+ghost+'.png")':'')
     receiver.classList.toggle('tuning',tuning)
     const state=player.paused?'PAUSE':tuning?'TUNING':'ON AIR'
     const channel='FM '+frequency.toFixed(1)+' · '+(tuning?'▂▃':'▂▃▅▇')

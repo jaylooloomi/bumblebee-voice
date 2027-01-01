@@ -2,7 +2,7 @@
 const readDemoStem=(()=>{
   let decoder
   async function load(file,signal){
-    const response=await fetch('../'+file,{signal,cache:'force-cache'})
+    const response=await fetch('../assets/audio/demos/'+file,{signal,cache:'force-cache'})
     if(!response.ok)throw Error('Demo source '+response.status)
     const bytes=await response.arrayBuffer()
     decoder??=new OfflineAudioContext(1,1,44100)

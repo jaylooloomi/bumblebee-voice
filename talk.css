@@ -11,7 +11,7 @@
 #talk #wipe{margin-left:auto;background:none;color:#c0b7a9;font-weight:500;padding:6px}
 #talk #wipe:hover{color:#ff9381}
 .messages{flex:1;display:grid;min-height:172px;background:#121213}
-.welcome{display:flex;flex-direction:column;justify-content:center;align-items:start;padding:7%;background:linear-gradient(90deg,#100e0bee 0%,#100e0b99 45%,#100e0b16),url(bee.png) 70% center/cover}
+.welcome{display:flex;flex-direction:column;justify-content:center;align-items:start;padding:7%;background:linear-gradient(90deg,#100e0bee 0%,#100e0b99 45%,#100e0b16),url(../../assets/images/bee.png) 70% center/cover}
 .welcome div{font:700 12px monospace;color:#ffca41;letter-spacing:2px}
 .welcome strong{font-size:clamp(20px,3vw,38px);line-height:1.4;margin-top:12px;text-shadow:0 2px 8px #000}
 #log:empty,#log:not(:empty)+.welcome,.chatMain:not(:has(#log>div)) #wipe{display:none}
@@ -46,7 +46,7 @@
  .chatHead h1{font-size:16px}
  #talk #wipe{font-size:12px}
 }
-#tools #labs{background:linear-gradient(90deg,#0d0a08 5%,#110d09bc 49%,transparent),url(bee.png) center/cover;border:1px solid #70532d;border-radius:18px;padding:clamp(24px,6vw,82px)}
+#tools #labs{background:linear-gradient(90deg,#0d0a08 5%,#110d09bc 49%,transparent),url(../../assets/images/bee.png) center/cover;border:1px solid #70532d;border-radius:18px;padding:clamp(24px,6vw,82px)}
 #labs small{letter-spacing:2px;font:bold 13px monospace}
 #labs h1{margin:28px 0 18px;line-height:1.2}
 #tools #labs p{font-size:16px;max-width:420px;line-height:1.8;color:#fff3dc;text-shadow:0 1px 4px #000}

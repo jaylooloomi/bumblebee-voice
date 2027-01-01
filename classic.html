@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="bee-menu.css?v=34"><script defer src="bee-menu.js?v=34"></script>
+<link rel="stylesheet" href="ui/bee-menu.css?v=34"><script defer src="ui/bee-menu.js?v=34"></script>
 <title>Bumblebee Voice — 讓每一句話，都有自己的頻道</title>
 <link rel="icon" href="data:,">
 <style>
@@ -11,7 +11,7 @@ header,footer,article,aside,main{padding-inline:7vw}
 header{height:80px;border-bottom:1px solid #ffffff24}
 strong{font:900 21px Arial;letter-spacing:-1px}strong i,b,small{color:#ffbd31}a{color:inherit;text-decoration:none}
 nav,footer{font-size:14px;color:#dfd9cd}a:hover{color:#ffc43c}
-main{background:linear-gradient(90deg,#090705bb,transparent 70%),url(bee.png) center 44% /cover;min-height:clamp(590px,48vw,830px);display:flex;align-items:center}
+main{background:linear-gradient(90deg,#090705bb,transparent 70%),url(assets/images/bee.png) center 44% /cover;min-height:clamp(590px,48vw,830px);display:flex;align-items:center}
 small{font:600 13px monospace;letter-spacing:2px}
 h1{font-size:clamp(52px,5.3vw,94px);line-height:1.16;letter-spacing:-.05em;margin:24px 0}
 p{color:#c9c4bc;max-width:27em;margin:16px 0 32px}
@@ -20,7 +20,7 @@ p{color:#c9c4bc;max-width:27em;margin:16px 0 32px}
 aside div{background:repeating-linear-gradient(90deg,#766f6055 0 1px,transparent 1px 10px);height:22px;flex:1;position:relative}
 aside div:after{content:"";position:absolute;background:#ffc139;left:42%;width:3px;inset-block:-6px}
 article{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;padding-block:64px}h2{margin:12px 0;font-size:24px}footer{border-top:1px solid #ffffff21;padding-block:30px}
-@media(max-width:760px){nav a:first-child{display:none}main{background:linear-gradient(0deg,#090705 48%,transparent 76%),url(bee.png) 86% 0/auto 350px no-repeat;align-items:end;padding-block:290px 42px;min-height:0}h1{font-size:10.5vw}article{grid-template-columns:1fr;padding-block:32px}header{height:68px}strong{font-size:18px}nav{gap:8px}footer{flex-wrap:wrap}}
+@media(max-width:760px){nav a:first-child{display:none}main{background:linear-gradient(0deg,#090705 48%,transparent 76%),url(assets/images/bee.png) 86% 0/auto 350px no-repeat;align-items:end;padding-block:290px 42px;min-height:0}h1{font-size:10.5vw}article{grid-template-columns:1fr;padding-block:32px}header{height:68px}strong{font-size:18px}nav{gap:8px}footer{flex-wrap:wrap}}
 
 .actions,.stations{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #play{background:#13120ee6;color:#ffca54;border:1px solid #ffca54;padding:12px 19px;font:inherit;font-weight:700;cursor:pointer;border-radius:7px}
@@ -52,15 +52,15 @@ main{padding-block:30px}
 <div class="compare"><label><select id="audition" aria-label="試聽語言"><option value="tw">台灣華語</option><option value="en">英文原版</option></select> <select id="group" aria-label="角色分類"></select></label>　<button id="next">下一位 →</button></div>
 <div class="stations"></div>
 <div id="caption">I wish to stay with the boy.</div>
-<audio id="demo" preload="none" src="demo.wav"></audio>
-<noscript><a href="demo.wav">播放 WAV 示範</a></noscript></div></main>
+<audio id="demo" preload="none" src="assets/audio/demos/demo.wav"></audio>
+<noscript><a href="assets/audio/demos/demo.wav">播放 WAV 示範</a></noscript></div></main>
 <aside><b>FM 88</b><div></div>98.5<div></div>108 MHz</aside>
 <article id="features">
 <a href="studio.html#tracks"><small>01 / MIX　網頁可用</small><h2>四條音軌，一段對白。</h2><p>讓兩個聲音輪流接話，在空隙加上轉場，最後鋪一層環境音。調整各軌音量，再下載 WAV。</p><b>開啟混音台 ↗</b></a>
 <a href="studio.html#labs"><small>02 / LABS　BETA</small><h2>讓素材庫開口回答。</h2><p>在網頁設定常用問答，輸入問題就能播放自己的回覆。麥克風提問與 AI 回答需安裝本機版。</p><b>LABS ↗</b></a>
 <a id="ai" href="https://github.com/jaylooloomi/bumblebee-voice#開始使用"><small>03 / REWRITE　需本機版</small><h2>缺一個詞？換個說法。</h2><p>本機 AI 參考素材提出改寫。先核對原意與缺詞，再決定是否採用。首次使用需下載模型。</p><b>查看安裝步驟 ↗</b></a>
 </article>
-<script src="stations.js"></script>
+<script src="engine/radio/stations.js"></script>
 <script>
 const demo=document.querySelector('#demo'), play=document.querySelector('#play')
 const stations=stationsData.map(([,name,hint])=>{
@@ -141,7 +141,7 @@ async function listen(index){
     document.querySelector('.cta').href='studio.html?voice='+voice+'#speech'
   }
   selected=index
-  demo.src=(audition.value==='tw'?'tw-':'')+sources[index]
+  demo.src=index<stationsData.length?'assets/audio/roles/'+audition.value+'/'+sources[index]:'assets/audio/demos/'+(audition.value==='tw'?'tw-':'')+sources[index]
   try{await demo.play()}catch(e){
     if(e.name==='AbortError')return
     document.querySelector('#caption').textContent='播放失敗，請重新載入或使用下方播放器。'

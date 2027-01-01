@@ -3,7 +3,7 @@ const radioDemos={
   "en": {
     "cinematic": {
       "name": "cinematic",
-      "preview": "fusion/v2-en-cinematic.wav?v=30",
+      "preview": "assets/audio/demos/v2-en-cinematic.wav?v=30",
       "cuts": [
         0,
         0.8275963718820861,
@@ -32,7 +32,7 @@ const radioDemos={
     },
     "chaos": {
       "name": "chaos",
-      "preview": "fusion/v2-en-chaos.wav?v=30",
+      "preview": "assets/audio/demos/v2-en-chaos.wav?v=30",
       "cuts": [
         0,
         0.9013378684807256,
@@ -61,7 +61,7 @@ const radioDemos={
     },
     "vintage": {
       "name": "vintage",
-      "preview": "fusion/v2-en-vintage.wav?v=30",
+      "preview": "assets/audio/demos/v2-en-vintage.wav?v=30",
       "cuts": [
         0,
         1.1650113378684808,
@@ -90,7 +90,7 @@ const radioDemos={
     },
     "core": {
       "name": "core",
-      "preview": "fusion/v2-en-core.wav?v=30",
+      "preview": "assets/audio/demos/v2-en-core.wav?v=30",
       "cuts": [
         0,
         1.032312925170068,
@@ -121,7 +121,7 @@ const radioDemos={
   "tw": {
     "cinematic": {
       "name": "cinematic",
-      "preview": "fusion/v2-tw-cinematic.wav?v=30",
+      "preview": "assets/audio/demos/v2-tw-cinematic.wav?v=30",
       "cuts": [
         0,
         1.1535827664399092,
@@ -150,7 +150,7 @@ const radioDemos={
     },
     "chaos": {
       "name": "chaos",
-      "preview": "fusion/v2-tw-chaos.wav?v=30",
+      "preview": "assets/audio/demos/v2-tw-chaos.wav?v=30",
       "cuts": [
         0,
         1.2273242630385488,
@@ -179,7 +179,7 @@ const radioDemos={
     },
     "vintage": {
       "name": "vintage",
-      "preview": "fusion/v2-tw-vintage.wav?v=30",
+      "preview": "assets/audio/demos/v2-tw-vintage.wav?v=30",
       "cuts": [
         0,
         1.490997732426304,
@@ -208,7 +208,7 @@ const radioDemos={
     },
     "core": {
       "name": "core",
-      "preview": "fusion/v2-tw-core.wav?v=30",
+      "preview": "assets/audio/demos/v2-tw-core.wav?v=30",
       "cuts": [
         0,
         1.3582993197278912,

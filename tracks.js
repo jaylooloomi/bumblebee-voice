@@ -188,7 +188,7 @@ async function readyDesk(arm=false){
   try{
     if(!engineReady){
       deskAudio=new AudioContext({sampleRate:44100,latencyHint:'interactive'})
-      engineReady=deskAudio.audioWorklet.addModule('platter.js?v=8').then(()=>{
+      engineReady=deskAudio.audioWorklet.addModule('studio/mixer/platter.js?v=8').then(()=>{
         masterNode=new AudioWorkletNode(deskAudio,'bee-live-take',{channelCount:1,channelCountMode:'explicit',outputChannelCount:[1]})
         masterNode.port.onmessage=captureMessage
         masterNode.connect(deskAudio.destination)
@@ -357,7 +357,7 @@ el('tryDJ').onclick=async()=>{
   btn.disabled=true
   try{
     await libraryReady
-    const response=await fetch('sample.wav')
+    const response=await fetch('assets/audio/demos/sample.wav')
     if(!response.ok)throw Error()
     const bytes=await response.arrayBuffer()
     const digest=await crypto.subtle.digest('SHA-256',bytes)

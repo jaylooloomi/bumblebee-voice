@@ -25,7 +25,7 @@ el('demoLoad').onclick=async()=>{
     const preset=demoPresets[demoPicker.selectedIndex]
     if(!preset){
       const id=demoPicker.value
-      const response=await fetch(id+'.wav')
+      const response=await fetch('assets/audio/roles/en/'+id+'.wav')
       if(!response.ok)throw Error()
       const audio=new File([await response.blob()],id+'.wav',{type:'audio/wav'})
       const line=id==='panic'?'I wish to stay':'I wish to stay with the boy'
@@ -41,7 +41,7 @@ el('demoLoad').onclick=async()=>{
       el('demoInfo').textContent='已加入完整配音，可剪輯或加入音軌。'
       return
     }
-    const response=await fetch(preset.sample)
+    const response=await fetch('assets/audio/demos/'+preset.sample)
     if(!response.ok)throw Error()
     const audio=new File([await response.blob()],preset.sample,{type:'audio/wav'})
     const lrc=preset.cuts.map((t,i)=>'[00:'+t.toFixed(2).padStart(5,'0')+']'+((preset.words||words)[i]||'')).join('\n')

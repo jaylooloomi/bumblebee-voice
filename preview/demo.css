@@ -1,5 +1,5 @@
 *{box-sizing:border-box}body{margin:0;min-height:100svh;background:#110c07;color:#fff9ea;font:16px Arial,"Noto Sans CJK TC",sans-serif;--gold:#ffbd35;display:grid;grid-template-rows:auto 1fr auto}
-body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0d070342,#0e080448 24%,#0d0806c9 63%,#0c0704bb),url(../bee.png) 60% 38%/cover}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0d070342,#0e080448 24%,#0d0806c9 63%,#0c0704bb),url(../assets/images/bee.png) 60% 38%/cover}
 header,footer,nav,.field,.options,.end,button,main>form,.dial{display:flex;align-items:center}
 header,footer{padding:clamp(18px,3vw,46px) 5vw;justify-content:space-between}
 strong{letter-spacing:1.4px;font-size:17px}i{color:var(--gold);margin-right:5px;font-weight:900}a{color:inherit;text-decoration:none}
@@ -18,14 +18,14 @@ main>form:focus-within{outline:2px solid var(--gold);outline-offset:4px}
 #go span{font-size:18px}#go b,.dial{display:none}#go{min-width:54px;padding:0 14px}
 .feedback{min-height:112px;padding-top:20px;color:#ffebc6;font-size:14px;line-height:1.6;overflow-wrap:anywhere;text-shadow:0 1px 5px #000}
 audio{width:min(100%,420px);height:38px;margin-top:12px}output{display:block}
-body.B:before{background:linear-gradient(90deg,#080706a1,transparent 85%),linear-gradient(transparent 30%,#080604ee 92%),url(../bee.png) 61% 30%/cover}
+body.B:before{background:linear-gradient(90deg,#080706a1,transparent 85%),linear-gradient(transparent 30%,#080604ee 92%),url(../assets/images/bee.png) 61% 30%/cover}
 .B main{padding-top:22vh;width:min(860px,91vw);text-align:left}
 .B h1{font-size:clamp(32px,4vw,56px);margin:10px 0 22px}
 .B main>form{border-radius:21px;background:#15120ed9;color:white;border:1px solid #ffda8f75;backdrop-filter:blur(18px);display:grid;grid-template-columns:1fr auto;padding:14px 20px}
 .B .field{grid-column:1/-1;padding:0 0 10px;border-bottom:1px solid #ffffff24}
 .B input{font-size:22px}.B .field svg{color:var(--gold)}.B #go b,.C #go b{display:inline}
 .B #go{height:44px;font-size:14px;padding-inline:18px}
-.C:before{background:linear-gradient(#08050045,#100a04aa 28%,#100a04cc 63%,#080502a3),url(../bee.png) 60% 42%/cover}
+.C:before{background:linear-gradient(#08050045,#100a04aa 28%,#100a04cc 63%,#080502a3),url(../assets/images/bee.png) 60% 42%/cover}
 .C main{max-width:670px}.C .dial{display:flex;justify-content:space-between;font:12px monospace;color:#ffe0ab;position:relative;padding-bottom:40px;margin-bottom:22px}
 .dial:before,.dial:after{content:"";position:absolute;bottom:6px;left:0;width:100%;height:20px;background:repeating-linear-gradient(90deg,#ffca7277 0 1px,transparent 1px 2%);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
 .dial:after{left:50%;width:3px;height:33px;background:#ffb42e;box-shadow:0 0 15px #ff9300;mask:none}

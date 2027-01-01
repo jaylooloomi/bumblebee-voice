@@ -1,4 +1,4 @@
-import './modes.js'
+import '../../engine/radio/modes.js'
 class Monitor extends AudioWorkletProcessor {
   constructor(){
     super()

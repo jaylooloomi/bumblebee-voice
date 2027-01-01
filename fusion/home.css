@@ -54,7 +54,7 @@ article button:hover,.lit,.active .sample,#result button:hover{color:var(--gold)
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 header{height:80px;padding:0 7vw;background:#100f0d;border-bottom:1px solid #ffffff24}
 nav{font:14px "Noto Sans CJK TC",sans-serif;background:none;border:none;gap:24px;padding:0}nav a{padding:0}a:hover{color:var(--gold)}
-.hero{background:linear-gradient(90deg,#0b08059c,transparent 68%),url(../bee.png) center 43%/cover;display:flex;align-items:flex-start;min-height:min(clamp(530px,43vw,820px),calc(100svh - 158px));padding:clamp(56px,min(6vw,calc(50svh - 350px)),150px) 7vw 28px}
+.hero{background:linear-gradient(90deg,#0b08059c,transparent 68%),url(../assets/images/bee.png) center 43%/cover;display:flex;align-items:flex-start;min-height:min(clamp(530px,43vw,820px),calc(100svh - 158px));padding:clamp(56px,min(6vw,calc(50svh - 350px)),150px) 7vw 28px}
 main{width:min(720px,51vw);margin:0;min-height:0;text-align:left;padding:0}
 small{font:600 12px monospace;letter-spacing:2px;color:var(--gold)}
 h1{font-size:clamp(54px,5vw,94px);letter-spacing:-.05em;margin:22px 0;line-height:1.2}
@@ -69,7 +69,7 @@ section,footer{width:min(1280px,86vw)}section{margin:42px auto}
 #sampleLang{margin-left:10px}.sample[aria-pressed=true] svg{background:var(--gold);color:#291c09}
 @media(max-width:1240px){main{width:56vw}.options{gap:5px}.language,#roles{gap:4px}#roles{padding:0 4px 0 8px}.field{padding-left:7px;gap:8px}.field input{font-size:16px}.options svg:not(.chevron){display:none}}
 @media(max-width:1020px){main{width:50vw}main>form{border-radius:23px;display:grid;grid-template-columns:1fr auto;padding:10px 14px;gap:5px}.field{grid-column:1/-1;padding:0;border-bottom:1px solid #30200021}#go{height:44px;min-width:44px;padding:0 9px}#features{grid-template-columns:1fr}.hero{background-position:60% center}}
-@media(max-width:720px){header{height:64px;padding:0 4vw}nav{gap:11px}nav,.cta{font-size:12px}.cta{gap:2px}strong{letter-spacing:0;font-size:12px;gap:4px}strong svg{width:21px}.hero{background:linear-gradient(0deg,#0e0c09 39%,transparent 77%),url(../bee.png) 84% top/auto 345px no-repeat;min-height:0;padding:216px 5vw 0}main{width:100%}h1{font-size:11vw;margin:14px 0}.lead{margin-bottom:18px;font-size:14px}.dial{padding-inline:2vw}.dial span{padding:0 3px}section,footer{width:90vw}section{margin:28px auto}small{font-size:10px}}
+@media(max-width:720px){header{height:64px;padding:0 4vw}nav{gap:11px}nav,.cta{font-size:12px}.cta{gap:2px}strong{letter-spacing:0;font-size:12px;gap:4px}strong svg{width:21px}.hero{background:linear-gradient(0deg,#0e0c09 39%,transparent 77%),url(../assets/images/bee.png) 84% top/auto 345px no-repeat;min-height:0;padding:216px 5vw 0}main{width:100%}h1{font-size:11vw;margin:14px 0}.lead{margin-bottom:18px;font-size:14px}.dial{padding-inline:2vw}.dial span{padding:0 3px}section,footer{width:90vw}section{margin:28px auto}small{font-size:10px}}
 @media(max-width:390px){.options{gap:4px}#roles{padding-left:6px}.options .chevron{width:11px}#roles span{max-width:88px;overflow:hidden;text-overflow:ellipsis}}
 dialog{width:min(656px,94vw);padding:0;border:1px solid #544739;border-radius:20px;color:#fff6e5;background:linear-gradient(135deg,#28221a,#151411 65%);box-shadow:0 35px 110px #000a}
 dialog::backdrop{background:#080602bd;backdrop-filter:blur(7px)}

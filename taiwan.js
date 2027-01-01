@@ -46,7 +46,7 @@ async function loadTaiwan(signal){
   const ort=await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.mjs')
   ort.env.wasm.numThreads=1
   ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/'
-  const dict=await (await fetch('zhuyin.json',{signal})).json()
+  const dict=await (await fetch('assets/dictionaries/zhuyin.json',{signal})).json()
   const response=await fetch(twSource+'bopomo-tw-vits.onnx',{signal,cache:'force-cache'})
   if(!response.ok)throw Error('model '+response.status)
   const session=await ort.InferenceSession.create(await response.arrayBuffer(),{executionProviders:['wasm']})

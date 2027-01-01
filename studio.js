@@ -197,7 +197,7 @@ monitor.onclick=async()=>{
   try{
     context=new AudioContext()
     await context.resume()
-    await context.audioWorklet.addModule('monitor.js')
+    await context.audioWorklet.addModule('studio/library/monitor.js')
     node=new AudioWorkletNode(context,'monitor',{outputChannelCount:[1]})
     context.createMediaStreamSource(await microphone()).connect(node).connect(context.destination)
     adjust()

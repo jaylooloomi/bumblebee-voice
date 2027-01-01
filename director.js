@@ -202,7 +202,7 @@ const directPerformance = (() => {
 })()
 
 // Resolve relative to this shared script on both Pages and the local studio.
-const stadiumTakeURL=typeof document!=='undefined'&&new URL('demo-src/stadium.wav?v=22',document.currentScript.src)
+const stadiumTakeURL=typeof document!=='undefined'&&new URL('../../assets/audio/demos/demo-src/stadium.wav?v=22',document.currentScript.src)
 async function stadiumFinale(parts,tw,mode,signal){
   const last=parts.at(-1)
   if(!tw||last?.id!=='stadium'||!/^出\s*發[！!]+$/u.test(last.line.trim())||
