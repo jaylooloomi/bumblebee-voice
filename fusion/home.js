@@ -187,7 +187,9 @@
         fromDemo=true
         sessionMood=tw?'military':'neutral'
         sessionSeed=playMode==='chaos'?9:playMode==='vintage'?900:42
-        return await quickListen(tw,signal)
+        await quickListen(tw,signal)
+        remember(snapshot(),true)
+        return
       }
       const {parts,mood}=directPerformance(text,tw,selected.length?selected:picks[lang.value],previous,playMode)
       previous=parts.at(-1).id
@@ -219,7 +221,7 @@
       }
       signal.throwIfAborted()
       stopSample()
-      installMix(parts,path,mood,Math.floor(Math.random()*4294967296))
+      installMix(parts,path,mood,Math.floor(Math.random()*4294967296),true)
       recordedKey=inputKey()
       locked.clear()
       list.replaceChildren()
@@ -249,8 +251,91 @@
   const locked=new Set()
   let stems=null,sessionMood,sessionSeed,fromDemo=false,solo=-1,stopAt=Infinity
   const lockIcon=open=>'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0'+(open?'':'v3')+'M12 14v3"/></svg>'
+  // Keep exact mixes for undo: rerendering can change radio noise.
+  let history=[],cursor=-1,looping=false
+  const toolbar=panel.querySelector('.editBar')
+  const [undo,redo,reset,srt]=toolbar.children
+  function snapshot(blob=null){
+    return {parts:current,stems,boundaries,liveTransitions,blob,url:blob?null:audio.src}
+  }
+  function remember(take,fresh=false){
+    if(fresh){history=[];cursor=-1}
+    history.splice(cursor+1)
+    history.push(take)
+    if(history.length>11)history.splice(1,1) // Pin the initial take.
+    cursor=history.length-1
+  }
+  function restoreTake(index){
+    if(job||!history[index])return
+    stopSample()
+    audio.pause()
+    clearReceiver()
+    markSolo()
+    const take=history[index]
+    if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src)
+    audio.src=$('save').href=take.url||URL.createObjectURL(take.blob)
+    current=take.parts
+    stems=take.stems
+    boundaries=take.boundaries
+    liveTransitions=take.liveTransitions
+    cursor=index
+    showStatus(()=>current.map(p=>names.get(p.id)).join(' → '))
+    updatePanel()
+  }
+  undo.onclick=()=>restoreTake(cursor-1)
+  redo.onclick=()=>restoreTake(cursor+1)
+  reset.onclick=()=>{
+    // Reset is an edit too, so one undo recovers the previous mix.
+    const first=history[0]
+    remember(first)
+    restoreTake(cursor)
+  }
+  srt.onclick=()=>exportSrt(current,boundaries,audio.duration)
+  audio.addEventListener('loadedmetadata',()=>{srt.disabled=!Number.isFinite(audio.duration)})
+  function addTools(row,i){
+    const tools=document.createElement('details')
+    tools.className='tools'
+    tools.innerHTML='<summary></summary><div><select class="voice"></select><button type="button" class="loop"></button><button type="button" class="clip">WAV</button><label><span></span><select class="gain"></select></label><label><span></span><select class="gap"></select></label></div>'
+    row.append(tools)
+    const find=key=>tools.querySelector('.'+key)
+    find('voice').onchange=e=>remix([i],{voice:e.target.value})
+    find('loop').onclick=()=>listenTo(i,true)
+    find('clip').onclick=async()=>{
+      try{await exportClip(audio.src,boundaries[i],boundaries[i+1],i)}
+      catch{audio.pause();clearReceiver();showStatus(()=>tr('failed'))}
+    }
+    for(const key of ['gain','gap']){
+      const select=find(key)
+      for(const n of key==='gain'?[.5,.75,1,1.25,1.5]:[0,.25,.5,1]){
+        select.add(new Option(key==='gain'?n*100+'%':n*1000+' ms',String(n)))
+      }
+      select.onchange=()=>remix([i],{[key]:Number(select.value)})
+    }
+  }
+  function refreshTools(row,i,part){
+    const find=key=>row.querySelector('.'+key)
+    const ms=Math.round(boundaries[i]*1000)
+    const stamp=Math.floor(ms/60000)+':'+(ms%60000/1000).toFixed(3).padStart(6,'0')
+    row.querySelector('summary').textContent=stamp+' · '+tr('edit')
+    const voice=find('voice')
+    const ids=fromDemo?presets.map(p=>p.cast[i][0]):selected.length?selected:picks[lang.value]
+    voice.replaceChildren(...ids.map(id=>new Option(names.get(id),id,false,id===part.id)))
+    voice.setAttribute('aria-label',tr('voiceChoice'))
+    voice.disabled=locked.has(i)||ids.length===1
+    find('loop').textContent=tr('loop')
+    find('loop').setAttribute('aria-pressed',looping&&solo===i)
+    for(const key of ['gain','gap']){
+      const select=find(key)
+      select.previousElementSibling.textContent=tr(key)
+      select.value=String(part[key]??(key==='gain'?1:0))
+      select.disabled=locked.has(i)
+    }
+    find('gap').parentNode.hidden=i===current.length-1
+  }
   let cutTimer
-  function markSolo(index=-1){
+  function markSolo(index=-1,repeat=false){
+    looping=repeat
+    Array.from(list.children).forEach((row,i)=>row.querySelector('.loop').setAttribute('aria-pressed',repeat&&index===i))
     clearTimeout(cutTimer)
     solo=index
     stopAt=index<0?Infinity:(boundaries[index+1]??Infinity)-.035
@@ -258,6 +343,7 @@
   }
   function stopAtCut(){
     if(solo>=0&&audio.currentTime>=stopAt){
+      if(looping){audio.currentTime=boundaries[solo];return}
       audio.pause()
       markSolo()
     }
@@ -265,6 +351,7 @@
   // Animation frames can stall while a model is compiling or the tab is hidden.
   function scheduleCut(){
     clearTimeout(cutTimer)
+    if(looping&&solo===current.length-1&&Number.isFinite(audio.duration))stopAt=audio.duration-.035
     if(audio.paused||solo<0||!Number.isFinite(stopAt))return
     stopAtCut()
     if(solo>=0)cutTimer=setTimeout(scheduleCut,Math.max(8,(stopAt-audio.currentTime)*1000/audio.playbackRate))
@@ -272,11 +359,11 @@
   for(const event of ['playing','seeked','ratechange'])audio.addEventListener(event,scheduleCut)
   audio.addEventListener('timeupdate',stopAtCut)
   audio.addEventListener('pause',()=>{if(audio.paused)markSolo()})
-  async function listenTo(i){
+  async function listenTo(i,repeat=false){
     if(job)return
-    if(solo===i&&!audio.paused){audio.pause();return}
+    if(solo===i&&repeat===looping&&!audio.paused){audio.pause();return}
     stopSample()
-    markSolo(i)
+    markSolo(i,repeat)
     audio.currentTime=boundaries[i]
     try{await audio.play()}catch(err){
       if(err.name==='AbortError')return
@@ -293,6 +380,13 @@
     panel.hidden=$('result').hidden||recordedKey!==inputKey()
     if(panel.hidden){$('again').disabled=false;return}
     panel.querySelector('summary').textContent=tr('segments')
+    undo.textContent=tr('undo')
+    redo.textContent=tr('redo')
+    reset.textContent=tr('resetMix')
+    undo.disabled=cursor<=0
+    reset.disabled=history[cursor]===history[0]
+    redo.disabled=cursor>=history.length-1
+    srt.disabled=!Number.isFinite(audio.duration)
     const all=locked.size===current.length
     $('again').disabled=all
     $('again').title=all?tr('lockedAll'):''
@@ -309,8 +403,10 @@
           updatePanel()
         }
         row.querySelector('.replace').onclick=()=>remix([i])
+        addTools(row,i)
         list.append(row)
       }
+      refreshTools(row,i,part)
       const [listen,lock,replace]=row.children
       if(row.dataset.role!==part.id){
         row.dataset.role=part.id
@@ -330,6 +426,8 @@
   }
   function resetPanel(){
     locked.clear()
+    history=[]
+    cursor=-1
     stems=null
     panel.open=false
     panel.hidden=true
@@ -337,12 +435,13 @@
     $('again').disabled=false
     markSolo()
   }
-  function installMix(parts,path,mood,seed=sessionSeed){
-    const clips=path.map(c=>({...c}))
+  function installMix(parts,path,mood,seed=sessionSeed,fresh=false){
+    const clips=path.map((c,i)=>({...c,gain:parts[i].gain,gap:parts[i].gap}))
     alignRelay(clips)
     const mix=cinema(clips,{mode:playMode,mood,seed})
     sessionSeed=seed
-    const url=URL.createObjectURL(new Blob([mix.wav],{type:'audio/wav'}))
+    const blob=new Blob([mix.wav],{type:'audio/wav'})
+    const url=URL.createObjectURL(blob)
     if(audio.src.startsWith('blob:'))URL.revokeObjectURL(audio.src)
     audio.src=$('save').href=url
     stems=path
@@ -350,10 +449,11 @@
     current=parts
     boundaries=mix.boundaries
     liveTransitions=mix.transitions
+    remember(snapshot(blob),fresh)
     $('result').hidden=false
     showStatus(()=>parts.map(p=>names.get(p.id)).join(' → '))
   }
-  async function remix(indices){
+  async function remix(indices,edit={}){
     if(job||recordedKey!==inputKey()||!indices.length)return
     const tw=lang.value==='tw'
     job=new AbortController()
@@ -371,9 +471,13 @@
         signal.throwIfAborted()
         if(locked.has(i))continue
         const old=parts[i]
+        if('gain' in edit||'gap' in edit){
+          parts[i]={...old,...edit}
+          continue
+        }
         showStatus(()=>tr('speaking')+(i+1)+' / '+parts.length)
         if(fromDemo){
-          const clip=await alternateStem(lang.value,i,old.id,null,signal)
+          const clip=await alternateStem(lang.value,i,old.id,edit.voice?[edit.voice]:null,signal)
           if(!clip)throw new RangeError('noAlternative')
           next[i]=clip
           parts[i]={...old,id:clip.id}
@@ -382,7 +486,7 @@
           const other=pool.filter(id=>!parts.some(p=>p.id===id))
           const choices=other.length?other:pool
           if(!choices.length)throw new RangeError('noAlternative')
-          const id=choices[Math.floor(Math.random()*choices.length)]
+          const id=edit.voice||choices[Math.floor(Math.random()*choices.length)]
           const part=parts[i]={...old,id}
           const finale=i===parts.length-1&&await stadiumFinale([part],tw,playMode,signal)
           if(!finale&&tw&&!taiwan)taiwan=await loadTaiwan(signal,receiving)
@@ -576,7 +680,11 @@
           const u=(t-start)/(cut-start)
           const from=station(parts[i].id)
           frequency=from+(station(parts[i+1].id)-from)*u*u*(3-2*u)
-          ghost=channels[(Math.floor((t-start)*16)+i*7+3)%channels.length]
+          const hit=transitions[i]
+          if(hit?.station&&t>=hit.inAt&&t<hit.outAt){
+            ghost=hit.station
+            frequency=station(ghost)
+          }
         }
         break
       }

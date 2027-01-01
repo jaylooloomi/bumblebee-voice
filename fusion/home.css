@@ -298,7 +298,7 @@ h1{white-space:nowrap}
  padding:6px 16px;list-style:none;font-weight:600;color:#ffd173
 }
 #segments summary::-webkit-details-marker{display:none}
-#segments summary:before{
+#segments>summary:before{
  content:"";width:18px;height:16px;
  background:linear-gradient(currentColor 0 0) left center/3px 6px,
  linear-gradient(currentColor 0 0) 5px center/3px 16px,
@@ -310,9 +310,9 @@ h1{white-space:nowrap}
  content:"";width:7px;height:7px;margin-left:auto;
  border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)
 }
-#segments[open] summary:after{transform:rotate(225deg)}
+#segments[open]>summary:after,#segments .tools[open]>summary:after{transform:rotate(225deg)}
 #segmentList{
- max-height:clamp(202px,32svh,262px);overflow:auto;scrollbar-color:#926834 transparent;
+ max-height:clamp(322px,45svh,456px);overflow:auto;scrollbar-color:#926834 transparent;
  padding:0 8px 7px;scroll-padding-block:6px
 }
 .segment{
@@ -344,4 +344,54 @@ h1{white-space:nowrap}
  .segment .listen{gap:6px;padding-inline:3px}
  .segment .portrait{width:30px;height:30px}
  .segment .listen small{font-size:12px}
+}
+
+
+/* Per-line mix controls. Keep transport and export outside the scroll area. */
+.editBar{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+ padding:0 8px 10px
+}
+.editBar button,.tools button,.tools select{
+ position:static;opacity:1;width:100%;height:44px;padding:0 6px;
+ border:1px solid #ffcf682b;border-radius:8px;background:#ffcc660c;
+ color:#ffcf73;font-size:13px;line-height:1.3
+}
+.editBar button:last-child,.tools .clip{border-color:#ffbf3859;background:#ffbf3814}
+#segments .tools{
+ grid-column:1/-1;margin:0;min-width:0;container-type:inline-size
+}
+#segments .tools summary{
+ min-height:36px;justify-content:center;gap:10px;padding:4px 10px;
+ font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.04em;
+ border-radius:7px;background:#ffffff08;color:#d9c8ad
+}
+#segments .tools summary:after{width:6px;height:6px;margin-left:0;border-width:0 1.5px 1.5px 0}
+#segments .tools[open] summary{color:#ffd27a;background:#ffbf381a}
+.tools>div{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+ padding:8px 0 5px
+}
+.tools label,.tools .voice{grid-column:span 2}
+.tools label[hidden]{display:none}
+.tools label:has(+label[hidden]){grid-column:1/-1}
+.tools label{
+ display:flex;align-items:center;gap:8px;font-size:13px;
+ padding-left:6px;white-space:nowrap;color:#d9c8ad
+}
+.tools select{min-width:0;flex:1;background:#14110e;color:#fff4e0}
+.tools .loop[aria-pressed=true]{background:var(--gold);color:#22180a}
+.tools select:disabled{opacity:.5;cursor:not-allowed}
+@container (max-width:360px){
+ .tools .voice{grid-column:1/-1}
+ .tools button{grid-column:span 2}
+ .tools label{display:grid;gap:3px;padding:0}
+}
+@media(max-width:390px){
+ .editBar{gap:4px}
+ .editBar button{font-size:12px;padding:0 2px}
+}
+@media(hover:hover){
+ .editBar button:enabled:hover,.tools select:enabled:hover{border-color:#ffd36d}
+ #segments .tools summary:hover{color:#ffd27a;background:#ffbf381a}
 }

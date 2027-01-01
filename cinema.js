@@ -1,5 +1,5 @@
 // Offline mono bus. All cue times come from the same integer sample clock as the WAV.
-function cinema(path,{mode='cinematic',mood='neutral',seed,ghost}={}){
+function cinema(path,{mode='cinematic',mood='neutral',seed}={}){
   if(!path.length)throw new RangeError('Empty programme')
   const rate=44100, tau=2*Math.PI, frames=t=>Math.round(t*rate)
   let state=(seed??Math.random()*4294967296)>>>0
@@ -22,6 +22,23 @@ function cinema(path,{mode='cinematic',mood='neutral',seed,ghost}={}){
     const length=frames(min+(max-min)*rand()**(chaos?2:1))
     return {kind:choices[index],length}
   })
+  // Pick the longest sweep first, never catch two stations in adjacent gaps.
+  const bank=airwaves[path[0].tw?'tw':'en']
+  const focus=gaps.reduce((best,g,i)=>g.length>gaps[best].length?i:best,0)
+  let lastHunt=-2,previousStation
+  gaps.forEach((gap,i)=>{
+    if(i!==focus&&(Math.abs(i-focus)<2||i-lastHunt<2||rand()>(chaos?.66:.38)))return
+    const adjacent=[path[i].id,path[i+1].id,previousStation]
+    const candidates=Object.keys(bank).filter(id=>!adjacent.includes(id))
+    const rotation=(chaos?1:vintage?2:core?3:0)+(path[0].tw?2:0)
+    const id=candidates[(rotation+Math.floor(rand()*candidates.length))%candidates.length]
+    previousStation=id
+    lastHunt=i
+    const fast=chaos||mood==='urgent'
+    const duration=(fast?.17:tender?.22:.32)+rand()*(fast?.06:.08)
+    gap.length=Math.max(gap.length,frames(duration+.075))
+    gap.hunt={id,duration,speed:.93+.15*rand(),offset:rand(),level:(tender?.56:.85)+.18*rand()}
+  })
   const boundaries=[], transitions=[]
   let size=0
   const clips=path.map((p,i)=>{
@@ -30,7 +47,7 @@ function cinema(path,{mode='cinematic',mood='neutral',seed,ghost}={}){
     const pcm=new Int16Array(render([p],false),44)
     const at=size
     boundaries.push(at/rate)
-    size+=raw.length+(gaps[i]?.length||0)
+    size+=raw.length+(i===last?0:frames(p.gap??0))+(gaps[i]?.length||0)
     if(i===last)size+=Math.max(pcm.length-raw.length,frames(core?.16:.045))
     return {at,pcm,raw}
   })
@@ -58,11 +75,11 @@ function cinema(path,{mode='cinematic',mood='neutral',seed,ghost}={}){
       if(bold)x=(x+.36*body(x)+.17*edge(x))*(1.15+.22*clamp(t))
       if(tender)x*=.92
       if(chaos&&i>0&&t<.15)x*=.72+.28*Math.cos(j*tau*25/rate)
-      mix[at+j]+=x*Math.min(1,(n-j)/440)
+      mix[at+j]+=x*(path[i].gain??1)*Math.min(1,(n-j)/440)
     }
   })
 
-  gaps.forEach(({kind,length},i)=>{
+  gaps.forEach(({kind,length,hunt},i)=>{
     const prev=clips[i], next=clips[i+1]
     const wing=Math.min(frames(kind==='jump'?.028:kind==='drop'?.045:.094),
       prev.raw.length>>2,next.raw.length>>2)
@@ -70,16 +87,24 @@ function cinema(path,{mode='cinematic',mood='neutral',seed,ghost}={}){
     transitions.push({kind,start:start/rate,end:(start+n)/rate})
     const search=kind==='search', slide=kind==='glide', drop=kind==='drop'
     const high=filterSection(rate,395,true),low=filterSection(rate,vintage?3450:6200)
-    const band=filterSection(rate,1400,false,2.1)
-    const other=ghost?.length?ghost:clips[(i+2)%clips.length].raw
-    const span=Math.min(other.length,frames(.04+.08*rand()),length)
-    let from=0,best=0
-    // Find a voiced sliver instead of sampling silence at the edge of a file.
-    for(let k=0;k<8;k++){
-      const offset=Math.floor(rand()*(other.length-span))
+    const radioHP=filterSection(rate,310,true),radioLP=filterSection(rate,vintage?2600:3850)
+    let origin,span,position=0,samples,trim
+    if(hunt){
+      samples=Int8Array.from(atob(bank[hunt.id]),c=>c.charCodeAt(0))
+      span=frames(hunt.duration)
+      origin=wing-Math.min(wing,frames(.065))
+      // Avoid landing in a pause, especially during rapid channel changes.
+      const width=Math.ceil(hunt.duration*12000*1.14)
       let power=0
-      for(let j=0;j<span;j+=16)power+=other[offset+j]**2
-      if(power>best){best=power;from=offset}
+      for(let trial=0;trial<6;trial++){
+        const offset=Math.floor(((hunt.offset+trial*.381966)%1)*(samples.length-width-2))
+        let energy=0
+        for(let k=0;k<width*.8;k+=4)energy+=samples[offset+k]**2
+        if(energy>power){position=offset;power=energy}
+        if(power>width*.2*14**2)break
+      }
+      trim=Math.min(2.5,21/Math.sqrt(power/(width*.2)||1))
+      Object.assign(transitions[i],{station:hunt.id,inAt:(start+origin)/rate,outAt:(start+origin+span)/rate})
     }
     const reverse=rand()<.5, pitch=760+rand()*900
     let phase=0,smoothed=0
@@ -96,13 +121,20 @@ function cinema(path,{mode='cinematic',mood='neutral',seed,ghost}={}){
       const env=Math.sin(Math.PI*u)**1.25
       const texture=(.135*hiss+.21*smoothed)*(.78+.22*Math.cos(sec*120))*lock
       let fx=texture+.052*Math.sin(phase)
-      if(search||chaos){
-        const p=j-Math.floor((n-span)*.47)
-        if(p>=0&&p<span)fx+=.40*band(Math.tanh(4*other[from+p]))*Math.sin(Math.PI*p/span)
-      }
       if(slide)fx=texture*.36+.080*Math.sin(phase)+.024*Math.sin(2.02*phase)
       if(drop)fx*=u<.28||u>.75?1:0
       if(kind==='jump')fx=texture*.76
+      // Fade over the outgoing tail, then cut the word and restore the carrier.
+      if(hunt&&j>=origin&&j<origin+span){
+        const p=j-origin,v=p/span
+        const a=Math.floor(position)
+        const x=(samples[a]+(position-a)*(samples[a+1]-samples[a]))/127
+        position+=12000/rate*hunt.speed*(1+.038*Math.sin(v*7))
+        const gate=ease(p/frames(.048))*ease((span-p)/frames(.008))
+        const reception=gate*(.95+.05*Math.sin(v*27)-.44*Math.exp(-(((v-.23)/.046)**2)))
+        mix[start+j]+=radioLP(radioHP(x))*trim*hunt.level*reception
+        fx*=1-.67*reception
+      }
       const signal=env*(fx+.44*contact*hiss)*(tender?.58:chaos?1.2:1)
       mix[start+j]=mix[start+j]*(1-(drop?.86:.27)*env)+signal
     }
