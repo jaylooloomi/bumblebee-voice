@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license MIT"></a>
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="platform Web | Windows | macOS | Linux">
   <img src="https://img.shields.io/badge/Python-3.12-3776AB" alt="Python 3.12">
   <img src="https://img.shields.io/badge/Node-22-339933" alt="Node 22">
@@ -221,3 +222,12 @@ Linux 環境安裝 Chromium（/usr/bin/chromium）與 Python playwright 後執�
 ## 開發文件
 
 - [專案目錄結構、測試與發布](docs/repository-layout.md)
+
+## 授權
+
+[MIT](LICENSE)：可自由使用、修改、商用，只要附上作者與來源連結即可。
+
+MIT 只適用本專案自有程式碼，第三方內容維持原授權：
+
+- Bopomo 台灣華語模型及以它合成的華語試聽音檔：[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，不可商用。
+- [小麥注音](https://github.com/openvanilla/McBopomofo/tree/master/Source/Data) 詞典：[MIT](web/assets/dictionaries/McBopomofo.txt)。

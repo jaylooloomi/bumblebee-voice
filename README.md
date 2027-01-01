@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license MIT"></a>
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="platform Web | Windows | macOS | Linux">
   <img src="https://img.shields.io/badge/Python-3.12-3776AB" alt="Python 3.12">
   <img src="https://img.shields.io/badge/Node-22-339933" alt="Node 22">
@@ -90,4 +91,9 @@ Browser tests (`tests/browser/`) need Chromium and Python Playwright; see the [ç
 
 ## License
 
-The repository has no LICENSE file yet. Third-party parts: the Bopomo Taiwanese VITS model and the Mandarin demo audio made with it are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial). The Bopomofo dictionary comes from [McBopomofo](https://github.com/openvanilla/McBopomofo/tree/master/Source/Data) under its [MIT license](web/assets/dictionaries/McBopomofo.txt).
+[MIT](LICENSE): free to use, modify and use commercially, as long as you keep the author credit and a link to the source.
+
+MIT covers only this project's own code. Third-party parts keep their own licenses:
+
+- The Bopomo Taiwanese VITS model and the Mandarin demo audio made with it: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), non-commercial only.
+- The Bopomofo dictionary from [McBopomofo](https://github.com/openvanilla/McBopomofo/tree/master/Source/Data): [MIT](web/assets/dictionaries/McBopomofo.txt).
