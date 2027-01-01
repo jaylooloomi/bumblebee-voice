@@ -15,11 +15,13 @@ with tempfile.TemporaryDirectory() as profile,sync_playwright() as p:
     ctx,t=start()
     t.click('#recordMix')
     t.wait_for_function('()=>recording')
+    t.click('a[href="#sample"]')
     t.click('#tryDJ')
     t.wait_for_function('()=>channels[0].power>.00001')
     t.wait_for_timeout(700)
     t.click('#recordMix')
     t.wait_for_function("()=>takeStatus.textContent.includes('已儲存')")
+    t.click('a[href="#sample"]')
     t.once('dialog',lambda d:d.accept('雨夜 / Remix'))
     t.click('#renameTake')
     t.wait_for_function("()=>takeList.selectedOptions[0].text==='雨夜 / Remix'")
@@ -27,6 +29,7 @@ with tempfile.TemporaryDirectory() as profile,sync_playwright() as p:
     first=d.value.path().read_bytes()
     ctx.close()
     ctx,t=start()
+    t.click('a[href="#sample"]')
     assert t.inner_text('#takeList')=='雨夜 / Remix'
     with t.expect_download() as d:t.click('#takeSave')
     assert d.value.path().read_bytes()==first
@@ -35,6 +38,7 @@ with tempfile.TemporaryDirectory() as profile,sync_playwright() as p:
     for lane in (0,1):
         t.click('#send'+'AB'[lane])
         t.wait_for_function(f'()=>timeline.at(-1).liveTake&&timeline.at(-1).lane==={lane}')
+    t.click('#patchAtmos')
     for kind in ['motor','static','rain']:
         t.select_option('#ambience',kind)
         t.click('#hearBed')
