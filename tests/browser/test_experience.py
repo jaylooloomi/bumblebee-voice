@@ -72,7 +72,7 @@ with sync_playwright() as p:
     page.click('#bounce')
     page.wait_for_function("()=>channels.some(d=>d.p>4410)")
     assert page.evaluate("parseFloat(el('lanes').style.getPropertyValue('--head'))>0")
-    page.click('nav a[href="#labs"]')
+    page.click('footer a[href="#labs"]')
     page.click('#labs a')
     assert '成品' in page.inner_text('#clock') and '檢視範圍' in page.inner_text('#trackStatus')
     page.fill('#rules','hello=I wish to stay')
@@ -100,7 +100,7 @@ with sync_playwright() as p:
         page.wait_for_selector('#demoLoad:enabled')
         assert page.evaluate("id=>currentPath?.length===1&&currentPath[0].file.name===id+'.wav'",role),role
     page.on('dialog',lambda d:d.accept())
-    page.click('nav a[href="#labs"]')
+    page.click('footer a[href="#labs"]')
     page.click('#labs a')
     page.click('#wipe')
     page.reload()

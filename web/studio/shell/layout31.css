@@ -32,3 +32,9 @@ header{justify-content:space-between}
  .choices31 select,.choices31 a{width:100%}
 }
 #tracks,#speech{scroll-margin-top:125px}
+header nav{grid-template-columns:1fr;width:125px;background:none;padding:0}
+header nav a[aria-current]{background:none;color:#ffcf62}
+footer{text-align:right;max-width:1240px;margin:0 auto 20px}
+footer a{display:inline-block;font:12px monospace;letter-spacing:1px;color:#aaa398;padding:10px;text-decoration:none}
+footer a:hover{color:#ffcf62}
+@media(max-width:560px){header nav{width:100%}}
