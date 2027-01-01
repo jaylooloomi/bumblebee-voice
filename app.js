@@ -133,7 +133,7 @@ function showPath(paths,index){
   }
   currentPath=path
   url=URL.createObjectURL(new Blob([render(path,!direct() && radio.checked,mode.value,strength.value/100)],{type:'audio/wav'}))
-  el('save').download='voice-fm-bee-'+mode.value+'.wav'
+  el('save').download='bumblebee-voice-'+mode.value+'.wav'
   el('player').src=el('save').href=url
   el('result').hidden=false
 }

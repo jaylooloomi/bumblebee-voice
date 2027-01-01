@@ -1,4 +1,4 @@
-# Voice FM Bee · Editing a take
+# Bumblebee Voice · Editing a take
 
 Play the English or Taiwanese Mandarin demo. Open **Preview & swap voices**, then select the timestamp beneath a line.
 

@@ -25,7 +25,7 @@ function exportSrt(parts,boundaries,duration){
     if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start)throw new RangeError('Invalid cue')
     return [i+1,stamp(start)+' --> '+stamp(end),line.trim().replace(/[\r\n]+/g,' ')].join('\r\n')
   })
-  downloadBeeFile(new Blob([cues.join('\r\n\r\n')+'\r\n\r\n'],{type:'application/x-subrip;charset=utf-8'}),'Voice-FM-Bee.srt')
+  downloadBeeFile(new Blob([cues.join('\r\n\r\n')+'\r\n\r\n'],{type:'application/x-subrip;charset=utf-8'}),'bumblebee-voice.srt')
 }
 
 async function exportClip(src,start,end,index){
@@ -47,5 +47,5 @@ async function exportClip(src,start,end,index){
   const pcm=wav.slice(44+first*2,44+last*2)
   header.setUint32(4,36+pcm.size,true)
   header.setUint32(40,pcm.size,true)
-  downloadBeeFile(new Blob([header,pcm],{type:'audio/wav'}),'Voice-FM-Bee-'+String(index+1).padStart(2,'0')+'.wav')
+  downloadBeeFile(new Blob([header,pcm],{type:'audio/wav'}),'bumblebee-voice-'+String(index+1).padStart(2,'0')+'.wav')
 }

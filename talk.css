@@ -46,3 +46,11 @@
  .chatHead h1{font-size:16px}
  #talk #wipe{font-size:12px}
 }
+#tools #labs{background:linear-gradient(90deg,#0d0a08 5%,#110d09bc 49%,transparent),url(bee.png) center/cover;border:1px solid #70532d;border-radius:18px;padding:clamp(24px,6vw,82px)}
+#labs small{letter-spacing:2px;font:bold 13px monospace}
+#labs h1{margin:28px 0 18px;line-height:1.2}
+#tools #labs p{font-size:16px;max-width:420px;line-height:1.8;color:#fff3dc;text-shadow:0 1px 4px #000}
+#labs a{display:inline-block;background:#ffc634;color:#19130c;border-radius:9px;padding:12px 20px;text-decoration:none;font-weight:bold;margin-top:16px}
+.chatHead a{font:bold 12px monospace;text-decoration:none}
+.chatHead{flex-wrap:wrap}
+@media(max-width:620px){#tools #labs{background-position:70% center;background-blend-mode:multiply}}

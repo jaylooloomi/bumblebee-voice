@@ -14,7 +14,7 @@ with sync_playwright() as p:
   for l in ['en','ja','ko','zh-TW']:
    t.select_option('#uiLang',l)
    assert t.evaluate('document.documentElement.scrollWidth')<=w,(w,l)
- for a in ['sample','desk','effects','rewrite','talk','tracks','sample']:
+ for a in ['sample','desk','effects','rewrite','labs','talk','tracks','sample']:
   t.click('a[href="#'+a+'"]:visible')
   print(a,t.locator('#toolName').inner_text())
  t.click('#tryDJ')
