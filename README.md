@@ -208,3 +208,7 @@ Linux 環境安裝 Chromium（/usr/bin/chromium）與 Python playwright 後執�
 主測試亦驗證備份還原、四軌剪輯、回覆中斷、首頁導航及模擬模型回應。使用真實模型時，另外啟動 studio.py 後執行 `python3 test_live.py /path/to/speech.wav "Exact English transcript"`。請用自備的 1 至 25 秒清晰英文 PCM WAV，測試會透過 Chromium 模擬麥克風並比對逐字稿。
 
 在本機服務啟動後執行 `python3 test_experience.py`，測試首頁頻道試聽、示範匯入、模擬麥克風補錄、混音游標及歷史重播。若調整音效，在專案目錄以 `node build-demo.cjs` 從六個 voice-*.wav 乾聲檔與 stations.js 切點重建原始六台與三種示範。新增的 24 段 WAV 是獨立成品。
+
+## 開發文件
+
+- [專案目錄重構提案與分階段驗收](docs/repository-layout.md)
