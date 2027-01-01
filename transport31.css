@@ -1,0 +1,38 @@
+#tracks .face{gap:7px;margin-bottom:3px}
+#tracks .face button{width:92px;height:36px;font:700 13px system-ui;padding:0}
+#tracks .face #restartMix{width:34px;display:grid;place-items:center}
+#tracks .face #recordMix{width:106px}
+#tracks .face #takeClock{font-size:13px;margin-right:6px}
+#tracks :is(#restartMix,#openExport){color:#ffce62;background:#2b261c;border:1px solid #65512b}
+#tracks .capture{padding:0;background:none;border:none;box-shadow:none;justify-content:flex-end;margin:0 0 7px}
+#tracks .capture #takeStatus{min-height:0;display:block;text-align:right;line-height:16px}
+#tracks #master{display:none}
+#tracks #flat{width:78px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:12px;padding:5px}
+#tracks .patchButtons,.wavTray{display:flex;align-items:center;gap:6px}
+#tracks .patchButtons button{width:104px;padding:0}
+#tracks .patch>div{width:min(100%,490px)}
+#tracks .patchButtons button[aria-expanded=true],#tracks #openExport[aria-expanded=true]{color:#ffcb49;border-color:#b79038;background:#352910}
+.wavTray{padding:10px;flex-wrap:wrap;border:1px solid #413e34;border-radius:8px;background:#151514;margin:8px 0}
+.wavTray small{color:#cdc1aa;font-size:12px;flex:1 1 130px}
+#tracks .wavTray button{margin:0;font-size:12px}
+@container(max-width:720px){
+ #tracks .face h1{width:100%}
+ #tracks .face button{font-size:12px;width:79px}
+ #tracks .face #recordMix{width:96px}
+ #tracks .face #restartMix{width:30px}
+}
+@container(max-width:430px){
+ #tracks .face{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ #tracks .face h1{grid-column:1/3;font-size:16px}
+ #tracks .face #openExport{grid-area:1/3}
+ #tracks .face #takeClock{grid-area:3/3;text-align:center}
+ #tracks .face #recordMix{grid-area:2/3}
+ #tracks .face :is(#bounce,#pauseDecks,#restartMix,#recordMix,#openExport){width:100%}
+ #tracks .face #takeClock{margin:0}
+ #tracks .capture #takeStatus{text-align:left}
+ #tracks .strip .patchButtons{order:4;width:100%}
+ #tracks .strip .patchButtons button{flex:1}
+ #tracks .patch>div{grid-template-columns:1fr 1fr}
+ #tracks .patch select{grid-column:1/-1}
+}
+#tracks .face #bounce::before{display:inline-block;content:"";border:5px solid transparent;border-right:0;border-left:8px solid currentColor;margin-right:6px}

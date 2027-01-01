@@ -116,12 +116,33 @@
       }
       signal.throwIfAborted()
       if(style!=='solo')alignRelay(path)
-      const wav=modern?cinema(path,{mode:style,mood:direction.mood}).wav:render(path,style!=='solo')
+      const mixdown=modern?cinema(path,{mode:style,mood:direction.mood}):null
+      const wav=mixdown?.wav??render(path,style!=='solo')
       if(result)URL.revokeObjectURL(player.src)
       result={text,audio:new File([wav],first+'-'+style+'.wav',{type:'audio/wav'})}
       player.src=el('voiceSave').href=URL.createObjectURL(result.audio)
       el('voiceSave').download=result.audio.name
       el('voiceResult').hidden=false
+      // Seed an empty project only. Keep the final processed transitions intact.
+      if(mixdown && !timeline.length && !recording){
+        try{
+          await libraryReady
+          const buffer=await new OfflineAudioContext(1,1,44100).decodeAudioData(wav.slice(0))
+          const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',wav)),x=>x.toString(16).padStart(2,'0')).join('')
+          if(!timeline.length&&!recording&&!signal.aborted&&buffer.duration<=600){
+            const asset=catalog.get(id)||{id,name:result.audio.name,buffer,items:[]}
+            if(!catalog.has(id)){
+              catalog.set(id,asset)
+              persist(asset)
+              picker.add(new Option(asset.name,id))
+              if(!file)picker.selectedIndex=-1
+            }
+            const cuts=mixdown.boundaries
+            insertClips(cuts.map((start,i)=>({file:asset,label:parts[i].line,start,
+              end:cuts[i+1]??buffer.duration,channel:'clean'})),false,true)
+          }
+        }catch(error){console.warn('Automatic deck loading failed',error)}
+      }
       status.textContent=parts.map((p,i)=>names.get(p.id)+(style==='steel'&&i%2===0?'〔鋼芯〕':'')+'　'+p.line).join('\n')
     }catch(e){
       status.textContent=signal.aborted?'已取消。':e instanceof RangeError?e.message:'合成失敗。請檢查網路與可用記憶體，或縮短台詞後再試。'

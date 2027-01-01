@@ -161,8 +161,8 @@ function displayDesk(){
     const deck=decks[i]
     el('lanes').children[i+1]?.style.setProperty('--head',d.p/44100/visibleSeconds*100+'%')
     if(!deck)return
-    deck.style.setProperty('--vu',Math.min(50,-49+Math.log10(1+d.power*30000)*29)+'deg')
-    deck.querySelector('svg').style.transform='rotate('+d.p/44100*200+'deg)'
+    deck.style.setProperty('--vu',Math.min(50,-49+99*Math.sqrt(d.power)*10**(9/20))+'deg')
+    deck.querySelector('.disc svg').style.transform='rotate('+d.p/44100*200+'deg)'
     deck.querySelector('.toggle').textContent=(d.running?'Ⅱ 暫停 ':'▶ 播放 ')+(i?'B':'A')
     deck.querySelector('time').textContent=(d.p/44100).toFixed(2)+' s'
   })
@@ -276,7 +276,7 @@ function drawClip(button,c){
 }
 decks.forEach((deck,i)=>{
   const name=i?'B':'A'
-  deck.innerHTML='<div class="gauge"><b>DECK '+name+'　 VU</b><i></i></div><button class="disc" aria-label="轉盤 '+name+' 拖曳搓碟，點擊播放或暫停"><svg viewBox="0 0 100 100"><path d="M5 20 42 37 47 57 18 44ZM95 20 58 37 53 57 82 44ZM20 51 45 62 49 84ZM80 51 55 62 51 84Z"/></svg></button><div class="pads"></div>'
+  deck.innerHTML='<div class="gauge"></div><button class="disc" aria-label="轉盤 '+name+' 拖曳搓碟，點擊播放或暫停"><svg viewBox="0 0 100 100"><path d="M5 20 42 37 47 57 18 44ZM95 20 58 37 53 57 82 44ZM20 51 45 62 49 84ZM80 51 55 62 51 84Z"/></svg></button><div class="pads"></div>'
   const disc=deck.querySelector('.disc'),d=channels[i]
   disc.insertAdjacentHTML('afterend','<div class="transport"><button class="toggle">▶ 播放 '+name+'</button><time>0.00 s</time></div>')
   async function toggle(){
