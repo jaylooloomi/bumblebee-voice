@@ -128,6 +128,8 @@
 
 ## 工作室功能
 
+<p align="center"><a href="https://jaylooloomi.github.io/bumblebee-voice/studio.html"><img src="docs/images/mixer-zh-TW.jpg" alt="DJ 混音台載入雙台示範，時間軸顯示 A 盤、B 盤、轉場與窗邊雨聲的波形" width="100%"></a></p>
+
 首頁在 `/`，工作室在 `/studio.html`。本機 AI 需要下方 Python 服務，首次使用從 Hugging Face 下載 Qwen2.5-1.5B-Instruct GGUF Q4_K_M（約 1.1 GB），另有 Whisper 語音模型。可用 BEE_GGUF 指向相容的本機對話 GGUF。模型推論在 CPU 執行，依硬體可能等候數秒。建議 Python 3.12 和近期 Chromium。若平台沒有 llama-cpp-python 預編譯套件，安裝時需 CMake 與 C++ 編譯器。
 
 ### AI 語意改寫

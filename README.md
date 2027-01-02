@@ -59,6 +59,8 @@ Open http://127.0.0.1:8000 in Chrome. Python 3.12 and a recent Chromium are reco
 2. Open "Record & edit", record "hello, copy that", select the "hello" waveform, type the text and add it to the clip library. Label "copy that" too.
 3. Press "Splice from clips", type "copy that, hello", choose "FM → TV" and switch per clip, then search and synthesize. Preview and download.
 
+<p align="center"><a href="https://jaylooloomi.github.io/bumblebee-voice/studio.html"><img src="docs/images/mixer-en.jpg" alt="DJ mixer with the dual-deck demo, transition effects and rain ambience on four waveform tracks" width="100%"></a></p>
+
 **Performance modes**: cinematic tuning, chaos scan, vintage broadcast and mechanical awakening. Samples: [cinematic EN](web/assets/audio/demos/v2-en-cinematic.wav) · [chaos EN](web/assets/audio/demos/v2-en-chaos.wav) · [vintage EN](web/assets/audio/demos/v2-en-vintage.wav) · [core EN](web/assets/audio/demos/v2-en-core.wav) · [cinematic TW](web/assets/audio/demos/v2-tw-cinematic.wav).
 
 The full feature guide (segment editing, SRT export, radio hunting, LABS, backups) is in the [繁體中文 README](README.zh-TW.md). Playback docs are also available in [English](docs/playback/en.md).
