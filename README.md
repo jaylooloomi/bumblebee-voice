@@ -1,5 +1,7 @@
 <h1 align="center">Bumblebee Voice 🐝</h1>
 
+<p align="center"><strong>In an age where anyone can clone a voice, create a cyber voice that's uniquely yours.</strong></p>
+
 <p align="center">
   Let a CRT TV, a walkie-talkie and an FM radio finish one sentence together. Cut recordings into labeled clips, rebuild new lines from them, switch voice effects, mix on four tracks and export WAV.
 </p>

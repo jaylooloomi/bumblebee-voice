@@ -1,5 +1,7 @@
 <h1 align="center">Bumblebee Voice 🐝</h1>
 
+<p align="center"><strong>在人人都能複製聲音的時代，打造只屬於你的賽博聲音。</strong></p>
+
 <p align="center">
   讓映像管電視、對講機與 FM 收音機接力說完一句話。把錄音切成片段、標上文字，就能重新拼句、切換音色、混音並匯出 WAV。
 </p>
